@@ -14,41 +14,43 @@ export default {
     ) {
       return;
     }
-    if (frontMatterLines.length === 0) {
-      onError({ detail: "Expected YAML frontmatter.", lineNumber: 1 });
-      return;
-    }
-    const closing = frontMatterLines.findLastIndex(
-      (line) => line.trim() !== ""
-    );
-    try {
-      const content = parseYaml(frontMatterLines.slice(1, closing).join("\n"));
-      if (
-        content === null ||
-        typeof content !== "object" ||
-        Object.getPrototypeOf(content) !== Object.prototype
-      ) {
+    if (frontMatterLines.length > 0) {
+      const closing = frontMatterLines.findLastIndex(
+        (line) => line.trim() !== ""
+      );
+      try {
+        const content = parseYaml(
+          frontMatterLines.slice(1, closing).join("\n")
+        );
+        if (
+          content === null ||
+          typeof content !== "object" ||
+          Object.getPrototypeOf(content) !== Object.prototype
+        ) {
+          onError({
+            detail: "Expected a YAML mapping.",
+            frontMatter: true,
+            lineNumber: 1
+          });
+        }
+      } catch (error) {
+        const mark =
+          error instanceof Error && "mark" in error ? error.mark : null;
+        const line =
+          mark !== null &&
+          typeof mark === "object" &&
+          "line" in mark &&
+          typeof mark.line === "number"
+            ? mark.line + 2
+            : 1;
         onError({
-          detail: "Expected a YAML mapping.",
+          detail: "Expected valid YAML with unique keys and defined aliases.",
           frontMatter: true,
-          lineNumber: 1
+          lineNumber: line
         });
       }
-    } catch (error) {
-      const mark =
-        error instanceof Error && "mark" in error ? error.mark : null;
-      const line =
-        mark !== null &&
-        typeof mark === "object" &&
-        "line" in mark &&
-        typeof mark.line === "number"
-          ? mark.line + 2
-          : 1;
-      onError({
-        detail: "Expected valid YAML with unique keys and defined aliases.",
-        frontMatter: true,
-        lineNumber: line
-      });
+    } else {
+      onError({ detail: "Expected YAML frontmatter.", lineNumber: 1 });
     }
   },
   names: ["docs/skill-frontmatter"],

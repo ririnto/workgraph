@@ -38,15 +38,14 @@ export default {
             node: ESTree.Node
           ) {
             if (
-              !checkModuleScope &&
-              (node.type === "ExportDefaultDeclaration" ||
-                node.type === "ExportNamedDeclaration")
+              checkModuleScope ||
+              (node.type !== "ExportDefaultDeclaration" &&
+                node.type !== "ExportNamedDeclaration")
             ) {
-              return;
-            }
-            const comment = sourceCode.getCommentsBefore(node).at(-1);
-            if (comment?.type === "Block" && comment.value.startsWith("*")) {
-              documentation.add(comment.start);
+              const comment = sourceCode.getCommentsBefore(node).at(-1);
+              if (comment?.type === "Block" && comment.value.startsWith("*")) {
+                documentation.add(comment.start);
+              }
             }
           },
           "Program:exit"() {

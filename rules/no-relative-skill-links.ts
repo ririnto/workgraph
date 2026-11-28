@@ -16,61 +16,63 @@ const alertPattern =
 export default {
   description: "Relative skill links must target a bundled Workgraph skill",
   function: (params, onError) => {
-    if (protectedDocument(params)) {
-      return;
-    }
-    const { name, parsers } = params;
-    const attributedQuotes = sourceAttributedQuoteRanges(params);
-    const pending = [...(parsers.micromark?.tokens ?? [])];
-    for (
-      let token = pending.pop();
-      token !== undefined;
-      token = pending.pop()
-    ) {
-      if (
-        token.type === "resourceDestination" ||
-        token.type === "definitionDestination"
+    if (!protectedDocument(params)) {
+      const { name, parsers } = params;
+      const attributedQuotes = sourceAttributedQuoteRanges(params);
+      const pending = [...(parsers.micromark?.tokens ?? [])];
+      for (
+        let token = pending.pop();
+        token !== undefined;
+        token = pending.pop()
       ) {
         if (
-          !(attributedQuotes.get(token.startLine) ?? []).some(
-            ([start, end]) =>
-              start <= token.startColumn - 1 && token.startColumn - 1 < end
-          )
+          token.type === "resourceDestination" ||
+          token.type === "definitionDestination"
         ) {
-          const destination = token.text.replaceAll(/^<|>$/gu, "");
-          if (!/^(?:[a-z][a-z\d+.-]*:|\/|#)/iu.test(destination)) {
-            const relative = destination
-              .replace(/[?#][\s\S]*$/u, "")
-              .replaceAll(/%[\da-fA-F]{2}/gu, (escape) => {
-                const decoded = String.fromCodePoint(
-                  Number.parseInt(escape.slice(1), 16)
-                );
-                return /^[\w.~-]$/u.test(decoded) ? decoded : escape;
-              });
-            if (
-              /(?:^|\/)SKILL\.md$/u.test(relative) &&
-              !path.matchesGlob(
-                path.relative(
-                  process.cwd(),
-                  path.resolve(path.dirname(name), relative)
-                ),
-                "skills/*/SKILL.md"
-              )
-            ) {
-              onError({
-                detail:
-                  "Refer to external skills by name or link to their published URL.",
-                lineNumber: token.startLine,
-                range: [
-                  token.startColumn,
-                  Math.max(1, token.endColumn - token.startColumn)
-                ]
-              });
+          if (
+            !(attributedQuotes.get(token.startLine) ?? []).some(
+              ([start, end]) =>
+                start <= token.startColumn - 1 && token.startColumn - 1 < end
+            )
+          ) {
+            const destination = token.text.replaceAll(/^<|>$/gu, "");
+            if (!/^(?:[a-z][a-z\d+.-]*:|\/|#)/iu.test(destination)) {
+              const relative = destination
+                .replace(/[?#][\s\S]*$/u, "")
+                .replaceAll(/%[\da-fA-F]{2}/gu, (escape) => {
+                  const decoded = String.fromCodePoint(
+                    Number.parseInt(escape.slice(1), 16)
+                  );
+                  return /^[\w.~-]$/u.test(decoded) ? decoded : escape;
+                });
+              if (
+                /(?:^|\/)SKILL\.md$/u.test(relative) &&
+                !path.matchesGlob(
+                  path.relative(
+                    process.cwd(),
+                    path.resolve(path.dirname(name), relative)
+                  ),
+                  "skills/*/SKILL.md"
+                )
+              ) {
+                onError({
+                  detail:
+                    "Refer to external skills by name or link to their published URL.",
+                  lineNumber: token.startLine,
+                  range: [
+                    token.startColumn,
+                    Math.max(1, token.endColumn - token.startColumn)
+                  ]
+                });
+              }
             }
           }
+        } else if (
+          token.type !== "blockQuote" ||
+          alertPattern.test(token.text)
+        ) {
+          pending.push(...token.children);
         }
-      } else if (token.type !== "blockQuote" || alertPattern.test(token.text)) {
-        pending.push(...token.children);
       }
     }
   },
