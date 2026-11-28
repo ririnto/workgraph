@@ -152,7 +152,8 @@ pnpm check
 pnpm validate:claude
 ```
 
-The Claude validation command uses the pinned CLI version to check both the package directory and the native manifest.
+The Claude validation command checks both the package directory and the native manifest with the installed CLI when available.
+It uses the pinned CLI version when the binary is absent.
 
 Installation runs Husky through `prepare` and installs Git dispatchers in `.husky/_/`.
 The pre-commit hook checks the staged diff for whitespace errors and conflict markers.

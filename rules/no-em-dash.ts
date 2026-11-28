@@ -68,72 +68,71 @@ export const sourceAttributedQuoteRanges = (
 const rule: Rule = {
   description: "Prose and headings must not contain em dashes",
   function: (params, onError) => {
-    if (protectedDocument(params)) {
-      return;
-    }
-    const attributedQuotes = sourceAttributedQuoteRanges(params);
-    const pending: MicromarkToken[] = [
-      ...(params.parsers.micromark?.tokens ?? [])
-    ];
-    for (
-      let token = pending.pop();
-      token !== undefined;
-      token = pending.pop()
-    ) {
-      if (token.type === "data") {
-        let { parent } = token;
-        let prose = false;
-        let excluded = false;
-        while (parent) {
-          if (
-            [
-              "codeText",
-              "literalAutolink",
-              "autolink",
-              "resource",
-              "definition",
-              "labelText"
-            ].includes(parent.type)
-          ) {
-            excluded = true;
+    if (!protectedDocument(params)) {
+      const attributedQuotes = sourceAttributedQuoteRanges(params);
+      const pending: MicromarkToken[] = [
+        ...(params.parsers.micromark?.tokens ?? [])
+      ];
+      for (
+        let token = pending.pop();
+        token !== undefined;
+        token = pending.pop()
+      ) {
+        if (token.type === "data") {
+          let { parent } = token;
+          let prose = false;
+          let excluded = false;
+          while (parent) {
+            if (
+              [
+                "codeText",
+                "literalAutolink",
+                "autolink",
+                "resource",
+                "definition",
+                "labelText"
+              ].includes(parent.type)
+            ) {
+              excluded = true;
+            }
+            if (
+              [
+                "paragraph",
+                "atxHeadingText",
+                "setextHeadingText",
+                "tableData",
+                "tableHeader"
+              ].includes(parent.type)
+            ) {
+              prose = true;
+            }
+            ({ parent } = parent);
           }
-          if (
-            [
-              "paragraph",
-              "atxHeadingText",
-              "setextHeadingText",
-              "tableData",
-              "tableHeader"
-            ].includes(parent.type)
-          ) {
-            prose = true;
-          }
-          ({ parent } = parent);
-        }
-        if (prose && !excluded) {
-          for (const [index, line] of token.text
-            .split(/\r\n|[\r\n]/u)
-            .entries()) {
-            for (const match of line.matchAll(/\u2014/gu)) {
-              const lineNumber = token.startLine + index;
-              const sourceColumn =
-                (index === 0 ? token.startColumn : 1) + (match.index ?? 0);
-              if (
-                !(attributedQuotes.get(lineNumber) ?? []).some(
-                  ([start, end]) =>
-                    start <= sourceColumn - 1 && sourceColumn - 1 < end
-                )
-              ) {
-                onError({
-                  lineNumber,
-                  range: [sourceColumn, 1]
-                });
+          if (prose && !excluded) {
+            for (const [index, line] of token.text
+              .split(/\r\n|[\r\n]/u)
+              .entries()) {
+              for (const match of line.matchAll(/\u2014/gu)) {
+                const lineNumber = token.startLine + index;
+                const sourceColumn =
+                  (index === 0 ? token.startColumn : 1) + (match.index ?? 0);
+                if (
+                  !(attributedQuotes.get(lineNumber) ?? []).some(
+                    ([start, end]) =>
+                      start <= sourceColumn - 1 && sourceColumn - 1 < end
+                  )
+                ) {
+                  onError({
+                    lineNumber,
+                    range: [sourceColumn, 1]
+                  });
+                }
               }
             }
           }
+        } else {
+          pending.push(...token.children);
         }
-      } else {
-        pending.push(...token.children);
       }
     }
   },

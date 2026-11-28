@@ -35,7 +35,7 @@
     "check:workflows": "run-s check:workflows:actionlint \"check:workflows:inputs {@}\" --",
     "check:workflows:actionlint": "GOWORK=off go tool actionlint",
     "check:workflows:inputs": "node scripts/check-workflow-inputs.ts",
-    "validate:claude": "npm exec --yes --package=@anthropic-ai/claude-code@2.1.305 -- run-s validate:claude:version validate:claude:package validate:claude:manifest",
+    "validate:claude": "sh scripts/validate-claude.sh validate:claude:version validate:claude:package validate:claude:manifest",
     "validate:claude:version": "sh -ec 'uname -sm; command -v claude; claude --version'",
     "validate:claude:package": "claude plugin validate --strict ./",
     "validate:claude:manifest": "claude plugin validate --strict .claude-plugin/plugin.json"

@@ -37,22 +37,24 @@ const validateName = (
   directoryName: string,
   report: (message: string) => void
 ) => {
-  if (!nonEmptyString(value)) {
+  if (nonEmptyString(value)) {
+    const name = value.trim().normalize("NFKC");
+    if (Array.from(name, () => 0).length > 64) {
+      report("name must contain at most 64 characters.");
+    }
+    if (name !== name.toLowerCase()) {
+      report("name must be lowercase.");
+    }
+    if (!namePattern.test(name)) {
+      report(
+        "name must contain letters or numbers separated by single hyphens."
+      );
+    }
+    if (name !== directoryName.normalize("NFKC")) {
+      report("name must match its parent directory.");
+    }
+  } else {
     report("name must be a non-empty string.");
-    return;
-  }
-  const name = value.trim().normalize("NFKC");
-  if (Array.from(name, () => 0).length > 64) {
-    report("name must contain at most 64 characters.");
-  }
-  if (name !== name.toLowerCase()) {
-    report("name must be lowercase.");
-  }
-  if (!namePattern.test(name)) {
-    report("name must contain letters or numbers separated by single hyphens.");
-  }
-  if (name !== directoryName.normalize("NFKC")) {
-    report("name must match its parent directory.");
   }
 };
 

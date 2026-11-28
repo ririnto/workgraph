@@ -113,28 +113,27 @@ const isSequence = (value: unknown): value is unknown[] => Array.isArray(value);
  * @param source Repository-relative workflow path.
  */
 const checkWorkflow = (workflow: unknown, source: string) => {
-  if (!isMapping(workflow) || !isMapping(workflow.jobs)) {
-    return;
-  }
-  for (const [job, definition] of Object.entries(workflow.jobs)) {
-    if (isMapping(definition) && isSequence(definition.steps)) {
-      for (const [index, step] of definition.steps.entries()) {
-        if (isMapping(step)) {
-          const { uses, with: inputs } = step;
-          if (typeof uses === "string" && isMapping(inputs)) {
-            const defaults = actions.get(uses);
-            if (defaults !== undefined) {
-              for (const [input, value] of Object.entries(inputs)) {
-                const fallback = defaults.get(input.toLowerCase());
-                if (
-                  typeof fallback === "string" &&
-                  !fallback.includes("${{") &&
-                  literalInput(value) === fallback
-                ) {
-                  process.stderr.write(
-                    `${source}: job ${job}, step ${index + 1} [R35] Omit input "${input}" equal to the documented default for ${uses}.\n`
-                  );
-                  process.exitCode = 1;
+  if (isMapping(workflow) && isMapping(workflow.jobs)) {
+    for (const [job, definition] of Object.entries(workflow.jobs)) {
+      if (isMapping(definition) && isSequence(definition.steps)) {
+        for (const [index, step] of definition.steps.entries()) {
+          if (isMapping(step)) {
+            const { uses, with: inputs } = step;
+            if (typeof uses === "string" && isMapping(inputs)) {
+              const defaults = actions.get(uses);
+              if (defaults !== undefined) {
+                for (const [input, value] of Object.entries(inputs)) {
+                  const fallback = defaults.get(input.toLowerCase());
+                  if (
+                    typeof fallback === "string" &&
+                    !fallback.includes("${{") &&
+                    literalInput(value) === fallback
+                  ) {
+                    process.stderr.write(
+                      `${source}: job ${job}, step ${index + 1} [R35] Omit input "${input}" equal to the documented default for ${uses}.\n`
+                    );
+                    process.exitCode = 1;
+                  }
                 }
               }
             }
