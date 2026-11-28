@@ -245,7 +245,11 @@ const run = () => {
   const root = fileURLToPath(new URL("../", import.meta.url));
   const directory = path.join(root, ".github/ISSUE_TEMPLATE");
   const files = readdirSync(directory, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith(".yaml"))
+    .filter(
+      (entry) =>
+        entry.isFile() &&
+        (entry.name.endsWith(".yaml") || entry.name.endsWith(".yml"))
+    )
     .map((entry) => path.join(directory, entry.name))
     .toSorted();
   const forms = files.map((file) => ({
@@ -254,7 +258,7 @@ const run = () => {
   }));
   const errors =
     files.length === 0
-      ? [".github/ISSUE_TEMPLATE: no .yaml issue forms were found."]
+      ? [".github/ISSUE_TEMPLATE: no .yaml or .yml issue forms were found."]
       : validateIssueForms(forms);
   if (errors.length > 0) {
     for (const error of errors) {

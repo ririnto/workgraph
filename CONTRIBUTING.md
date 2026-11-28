@@ -15,8 +15,8 @@ Record scope and acceptance in the task or PR when no issue is used.
 Use `gh` or another supported, authorized GitHub tool for repository operations.
 
 Follow [the security policy](SECURITY.md) when reporting suspected vulnerabilities.
-Use the [bug report form](.github/ISSUE_TEMPLATE/bug_report.yaml) for reproducible defects.
-Use the [improvement request form](.github/ISSUE_TEMPLATE/improvement.yaml) for documentation changes, new requirements, and follow-up work.
+Use the [bug report form](.github/ISSUE_TEMPLATE/bug_report.yml) for reproducible defects.
+Use the [improvement request form](.github/ISSUE_TEMPLATE/improvement.yml) for documentation changes, new requirements, and follow-up work.
 Complete the template sections when creating issues through an API or CLI.
 Link related work and describe the evidence, scope, acceptance criteria, owner, and next action.
 Keep credentials and private environment details out of reports and attachments.
