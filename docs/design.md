@@ -327,7 +327,7 @@ golangci-lint and NilAway check the bundled Go asset.
 actionlint checks GitHub Actions workflows.
 
 Development validation gates live in `scripts/`, with their Node tests in `test/`.
-The issue-form gate, `scripts/issue-forms.ts`, parses `.github/ISSUE_TEMPLATE/*.yaml` with markdownlint-cli2's public YAML parser.
+The issue-form gate, `scripts/issue-forms.ts`, parses `.github/ISSUE_TEMPLATE/*.yml` with markdownlint-cli2's public YAML parser.
 It validates nonempty top-level `name` and `description` strings, a nonempty body, and field IDs and labels.
 It also checks unique chooser names, field IDs, and labels, plus GitHub's field ID character rules.
 Local validation covers this repository's form subset and does not establish GitHub's live chooser recognition.

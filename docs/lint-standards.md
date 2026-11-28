@@ -72,7 +72,7 @@ The offline check uses the recorded snapshots, so refresh a moving tag's metadat
 | --- | --- | --- |
 | [.husky/pre-commit](../.husky/pre-commit) | Stability, consistency, maintainability | Husky dispatches to `pnpm pre-commit`. The script checks staged whitespace, runs the common validators, and selects additional tests and native lint gates from staged paths. |
 | [.husky/pre-push](../.husky/pre-push) | Stability, consistency, maintainability | Husky dispatches to `pnpm pre-push`, which runs the full `check` gate. |
-| [GitHub Actions](../.github/workflows/check.yaml) | Stability, consistency | Linux installs from the frozen lockfile, runs the full `check` gate, and validates both Claude package entry points with strict mode. macOS runs the Node hook tests without a development dependency install. |
+| [GitHub Actions](../.github/workflows/check.yml) | Stability, consistency | Linux installs from the frozen lockfile, runs the full `check` gate, and validates both Claude package entry points with strict mode. macOS runs the Node hook tests without a development dependency install. |
 
 Ultracite is the repository entry point for Oxlint and Oxfmt in local checks, fixes, tests, and CI.
 Security and authority boundaries, semantic-preserving edits, and the relevance of a test or comment remain review responsibilities.
