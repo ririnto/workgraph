@@ -91,11 +91,8 @@ Prefer clearer parsers or literal operations.
 
 ## Documentation and comments
 
-Follow project comment norms and document contracts or reasons the code cannot express.
-Preserve required API and tool documentation, declaration attachment, directives, licenses, and safety invariants.
-Remove commented-out code, obsolete instructions, and comments that justify a workaround in changed files.
-Fix the cause or record an unresolved external constraint with its owner and evidence.
-When a correction applies only to the current case, keep its scope local.
+Use [Markdown writing](references/markdown.md#sentence-per-line-markdown) when writing Markdown.
+Read [code comments](references/code-comments.md) when editing code comments or their lint rules.
 
 ## Dependency versions
 
@@ -116,6 +113,7 @@ Read [React and Electron boundaries](references/react-electron.md) for effects, 
 ### Select and adopt lint checks
 
 Choose compatible built-in rules before custom rules.
+Keep formatters and linters within their own language.
 Scope a custom rule to the recurring syntax or path it checks.
 Name the violation and its fix in the diagnostic.
 When the project adopts a rule, copy its linked assets into the consumer with their [MIT license notice](../../LICENSE) and any additional license and attribution.

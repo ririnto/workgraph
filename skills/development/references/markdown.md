@@ -1,5 +1,19 @@
 # Markdown
 
+## Sentence-per-line Markdown
+
+Write one sentence per Markdown source line, including in tables.
+Put one sentence in each list item.
+Use separate list items for additional sentences.
+Put an additional sentence for a table cell in a continuation row with the preceding cells blank.
+Use continuation rows in place of HTML breaks such as `<br>`.
+Keep Markdown rules in Markdown lint and format tools.
+
+| Scenario | Contract | Evidence |
+| --- | --- | --- |
+| Cache limit | The application holds entries up to a configured limit. | A test records the cache size before the limit. |
+| | | A second assertion checks eviction at the limit. |
+
 ## Markdown hidden notes
 
 When the project adopts these checks, use the [Markdownlint CLI2 setup](#adopt-markdownlint-cli2-checks) for `**/*.md`.

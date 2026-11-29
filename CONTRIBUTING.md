@@ -1,6 +1,6 @@
 # Contributing
 
-Follow the auto-injected repository conventions, including sentence-per-line Markdown prose for maintained documents.
+Follow the auto-injected repository conventions and [sentence-per-line Markdown](skills/development/references/markdown.md#sentence-per-line-markdown).
 Use [README.md](README.md#development) for development setup and the existing validation commands.
 
 ## Documents
@@ -28,7 +28,8 @@ The repository checks their YAML and the textarea fields used by these forms.
 
 Write a descriptive commit title and separate it from the body with a blank line.
 Explain the reason, main changes, verification results, and material limitations in the body.
-Put each body sentence on its own source line and separate paragraphs with blank lines.
+Put each body sentence on its own source line and in its own list item when using a list.
+Separate paragraphs with blank lines.
 Record failed or unrun checks with their cause and the validation they leave outstanding.
 
 ```text
@@ -44,6 +45,7 @@ Record any unavailable host validation without claiming model adherence.
 ## Pull Requests
 
 Use the [pull request template](.github/pull_request_template.md), including when creating a PR through an API or CLI.
+Use [continuation rows](skills/development/references/markdown.md#sentence-per-line-markdown) for additional sentences in table cells.
 Explain the problem, resulting changes, verification, and remaining limitations.
 Link an issue when one exists and use a closing reference only when the change satisfies its acceptance criteria.
 Track new requirements separately in the task, PR, or an issue when useful.
