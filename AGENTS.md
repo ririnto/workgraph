@@ -26,8 +26,11 @@ Explicit user requirements take priority over project defaults within host and s
 
 Write maintained instructions and documentation in concise English.
 Follow the active role's request-origin communication policy for conversations and handbacks.
-Write one sentence per Markdown source line and per list item.
+Outside tables, write one sentence per Markdown source line.
+Put one sentence in each list item.
 Use lists for enumerated items.
+Put at most one sentence in each table cell.
+Two cells on the same row may each contain a sentence.
 Follow [sentence-per-line Markdown](skills/development/references/markdown.md#sentence-per-line-markdown) for table continuation rows.
 For agent-facing instruction changes, follow [Development instruction design](skills/development/references/instruction-design.md).
 

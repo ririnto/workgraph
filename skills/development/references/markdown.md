@@ -2,9 +2,11 @@
 
 ## Sentence-per-line Markdown
 
-Write one sentence per Markdown source line and one sentence per table cell.
+Outside tables, write one sentence per Markdown source line.
 Put one sentence in each list item.
 Use separate list items for additional sentences.
+Put at most one sentence in each table cell.
+Two cells on the same row may each contain a sentence.
 Put an additional sentence for a table cell in a continuation row with the preceding cells blank.
 Use continuation rows in place of HTML breaks such as `<br>`.
 Keep Markdown rules in Markdown lint and format tools.
