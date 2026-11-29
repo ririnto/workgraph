@@ -1256,6 +1256,64 @@ export const { name: implementationName } = class Internal {
   ]);
 });
 
+await test("TSDoc checks members of directly default-exported class expressions", async (t) => {
+  const directory = await createUltraciteFixture(t);
+  await Promise.all([
+    writeFile(
+      path.join(directory, "documented.ts"),
+      `/**
+ * Expose the service.
+ */
+export default (class Service {
+  private readonly secret = 1;
+  /**
+   * Read the service value.
+   */
+  run() {
+    return this.secret;
+  }
+});
+`
+    ),
+    writeFile(
+      path.join(directory, "undocumented.ts"),
+      `/**
+ * Expose the service.
+ */
+export default (class {
+  constructor() {}
+  run() {}
+  protected status = 1;
+  /** Read the service value. */
+  protected read() {
+    return this.status;
+  }
+});
+`
+    )
+  ]);
+  assert.deepEqual(runUltraciteFixture(directory, ["documented.ts"]), {
+    diagnostics: [],
+    status: 0
+  });
+  const { diagnostics, status } = runUltraciteFixture(directory, [
+    "undocumented.ts"
+  ]);
+  const messages = diagnostics.flatMap((entry) => {
+    assert.ok(isObject(entry));
+    assert.ok(typeof entry.code === "string");
+    assert.ok(typeof entry.message === "string");
+    return entry.code === "tsdoc(require-export-tsdoc)" ? [entry.message] : [];
+  });
+  assert.deepEqual(messages.toSorted(), [
+    'Missing TSDoc for exported public API method "constructor".',
+    'Missing TSDoc for exported public API method "run".',
+    'Missing TSDoc for exported public API property "status".',
+    'Use multiline TSDoc with opening and closing delimiters on separate lines for exported public API method "read".'
+  ]);
+  assert.equal(status, 1);
+});
+
 await test("comment lint reports loose body and module comments once and honors language matching", async (t) => {
   const directory = await createUltraciteFixture(t);
   const extensions = ["js", "jsx", "mjs", "cjs", "ts", "tsx", "mts", "cts"];

@@ -295,6 +295,8 @@ const exportTsdocRule = {
               report(node, "default export", "default");
               if (node.declaration.type === "Identifier") {
                 validateLocalClass(node, node.declaration.name);
+              } else if (node.declaration.type === "ClassExpression") {
+                validateClassMembers(node.declaration);
               }
             }
           },
