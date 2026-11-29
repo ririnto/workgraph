@@ -6,32 +6,36 @@ Explicit user requirements take priority over project defaults within host and s
 ## Instruction ownership
 
 - Document contributor conventions, exceptions, and checks that repository files and tooling do not make clear on their own.
-  Link longer procedures where the relevant work first needs them.
-  Put consumer procedures in `skills/` and user-facing host setup, invocation, and updates in `docs/harness/`.
+- Link longer procedures where the relevant work first needs them.
+- Put consumer procedures in `skills/` and user-facing host setup, invocation, and updates in `docs/harness/`.
 - Keep each role body self-contained and host-neutral.
-  Put native mechanics and execution timing in the selected role's host reference.
-  Main's references own orchestration and model guidance.
+- Put native mechanics and execution timing in the selected role's host reference.
+- Main's references own orchestration and model guidance.
 - Keep required procedures in each skill body and link conditional resources inside the plugin where their read conditions apply.
-  Link the owner of a rule when both sources load together.
+- Link the owner of a rule when both sources load together.
 - Route lifecycle and language guidance through Development, with lifecycle procedures in `skills/development/playbooks/`.
-  Main owns coordination, and Delivery owns repository integration.
+- Main owns coordination, and Delivery owns repository integration.
 - Load the role and its selected host reference completely and confirm both contain text before emitting hook context.
-  Identify the actual source paths and content already present.
-  Deliver the skill body without frontmatter for Claude and the complete file for Codex.
+- Identify the actual source paths and content already present.
+- Deliver the skill body without frontmatter for Claude and the complete file for Codex.
 - Keep every skill user-invocable, disable implicit model invocation with each host's control, and route model reads through bundled `SKILL.md` links.
 - Use `README.md` for installation and runtime behavior, `docs/design.md` for changes to loading boundaries, and `docs/research.md` for decisions based on external guidance.
-  Record third-party attribution in `THIRD_PARTY_NOTICES.md`.
+- Record third-party attribution in `THIRD_PARTY_NOTICES.md`.
 
 ## Writing
 
 Write maintained instructions and documentation in concise English.
 Follow the active role's request-origin communication policy for conversations and handbacks.
-Write one prose sentence per source line.
+Outside tables, write one sentence per Markdown source line.
+Put one sentence in each list item.
 Use lists for enumerated items.
+Put at most one sentence in each table cell.
+Two cells on the same row may each contain a sentence.
+Follow [sentence-per-line Markdown](skills/development/references/markdown.md#sentence-per-line-markdown) for table continuation rows.
 For agent-facing instruction changes, follow [Development instruction design](skills/development/references/instruction-design.md).
 
-Apply Markdown lint to `.md` files.
-Ultracite's code rules do not apply to Markdown.
+Run Markdown formatters and linters on Markdown files only.
+Run code formatters and linters on their own languages only.
 Exclude generated and vendored material from mechanical prose edits.
 
 ## Implementation
@@ -75,7 +79,8 @@ Select the narrowest applicable read-only gate.
 - Use `pnpm check:skill-metadata` for skill frontmatter, invocation policy, and native prompt compatibility checks.
 - Use `pnpm check:test` for the maintained test suites.
 - Use `pnpm check` for mixed changes or repository-wide validation.
-  Its production dependency audit contacts the package registry.
+
+The production dependency audit in `pnpm check` contacts the package registry.
 
 After plugin configuration changes, run `claude plugin validate --strict ./` and `claude plugin validate --strict .claude-plugin/plugin.json`.
 For injected prose, use the existing hook tests for role selection, host isolation, and context size.

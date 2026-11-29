@@ -16,6 +16,7 @@ Repeat a required rule only when separate loading points must work independently
 
 ## Compose focused instructions
 
+Follow [sentence-per-line Markdown](markdown.md#sentence-per-line-markdown) when writing instructions.
 Name the intended reader or caller, the result they need, and the observation that would establish success.
 Supply the context and constraints needed to reach it.
 Prescribe intermediate steps when their order, authority, or evidence matters.
@@ -43,7 +44,10 @@ Keep dates out of tag, release, and other non-branch references.
 
 ## Verify instruction changes
 
+Resolve changed links from the source files and their installed locations.
+Follow heading fragments to the intended headings.
 Check which instructions the caller actually sees and whether the routing leads to the right procedure for representative requests.
+Render affected pages with the consumer's Markdown parser to verify lists, tables, and links.
 Use representative success, boundary, and failure decisions when the changed risk warrants them.
 Use structural validators only for explicit structural contracts, not exact prompt prose.
 Calibrate semantic graders with known-good and known-bad outputs.
@@ -52,6 +56,6 @@ Preserve effective guidance when comparison shows no benefit unless an explicit 
 Treat model-specific findings as workload hypotheses, not universal rules.
 For model changes, test one behavioral adjustment at a time against the existing instructions.
 Compare task completion, scope adherence, and execution cost before adopting it.
-Check frontmatter, invocation policy, and links against the target host and installed layout.
+Check frontmatter and invocation policy against the target host and installed layout.
 Inspect actual hook contexts when injected instructions change.
 Development's verification rules govern execution evidence and unverified model adherence.

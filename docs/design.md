@@ -118,6 +118,7 @@ The [host comparison](research.md#host-instruction-comparison) records the revie
 ## Package for each host
 
 Each supported host selects a native manifest and the same shared `skills/` tree.
+When a checkout uses `.agents/skills` and `.claude/skills` aliases, point both at that same directory.
 Codex uses `.codex-plugin/plugin.json`, Claude uses `.claude-plugin/plugin.json`, Cursor uses `.cursor-plugin/plugin.json`, and Copilot uses `.plugin/plugin.json`.
 The package gate checks metadata and release parity across all four descriptors.
 Root `plugin.json` stays absent because the reviewed Codex loader gives its portable format precedence and then skips hook discovery.
