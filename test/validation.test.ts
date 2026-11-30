@@ -280,7 +280,8 @@ await test("issue form command reports invalid input and duplicate names from di
   const root = copyValidation(t);
   const directory = path.join(root, ".github/ISSUE_TEMPLATE");
   mkdirSync(directory, { recursive: true });
-  writeFileSync(path.join(directory, "bug_report.yaml"), "name: [\n");
+  const filename = path.join(directory, "bug_report.yaml");
+  writeFileSync(filename, "name: [\n");
   const malformed = runValidation(root, "issue-forms.ts");
   assert.equal(malformed.status, 1);
   assert.equal(malformed.stdout, "");
@@ -288,7 +289,25 @@ await test("issue form command reports invalid input and duplicate names from di
     malformed.stderr,
     ".github/ISSUE_TEMPLATE/bug_report.yaml:2: issue form must contain valid YAML.\n"
   );
-  writeFileSync(path.join(directory, "bug_report.yaml"), validIssueForm);
+  for (const content of [
+    validIssueForm.replace("type: textarea\n    id: problem", "id: problem"),
+    validIssueForm.replace("type: textarea", "type: text"),
+    validIssueForm.replace("type: textarea", "type: 7")
+  ]) {
+    writeFileSync(filename, content);
+    const invalidType = runValidation(root, "issue-forms.ts");
+    assert.equal(invalidType.status, 1);
+    assert.equal(invalidType.stdout, "");
+    assert.equal(
+      invalidType.stderr,
+      ".github/ISSUE_TEMPLATE/bug_report.yaml: body[1] type must be one of checkboxes, dropdown, input, markdown, textarea, upload.\n"
+    );
+  }
+  writeFileSync(filename, validIssueForm);
+  const valid = runValidation(root, "issue-forms.ts");
+  assert.equal(valid.status, 0);
+  assert.equal(valid.stdout, "Validated 1 GitHub issue forms.\n");
+  assert.equal(valid.stderr, "");
   writeFileSync(
     path.join(directory, "duplicate.yaml"),
     validIssueForm.replace("name: Bug report", "name: BUG REPORT")

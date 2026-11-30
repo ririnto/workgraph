@@ -5,6 +5,14 @@ import { fileURLToPath } from "node:url";
 import yamlParser from "markdownlint-cli2/parsers/yaml";
 
 const fieldIdPattern = /^[A-Za-z0-9_-]+$/u;
+const fieldTypes: readonly string[] = [
+  "checkboxes",
+  "dropdown",
+  "input",
+  "markdown",
+  "textarea",
+  "upload"
+];
 /**
  * @param value Input value.
  * @returns Whether the value is a mapping.
@@ -120,6 +128,9 @@ const validateFields = (body: unknown[], report: (message: string) => void) => {
   for (const [index, field] of body.entries()) {
     const fieldName = `body[${index + 1}]`;
     if (isMapping(field)) {
+      if (typeof field.type !== "string" || !fieldTypes.includes(field.type)) {
+        report(`${fieldName} type must be one of ${fieldTypes.join(", ")}.`);
+      }
       validateFieldId(field.id, fieldName, ids, report);
       validateAttributes(field.attributes, fieldName, labels, report);
     } else {
