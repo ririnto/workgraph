@@ -2,8 +2,8 @@
 
 ## Separate the audiences
 
-Keep contributor guidance separate from consumer instructions so the plugin does not impose this repository's toolchain on other projects.
-The [README](../README.md) guides plugin users, and each host adapter guides one host's setup and invocation.
+Keep Workgraph's contributor toolchain guidance separate from the instructions it supplies to other projects.
+Start with the [README](../README.md) and use the adapter for your host when setting up or invoking the plugin.
 
 | Source | Audience | Responsibility |
 | --- | --- | --- |

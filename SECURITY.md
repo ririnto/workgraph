@@ -2,9 +2,19 @@
 
 ## Report A Vulnerability
 
-Use [GitHub's private reporting form](https://github.com/ririnto/workgraph/security/advisories/new) to report suspected vulnerabilities confidentially.
-Avoid public issues for undisclosed vulnerabilities.
-Include the affected release, host, reproduction steps, expected behavior, and potential impact.
+> [!IMPORTANT]
+>
+> Report suspected vulnerabilities through [GitHub's private reporting form](https://github.com/ririnto/workgraph/security/advisories/new).
+> Keep undisclosed vulnerabilities out of public issues.
+
+Include these details in your report.
+
+- Affected release
+- Host
+- Reproduction steps
+- Expected behavior
+- Potential impact
+
 Remove credentials, personal paths, and private environment details from evidence.
 The maintainer assesses reports and coordinates fixes and disclosure through the private advisory.
 

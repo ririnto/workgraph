@@ -4,7 +4,7 @@
 
 Use the owner path established by [Codex Scoped Cleanup](../SKILL.md#authority).
 Require the authorized resource owner to establish supported removal for the selected connection type.
-A tool that removes only PR connections does not establish Worktree connection removal support.
+Verify support for Worktree connection removal even when the tool can remove PR connections.
 Have the owner verify effects on connections, checkout files, Git refs, and archive contents before mutation.
 Preserve required recovery state when those effects remain uncertain.
 

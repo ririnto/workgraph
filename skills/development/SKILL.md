@@ -7,7 +7,7 @@ disable-model-invocation: true
 # Development
 
 Follow repository rules, lint, tools, and user choices within task authority, required checks, and host limits.
-For source, build, or tool changes, read matching playbooks and language references unless loaded.
+For a source, build, or tool change, read the matching playbooks and language references that are still missing from context.
 Read [Node.js](references/nodejs.md) for lint or dependency advisories.
 Read [control flow](references/control-flow.md) for new or changed loops.
 Read [Kotlin's Kotest guidance](references/kotlin.md#kotest) for specs or assertions.

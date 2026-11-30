@@ -2,7 +2,7 @@
 
 ## Install through Copilot CLI
 
-Add the marketplace and install Workgraph:
+Add the marketplace, install Workgraph, and confirm that it appears in the plugin list.
 
 ```sh
 copilot plugin marketplace add ririnto/workgraph

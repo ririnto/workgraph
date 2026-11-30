@@ -1,3 +1,3 @@
 # Feature playbook
 
-Name the data model or state transitions when they remove invalid states or repeated branching.
+Describe the data model or state transitions when they prevent invalid states or remove repeated branching.

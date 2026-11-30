@@ -1,6 +1,6 @@
 # Plugin update guidance
 
-Use the update route for the user's requested destination once the version reaches its authorized source.
+After the version reaches the authorized source, use the update procedure for the destination the user requested.
 Follow Delivery's merge-authority rule if distribution requires a source merge.
 
 ## ChatGPT account plugin

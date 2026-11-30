@@ -5,7 +5,7 @@ Use [README.md](README.md#development) for development setup and the existing va
 
 ## Documents
 
-Check references and the consuming tool when renaming or moving a maintained file.
+When you move or rename a maintained file, check its references and the tool that reads it.
 Update every owned consumer of a renamed file in the same change.
 
 ## Issues
@@ -30,7 +30,7 @@ Write a descriptive commit title and separate it from the body with a blank line
 Explain the reason, main changes, verification results, and material limitations in the body.
 Put each body sentence on its own source line and in its own list item when using a list.
 Separate paragraphs with blank lines.
-Record failed or unrun checks with their cause and the validation they leave outstanding.
+For each failed or unrun check, record the cause and what still needs verification.
 
 ```text
 docs: clarify contribution requirements

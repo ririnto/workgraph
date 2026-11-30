@@ -4,8 +4,8 @@
 
 This record compares public effort evidence for seven benchmarked models.
 No local test establishes model quality.
-The multi-task effort comparisons supply the main evidence.
-The smaller workload studies supply supporting evidence and limits.
+The multi-task effort comparisons provide the main evidence.
+The smaller workload studies add supporting evidence and describe its limits.
 These results describe the authors' tasks, harnesses, and settings.
 Use their methods and limits when choosing comparable local experiments.
 Read [the research notes](research.md#model-effort-and-cost) for workload guidance and measurement limits.

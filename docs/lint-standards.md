@@ -15,12 +15,18 @@ Both retain the preset ignore patterns.
 | Standard | Pillars | Effective check and scope |
 | --- | --- | --- |
 | Use blocks for control-flow bodies and `const` for stable bindings | Stability, consistency | Core `curly` and `prefer-const` report supported source forms. |
-| Name regex captures and access them by name | Stability, maintainability | Core `prefer-named-capture-group` checks capture declarations. Named access, including access to the full match, remains a review requirement. |
+| Name regex captures and access them by name | Stability, maintainability | Core `prefer-named-capture-group` checks capture declarations. |
+| | | Named access, including access to the full match, remains a review requirement. |
 | Avoid repeated copying when growing an accumulator | Performance, maintainability | `oxc/no-accumulating-spread` reports growing an accumulator by spreading it in supported forms such as `reduce`. |
-| Observe promise rejections and use explicit type imports | Stability, consistency | `typescript/no-floating-promises` checks discarded promises even with `void`. `typescript/consistent-type-imports` requires separate type imports. |
-| Document exported API contracts | Stability, maintainability | `tsdoc/require-export-tsdoc` checks multiline delimiters on supported TypeScript exports and effective class members. The JavaScript override requires parameter and return tags where applicable to existing JSDoc. Contract quality and uncovered declarations remain review requirements. |
-| Keep comments attached to declarations and preserve recognized directives | Stability, maintainability | `comments/no-body-comments` checks loose comments in source files and function bodies. Core `no-inline-comments` also covers trailing comments. |
-| Keep function bodies compact and separate sibling tests | Consistency, maintainability | `test-style/no-blank-lines-in-functions` skips blank lines in tokens, comments, recognized directive prologues, and recognized sibling test gaps. `test-style/sibling-test-spacing` checks adjacent named `node:test` registrations resolved from their imports. |
+| Observe promise rejections and use explicit type imports | Stability, consistency | `typescript/no-floating-promises` checks discarded promises even with `void`. |
+| | | `typescript/consistent-type-imports` requires separate type imports. |
+| Document exported API contracts | Stability, maintainability | `tsdoc/require-export-tsdoc` checks multiline delimiters on supported TypeScript exports and effective class members. |
+| | | The JavaScript override requires parameter and return tags where applicable to existing JSDoc. |
+| | | Contract quality and uncovered declarations remain review requirements. |
+| Keep comments attached to declarations and preserve recognized directives | Stability, maintainability | `comments/no-body-comments` checks loose comments in source files and function bodies. |
+| | | Core `no-inline-comments` also covers trailing comments. |
+| Keep function bodies compact and separate sibling tests | Consistency, maintainability | `test-style/no-blank-lines-in-functions` skips blank lines in tokens, comments, recognized directive prologues, and recognized sibling test gaps. |
+| | | `test-style/sibling-test-spacing` checks adjacent named `node:test` registrations resolved from their imports. |
 | Keep formatting consistent and omit trailing commas | Consistency | `check:ultracite` checks the files selected by the formatter's preset and repository override. |
 | Keep source compatible with the project compiler | Stability | `check:typescript` runs `tsc --noEmit` with [repository includes and exclusions](../tsconfig.json), including the configured JavaScript files and JSDoc. |
 
@@ -37,20 +43,31 @@ The preset sorts value imports, so applying its fixes can change initialization 
 | Relative skill links | Workgraph skips ordinary blockquotes, preserves bundled links and alerts for distributed instructions, and exempts only source-linked quotations, while Sinon masks quotations by syntax and rejects all relative destinations. |
 | TSDoc | Workgraph retains wider export and member checks, including class expressions that directly initialize exported identifier bindings and parenthesized default-export class expressions. |
 | Spacing | Workgraph recognizes named `node:test` imports and `suite` registrations, while Sinon recognizes Vitest, Jest, and Bun imports with different modifiers because each rule serves its repository's test framework. |
-| Effective scope | Workgraph enables all five rule areas at its repository root, while Sinon limits two Markdown rules in its root and applies them without that path limit in its materialized pnpm profile to match each consumer. |
+| Effective scope | Workgraph applies the common Markdown profile across its tracked Markdown and keeps the bundled skill and link checks. |
+| | Sinon limits two rules in its root and uses both without that path limit in its materialized pnpm profile. |
 
 ## Markdown, native tooling, and validation
 
 | Standard | Pillars | Effective check and scope |
 | --- | --- | --- |
-| Put each prose sentence on its own source line | Consistency, maintainability | [`check:markdownlint-cli2`](../.markdownlint-cli2.jsonc) loads the maintained [local `docs/prose-format` copy](../rules/prose-format.ts) through `customRules` as a repository asset, not a plugin override, under its [MIT license](../rules/prose-format.LICENSE). |
+| Put each prose sentence on its own source line | Consistency, maintainability | [`check:markdownlint-cli2`](../.markdownlint-cli2.jsonc) loads the maintained [`docs/prose-format` rule](../rules/prose-format.ts) under its [MIT license](../rules/prose-format.LICENSE). |
+| | | The rule checks sentences and semicolon joins in prose and in individual table cells. |
+| Use TypeScript for repository scripts | Consistency, maintainability | `check:typescript-scripts` reports tracked and unignored new `.mjs` and `.cjs` files unless the allowlist records a reason. |
 | Keep Markdown source readable and use ASCII tree markers | Consistency, maintainability | [`check:markdownlint-cli2`](../.markdownlint-cli2.jsonc) honors Git ignores for `**/*.md` and applies `docs/no-em-dash`, `docs/table-separators`, and `docs/no-box-drawing`. |
 | Report box-drawing characters in all Markdown content | Consistency, maintainability | `docs/no-box-drawing` includes code blocks and reports the first box-drawing character per line. |
-| Keep links resolvable and skill metadata loadable | Stability, maintainability | `relative-links` checks relative link targets and headings. `docs/no-relative-skill-links` checks that relative skill links target bundled skills. `docs/skill-frontmatter` checks bundled frontmatter structure. `check:skill-metadata` validates invocation policy and host prompt limits. |
-| Keep shell hooks portable and formatted | Stability, consistency | `check:shell` runs ShellCheck and compares shfmt output for the tracked Husky hooks and shell scripts. The shell policy checks those files for output redirection to `/dev/null`, portable unary tests, and simple exit guards outside test fixtures. |
-| Validate the bundled Go and Kotlin source | Performance, stability, consistency | `check:go` validates workspace membership, runs the [.golangci.yaml profile](../.golangci.yaml) and NilAway, and checks a fresh Go consumer. `check:kotlin` runs the wrapper's `ktlintCheck` on the build logic and a fresh sample that loads the custom ruleset and accepts both trailing-comma styles. |
-| Validate workflows, issue forms, and plugin metadata | Stability, maintainability | `check:workflows` runs actionlint and reports literal inputs that equal approved defaults. `check:issue-forms` validates the supported issue-form subset. `check:plugin-version` checks release parity, package paths, and host metadata. |
-| Check production dependencies for known advisories | Stability | `check:production-audit` runs `pnpm audit --prod`. The package currently declares no production dependencies. |
+| Keep links resolvable and skill metadata loadable | Stability, maintainability | `relative-links` checks relative link targets and headings. |
+| | | `docs/no-relative-skill-links` checks that relative skill links target bundled skills. |
+| | | `docs/skill-frontmatter` checks bundled frontmatter structure. |
+| | | `check:skill-metadata` validates invocation policy and host prompt limits. |
+| Keep shell hooks portable and formatted | Stability, consistency | `check:shell` runs ShellCheck and compares shfmt output for the tracked Husky hooks and shell scripts. |
+| | | The shell policy checks those files for output redirection to `/dev/null`, portable unary tests, and simple exit guards outside test fixtures. |
+| Validate the bundled Go and Kotlin source | Performance, stability, consistency | `check:go` validates workspace membership, runs the [.golangci.yaml profile](../.golangci.yaml) and NilAway, and checks a fresh Go consumer. |
+| | | `check:kotlin` runs the wrapper's `ktlintCheck` on the build logic and a fresh sample that loads the custom ruleset and accepts both trailing-comma styles. |
+| Validate workflows, issue forms, and plugin metadata | Stability, maintainability | `check:workflows` runs actionlint and reports literal inputs that equal approved defaults. |
+| | | `check:issue-forms` validates the supported issue-form subset. |
+| | | `check:plugin-version` checks release parity, package paths, and host metadata. |
+| Check production dependencies for known advisories | Stability | `check:production-audit` runs `pnpm audit --prod`. |
+| | | The package currently declares no production dependencies. |
 
 The [tooling tests](../test/tooling.test.ts) exercise representative accepted and rejected inputs through the lint tools and cover Git hook arguments and status propagation.
 The distributed Markdown hidden-note rule has a test for its standalone consumer setup.
@@ -70,9 +87,11 @@ The offline check uses the recorded snapshots, so refresh a moving tag's metadat
 
 | Entry point | Pillars | Effective check and scope |
 | --- | --- | --- |
-| [.husky/pre-commit](../.husky/pre-commit) | Stability, consistency, maintainability | Husky dispatches to `pnpm pre-commit`. The script checks staged whitespace, runs the common validators, and selects additional tests and native lint gates from staged paths. |
+| [.husky/pre-commit](../.husky/pre-commit) | Stability, consistency, maintainability | Husky dispatches to `pnpm pre-commit`. |
+| | | The script checks staged whitespace, runs the common validators, and selects additional tests and native lint gates from staged paths. |
 | [.husky/pre-push](../.husky/pre-push) | Stability, consistency, maintainability | Husky dispatches to `pnpm pre-push`, which runs the full `check` gate. |
-| [GitHub Actions](../.github/workflows/check.yml) | Stability, consistency | Linux installs from the frozen lockfile, runs the full `check` gate, and validates both Claude package entry points with strict mode. macOS runs the Node hook tests without a development dependency install. |
+| [GitHub Actions](../.github/workflows/check.yml) | Stability, consistency | Linux installs from the frozen lockfile, runs the full `check` gate, and validates both Claude package entry points with strict mode. |
+| | | macOS runs the Node hook tests without a development dependency install. |
 
 Ultracite is the repository entry point for Oxlint and Oxfmt in local checks, fixes, tests, and CI.
 Security and authority boundaries, semantic-preserving edits, and the relevance of a test or comment remain review responsibilities.

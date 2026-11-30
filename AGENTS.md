@@ -1,6 +1,6 @@
 # Workgraph Repository Instructions
 
-Use these instructions when contributing to Workgraph.
+Follow these conventions when you contribute to Workgraph.
 Explicit user requirements take priority over project defaults within host and safety constraints.
 
 ## Instruction ownership
@@ -12,7 +12,7 @@ Explicit user requirements take priority over project defaults within host and s
 - Put native mechanics and execution timing in the selected role's host reference.
 - Main's references own orchestration and model guidance.
 - Keep required procedures in each skill body and link conditional resources inside the plugin where their read conditions apply.
-- Link the owner of a rule when both sources load together.
+- When both sources load together, link to the source that owns the rule.
 - Route lifecycle and language guidance through Development, with lifecycle procedures in `skills/development/playbooks/`.
 - Main owns coordination, and Delivery owns repository integration.
 - Load the role and its selected host reference completely and confirm both contain text before emitting hook context.

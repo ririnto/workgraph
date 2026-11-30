@@ -17,5 +17,6 @@ Reuse passing evidence only while its relevant inputs, configuration, and tools 
 
 ## Limitations
 
-Record failed or unrun checks, their causes, and any required follow-up owner and action.
+For each failed or unrun check, explain the cause.
+Identify the owner and next action when follow-up is required.
 State whether any material limitations remain.

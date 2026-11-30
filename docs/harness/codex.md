@@ -11,7 +11,8 @@ codex plugin marketplace list
 
 Open `/plugins` in Codex CLI, select the `workgraph` marketplace, and install `workgraph`.
 In the ChatGPT desktop app, open Plugins and choose the same marketplace.
-Start a new session after installation and follow [Confirm hook activation](#confirm-hook-activation) before relying on automatic instructions.
+Start a new session after installation.
+Before relying on automatic instructions, follow [Confirm hook activation](#confirm-hook-activation).
 
 For local development, run `codex plugin marketplace add .` from the Workgraph checkout.
 The repository catalog is `.agents/plugins/marketplace.json`.

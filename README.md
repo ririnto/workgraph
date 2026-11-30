@@ -1,7 +1,7 @@
 # Workgraph
 
 Workgraph supplies engineering coordination and development instructions for coding agents.
-Its Main Agent mode routes work to focused skills, lifecycle playbooks and host references.
+Main Agent mode routes each task to the relevant skills, lifecycle playbooks, and host references.
 Claude Code and supported Codex runtimes can load the selected Main or Worker role through native hooks.
 
 The host controls execution, model settings, permissions, and completion notifications.
@@ -11,7 +11,11 @@ The hook runtime uses Node built-ins and needs no npm dependencies.
 
 Native host manifests share the same skills across ChatGPT, Codex, Claude Code, GitHub Copilot, and Cursor.
 Codex and Claude Code select their own hook configurations explicitly.
-Hook execution requires Node.js 24.22.3 or later within major version 24.
+
+> [!IMPORTANT]
+>
+> Hooks require Node.js 24.22.3 or later within major version 24.
+
 Choose the adapter for your execution host.
 
 | Host | Setup and usage |

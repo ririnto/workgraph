@@ -4,7 +4,7 @@
 
 Verify installed worktree archive/restore contracts separately from conversation archival.
 Use supported owner archiving for physical retirement needing recovery state.
-Archive can remove the checkout while retaining a Git snapshot.
+An archive operation may remove the checkout and retain a Git snapshot.
 Preserve required ignored files separately if excluded.
 Restore may create a detached checkout with prior uncommitted changes in a snapshot commit.
 Verify restored content and associations without promising original staging.

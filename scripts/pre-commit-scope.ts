@@ -34,6 +34,7 @@ const checks = [
   "check:plugin-version",
   "check:skill-metadata",
   "check:typescript",
+  "check:typescript-scripts",
   "check:ultracite"
 ];
 const tests = ["test/validation.test.ts"];

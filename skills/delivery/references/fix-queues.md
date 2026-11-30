@@ -1,6 +1,6 @@
 # Deliver an assigned fix queue
 
-Use the assigned queue bounds, concurrency, acceptance, ownership, and publication limits.
+Follow the assignment's scope, concurrency limits, acceptance criteria, owners, and publication restrictions.
 Check existing issues and PRs before assigning fixes, and prioritize correctness and safety within scope.
 Map children to an umbrella when it defines a coherent actionable unit.
 Use isolated workspaces and branches when concurrent assignments could conflict.

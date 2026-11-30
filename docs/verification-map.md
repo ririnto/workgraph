@@ -1,6 +1,6 @@
 # Verification map
 
-This map connects Workgraph behavior to its implementation paths and existing evidence.
+Use this map to find the implementation and verification evidence for a Workgraph behavior.
 Use `pnpm check` when a change spans multiple validation areas.
 Run a focused command when only one listed area changes.
 

@@ -18,7 +18,11 @@ across source lines.
 
 | Status |
 | --- |
-| First sentence. Second sentence. |
+| First sentence. |
+
+| First sentence. | Second sentence. |
+| --- | --- |
+| Third sentence. | Fourth sentence. |
 
 ```text
 First sentence. Second sentence.
