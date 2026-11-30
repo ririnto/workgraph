@@ -1056,7 +1056,7 @@ await test("box drawing rule covers all Markdown with first UTF-16 match and no 
     assert.deepEqual(
       [
         ...diagnostics.matchAll(
-          /fixture\.md:(?<line>\d+):(?<column>\d+) error search-replace /gu
+          /fixture\.md:(?<line>\d+):(?<column>\d+) error docs\/no-box-drawing /gu
         )
       ].map(({ groups }) => {
         assert.ok(groups);

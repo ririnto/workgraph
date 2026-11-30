@@ -82,7 +82,7 @@ An existing path is not proof that a skill link points inside the distributed pl
 | Policy | Workgraph decision |
 | --- | --- |
 | Relative link resolution | Adopt the external rule where the project needs local file and heading checks. |
-| ASCII tree markers | Already covered by the repository's diagnostic-only search-replace rule. |
+| ASCII tree markers | Already covered by the repository's diagnostic-only `docs/no-box-drawing` rule. |
 | Hidden reference definitions | Already covered by the asset's `link-image-reference-definitions` setting. |
 | Hidden notes nested in raw HTML | Review in context rather than searching text that might not be a note. |
 | Skill-package link boundaries and authored table separators | Keep project-specific checks for bundled destinations and table delimiters. |

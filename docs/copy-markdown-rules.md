@@ -34,6 +34,19 @@ The first command exits with code 0.
 The second command exits with code 1 and reports `docs/prose-format` on line 3.
 In Workgraph, run `pnpm check:markdownlint-cli2` and `pnpm check:test` before replacing a rule with the same ID.
 
+## Box drawing
+
+Copy [the maintained rule](../rules/no-box-drawing.ts) and its [MIT license](../rules/no-box-drawing.LICENSE) into your repository's `rules/` directory.
+Copy [the behavior test](../test/no-box-drawing.test.ts) into `test/`.
+Add `"rules/no-box-drawing.ts"` to `customRules` and set `"docs/no-box-drawing": true` in `config` in `.markdownlint-cli2.jsonc`.
+Remove the old box-drawing entry from `search-replace`.
+If no other rules use `search-replace`, remove the plugin registration and dependency.
+
+`docs/no-box-drawing` checks U+2500 through U+257F in Markdown source, including code.
+Use `+--` and `|` for ASCII trees.
+
+Run `pnpm exec markdownlint-cli2` and `node --test test/no-box-drawing.test.ts` from the repository root.
+
 ## Other Markdown checks
 
 Keep `markdownlint-rule-relative-links` for local path and heading checks.
