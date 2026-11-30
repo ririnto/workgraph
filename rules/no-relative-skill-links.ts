@@ -35,7 +35,12 @@ export default {
                 start <= token.startColumn - 1 && token.startColumn - 1 < end
             )
           ) {
-            const destination = token.text.replaceAll(/^<|>$/gu, "");
+            const destination = token.text
+              .replaceAll(/^<|>$/gu, "")
+              .replaceAll(
+                /\\(?<punctuation>[!-/:-@[-`{-~])/gu,
+                "$<punctuation>"
+              );
             if (!/^(?:[a-z][a-z\d+.-]*:|\/|#)/iu.test(destination)) {
               const relative = destination
                 .replace(/[?#][\s\S]*$/u, "")

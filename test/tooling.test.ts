@@ -682,6 +682,38 @@ await test("skill links preserve bundled links and flag external relative target
   );
   const cases = [
     {
+      name: "reports an authored relative link with an escaped skill destination",
+      filename: "docs/guide.md",
+      source: "[Outside](../examples/other/SKILL\\.md)\n",
+      expected: [{ lineNumber: 1, ruleNames: ["docs/no-relative-skill-links"] }]
+    },
+    {
+      name: "reports an escaped relative skill destination in a link definition",
+      filename: "docs/guide.md",
+      source:
+        "[Outside][outside]\n\n[outside]: <../examples/other/SKILL\\.md>\n",
+      expected: [{ lineNumber: 3, ruleNames: ["docs/no-relative-skill-links"] }]
+    },
+    {
+      name: "preserves an escaped link to a bundled skill",
+      filename: "skills/sample/references/guide.md",
+      source: "[Bundled](../SKILL\\.md#usage)\n",
+      expected: []
+    },
+    {
+      name: "preserves an escaped skill destination in a code example",
+      filename: "docs/guide.md",
+      source: "~~~markdown\n[Outside](../examples/other/SKILL\\.md)\n~~~\n",
+      expected: []
+    },
+    {
+      name: "preserves a linked-source quotation with an escaped skill destination",
+      filename: "docs/guide.md",
+      source:
+        "[Original source](https://example.com): “Read [outside](../examples/other/SKILL\\.md).”\n",
+      expected: []
+    },
+    {
       name: "preserves a linked-source quotation with a relative skill link",
       filename: "skills/sample/references/guide.md",
       source:
