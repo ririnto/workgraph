@@ -392,7 +392,7 @@ await test("prose formatting checks sentences and preserves Markdown syntax", ()
     })["input.md"] ?? [];
   assert.deepEqual(
     errors.map(({ lineNumber }) => lineNumber).toSorted((a, b) => a - b),
-    [1, 3, 4, 5]
+    [1, 3, 4, 5, 13]
   );
 });
 
@@ -473,10 +473,13 @@ invalid.md:3 error docs/prose-format Prose sentences must be separated by source
 invalid.md:5 error docs/prose-format Prose sentences must be separated by source lines [Put each sentence on its own source line.]
 invalid.md:7 error docs/prose-format Prose sentences must be separated by source lines [Do not join prose with semicolons.]
 invalid.md:9 error docs/prose-format Prose sentences must be separated by source lines [Put each sentence on its own source line.]
+invalid.md:12 error docs/prose-format Prose sentences must be separated by source lines [Put each sentence on its own source line.]
+invalid.md:14 error docs/prose-format Prose sentences must be separated by source lines [Put each sentence on its own source line.]
+invalid.md:16 error docs/prose-format Prose sentences must be separated by source lines [Do not join prose with semicolons.]
 markdownlint-cli2 v0.24.2 (markdownlint v0.42.2)
 Finding: invalid.md
 Linting: 1 file
-Summary: 5 issues in 1 file
+Summary: 8 issues in 1 file
 `
     );
     assert.equal(

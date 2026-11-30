@@ -17,7 +17,10 @@ If access or authority is unverified, stop affected writes and report the gap.
 
 ## Establish merge authority
 
-Base merge, auto-merge, and queue enrollment require a user request or explicit authorization for that integration and destination.
+> [!IMPORTANT]
+>
+> Before merging into the base, enabling auto-merge, or enrolling in a merge queue, confirm user authorization for the operation and destination.
+
 Fix/improvement requests, PR/MR publication, maintainer access, and checks/reviews do not authorize merges.
 Reuse authorization while the candidate, destination, and conditions remain in scope, without asking again.
 Otherwise finish authorized changes, checks, and publication, returning the ready candidate and evidence.

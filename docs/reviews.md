@@ -6,7 +6,7 @@ This policy applies only to contributors reviewing Workgraph pull requests.
 
 Choose review depth, staffing, timing, and tools from the change's risks and the user's explicit requirements.
 Prefer independent review for substantial instruction, runtime, or packaging changes.
-Add reviewers when their expertise addresses a concrete gap, rather than requiring a fixed reviewer count.
+Add a reviewer when their expertise covers a gap in the current review.
 Run independent reviews concurrently when they are ready and their work does not conflict.
 Reviews can precede or follow publication if they cover the complete candidate being delivered.
 Give reviewers that candidate, acceptance criteria, affected consumers, and validation evidence.

@@ -4,8 +4,8 @@
 
 These notes connect external evidence to Workgraph's instruction choices.
 They distinguish research findings, product guidance, and local design decisions.
-The cited studies use different tasks, models, and evaluation methods.
-Their results do not establish Workgraph performance or model adherence.
+Each study measures its own tasks, models, and evaluation methods.
+Use Workgraph evaluations to measure Workgraph performance or model adherence.
 
 Maintainers can use these sources when changing context boundaries, task dependencies, verification, or writing rules.
 See [the design](design.md) for delivery mechanics and [third-party notices](../THIRD_PARTY_NOTICES.md) for attribution.

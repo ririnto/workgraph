@@ -12,6 +12,7 @@ metadata:
 ## Prose formatting
 
 Copy [the maintained rule](../rules/prose-format.ts) and its [MIT license](../rules/prose-format.LICENSE) into your repository's `rules/` directory.
+Copy the [valid and invalid fixtures](../rules/fixtures/prose-format/) and the CLI2 probe in [the tooling tests](../test/tooling.test.ts).
 Add `"rules/prose-format.ts"` to `customRules` in `.markdownlint-cli2.jsonc`.
 If the configuration disables rules by default, set `"docs/prose-format": true` in `config`.
 Use Markdownlint CLI2 with a Node.js runtime that can load TypeScript.
@@ -20,8 +21,8 @@ The rule has no runtime imports.
 `docs/prose-format` checks headings and paragraphs, including list items, for multiple sentences on one source line and for common semicolon joins.
 The rule uses English punctuation patterns and allows sentences to span multiple lines.
 Some abbreviations followed by a capitalized word can match the sentence pattern.
-Code, inline links, and tables are outside its checks.
-The rule reports diagnostics without changing files under `--fix`.
+The rule checks each table cell on its own and skips code and inline links.
+Even with `--fix`, the rule reports diagnostics without editing files.
 
 From your repository root, run the configured loader against one sentence per line and then two sentences on one line.
 

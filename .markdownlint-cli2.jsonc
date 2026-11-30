@@ -29,11 +29,11 @@
   "customRules": [
     "rules/no-box-drawing.ts",
     "rules/no-em-dash.ts",
-    "rules/prose-format.ts",
-    "rules/table-separators.ts",
-    "markdownlint-rule-relative-links",
     "rules/no-relative-skill-links.ts",
-    "rules/skill-frontmatter.ts"
+    "rules/prose-format.ts",
+    "rules/skill-frontmatter.ts",
+    "rules/table-separators.ts",
+    "markdownlint-rule-relative-links"
   ],
   "gitignore": true,
   "globs": ["**/*.md"]

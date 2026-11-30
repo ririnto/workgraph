@@ -6,7 +6,8 @@ disable-model-invocation: true
 
 # Codex scoped cleanup
 
-Use only in Codex within cleanup authority, through authorized owners and supported host operations.
+Use this procedure only in Codex.
+Work through the authorized resource owner and supported host operations.
 
 ## Authority
 

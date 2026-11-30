@@ -2,7 +2,7 @@
 
 ## Install locally
 
-Clone Workgraph into Cursor's local plugin directory:
+Clone Workgraph into Cursor's local plugin directory.
 
 ```sh
 mkdir -p ~/.cursor/plugins/local

@@ -1,7 +1,7 @@
 # Refactoring playbook
 
 Capture the current behavior before moving structure.
-Use characterization, recorded output, or an equivalence check that exercises the real contract.
+Capture behavior through the existing interface with a characterization test, recorded output, or an equivalence check.
 Keep that evidence passing through each bounded change.
 Treat discovered features or bugs as separate scoped outcomes.
 

@@ -11,6 +11,7 @@
     "check:production-audit": "pnpm audit --prod",
     "check:skill-metadata": "node scripts/skill-metadata.ts",
     "check:typescript": "tsc --noEmit",
+    "check:typescript-scripts": "node scripts/check-typescript-scripts.ts",
     "check:ultracite": "ultracite check --disable-nested-config",
     "test:hooks": "node --test \"hooks/*.test.{mjs,ts}\"",
     "fix": "run-p fix:*",
