@@ -32,9 +32,6 @@
         }
       ]
     },
-    "single-title": {
-      "front_matter_title": ""
-    },
     "table-column-style": {
       "style": "compact"
     }
