@@ -38,7 +38,11 @@ const validateName = (
   report: (message: string) => void
 ) => {
   if (nonEmptyString(value)) {
-    const name = value.trim().normalize("NFKC");
+    const trimmed = value.trim();
+    if (trimmed !== value) {
+      report("name must not have leading or trailing whitespace.");
+    }
+    const name = trimmed.normalize("NFKC");
     if (Array.from(name, () => 0).length > 64) {
       report("name must contain at most 64 characters.");
     }
