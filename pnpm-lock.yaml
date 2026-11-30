@@ -194,9 +194,6 @@ catalogs:
     markdownlint-rule-relative-links:
       specifier: ^5.1.4
       version: 5.1.4
-    markdownlint-rule-search-replace:
-      specifier: ^1.2.0
-      version: 1.2.0
     npm-run-all2:
       specifier: ^9.1.0
       version: 9.1.0
@@ -247,9 +244,6 @@ importers:
       markdownlint-rule-relative-links:
         specifier: 'catalog:'
         version: 5.1.4
-      markdownlint-rule-search-replace:
-        specifier: 'catalog:'
-        version: 1.2.0
       node:
         specifier: runtime:24.22.3
         version: runtime:24.22.3
@@ -1077,21 +1071,9 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  markdownlint-micromark@0.1.2:
-    resolution: {integrity: sha512-jRxlQg8KpOfM2IbCL9RXM8ZiYWz2rv6DlZAnGv8ASJQpUh6byTBnEsbuMZ6T2/uIgntyf7SKg/mEaEBo1164fQ==}
-    engines: {node: '>=14.18.0'}
-
-  markdownlint-rule-helpers@0.21.0:
-    resolution: {integrity: sha512-27WM6H76t79EZjEl3jSabV0ZzXsC5QaSslI/5N1XuXV0mJRA6i3BPMGFrtZUbhlCNgtY6oC9h5JhtpDMv95tKg==}
-    engines: {node: '>=16'}
-
   markdownlint-rule-relative-links@5.1.4:
     resolution: {integrity: sha512-SqkGdLJj7Uxpl2ZTeOd0XAg+6Q5VQKrykjuUMR6whRkUKeUpEHrETQMSg3Hrp5s7YMTV23yJ6zhb51Zp4XzVdg==}
     engines: {node: '>=22.0.0'}
-
-  markdownlint-rule-search-replace@1.2.0:
-    resolution: {integrity: sha512-l2eeVjb0ijxO+dO1ZrODcht+qnJ0VuiAAdBx1J8oa2kAugXl3NhxAGjfNuTfEJae5OQbdSGT+NjMczyzBXvWMA==}
-    engines: {node: '>=16'}
 
   markdownlint@0.42.2:
     resolution: {integrity: sha512-IhlUBVT+kHBX+u3EjEsQdFB4q0Rl0Hx+JsGsvVkonNut1/n8Kv8yXzwk0pazC9uF35JlwMZ+LxV4CQ9YNAbG8w==}
@@ -2152,20 +2134,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  markdownlint-micromark@0.1.2: {}
-
-  markdownlint-rule-helpers@0.21.0:
-    dependencies:
-      markdownlint-micromark: 0.1.2
-
   markdownlint-rule-relative-links@5.1.4:
     dependencies:
       markdown-it: 15.0.3
       mime: 4.1.1
-
-  markdownlint-rule-search-replace@1.2.0:
-    dependencies:
-      markdownlint-rule-helpers: 0.21.0
 
   markdownlint@0.42.2:
     dependencies:

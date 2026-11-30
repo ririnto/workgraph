@@ -12,8 +12,8 @@ The package credits Théo LUDWIG as its author and copyright holder.
 
 ## Markdown Box-Drawing Validation
 
-Workgraph uses [markdownlint-rule-search-replace](https://github.com/OnkarRuikar/markdownlint-rule-search-replace) under the MIT license.
-The package credits Onkar Ruikar, copyright 2022.
+Workgraph copies the `docs/no-box-drawing` rule and adapts its test and copy guide from [Sinon Harness](https://github.com/ririnto/sinon/pull/508).
+The [MIT license](rules/no-box-drawing.LICENSE) credits ririnto, copyright 2026.
 
 ## Google Research Harness2
 
