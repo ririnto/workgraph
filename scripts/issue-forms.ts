@@ -127,14 +127,21 @@ const validateFields = (body: unknown[], report: (message: string) => void) => {
   const labels = new Set<string>();
   for (const [index, field] of body.entries()) {
     const fieldName = `body[${index + 1}]`;
-    if (isMapping(field)) {
+    if (!isMapping(field)) {
+      report(`${fieldName} must be a mapping.`);
+    } else if (field.type === "markdown") {
+      if (
+        !isMapping(field.attributes) ||
+        typeof field.attributes.value !== "string"
+      ) {
+        report(`${fieldName} must have a string attributes.value.`);
+      }
+    } else {
       if (typeof field.type !== "string" || !fieldTypes.includes(field.type)) {
         report(`${fieldName} type must be one of ${fieldTypes.join(", ")}.`);
       }
       validateFieldId(field.id, fieldName, ids, report);
       validateAttributes(field.attributes, fieldName, labels, report);
-    } else {
-      report(`${fieldName} must be a mapping.`);
     }
   }
 };
