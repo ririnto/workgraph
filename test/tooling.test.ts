@@ -1346,6 +1346,118 @@ export default (class {
   assert.equal(status, 1);
 });
 
+await test("TSDoc checks class members exposed by TypeScript export assignments", async (t) => {
+  const directory = await createUltraciteFixture(t);
+  const fixtures = {
+    "missing.ts": `class Store {
+  private readonly value = 1;
+
+  read() {
+    return this.value;
+  }
+}
+
+/**
+ * Expose the store.
+ */
+export = Store;
+`,
+    "documented.ts": `class Store {
+  private readonly secret = 1;
+
+  /**
+   * Read the store value.
+   */
+  read() {
+    return this.#hidden();
+  }
+
+  #hidden() {
+    return this.secret;
+  }
+}
+
+/**
+ * Expose the store.
+ */
+export = Store;
+`,
+    "unexported.ts": `class Internal {
+  private readonly value = 1;
+
+  run() {
+    return this.value;
+  }
+}
+
+new Internal().run();
+`,
+    "bound-expression.ts": `const Store = class {
+  protected status: number;
+
+  constructor(status: number) {
+    this.status = status;
+  }
+
+  /** Read the store value. */
+  read() {
+    return this.status;
+  }
+};
+
+/**
+ * Expose the store.
+ */
+export = Store;
+`,
+    "direct-expression.ts": `/**
+ * Expose the store.
+ */
+export = class {
+  private readonly value = 1;
+
+  run() {
+    return this.value;
+  }
+};
+`,
+    "undocumented-assignment.ts": `const value = 1;
+
+export = value;
+`
+  };
+  await Promise.all(
+    Object.entries(fixtures).map(async ([filename, source]) => {
+      await writeFile(path.join(directory, filename), source);
+    })
+  );
+  const { diagnostics, status } = runUltraciteFixture(
+    directory,
+    Object.keys(fixtures)
+  );
+  assert.equal(status, 1);
+  assert.deepEqual(
+    diagnostics
+      .flatMap((entry) => {
+        assert.ok(isObject(entry));
+        assert.ok(typeof entry.filename === "string");
+        assert.ok(typeof entry.message === "string");
+        return entry.code === "tsdoc(require-export-tsdoc)"
+          ? [`${entry.filename}: ${entry.message}`]
+          : [];
+      })
+      .toSorted(),
+    [
+      'bound-expression.ts: Missing TSDoc for exported public API method "constructor".',
+      'bound-expression.ts: Missing TSDoc for exported public API property "status".',
+      'bound-expression.ts: Use multiline TSDoc with opening and closing delimiters on separate lines for exported public API method "read".',
+      'direct-expression.ts: Missing TSDoc for exported public API method "run".',
+      'missing.ts: Missing TSDoc for exported public API method "read".',
+      'undocumented-assignment.ts: Missing TSDoc for exported public API export assignment "=".'
+    ]
+  );
+});
+
 await test("comment lint reports loose body and module comments once and honors language matching", async (t) => {
   const directory = await createUltraciteFixture(t);
   const extensions = ["js", "jsx", "mjs", "cjs", "ts", "tsx", "mts", "cts"];
