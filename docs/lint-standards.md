@@ -25,7 +25,7 @@ Both retain the preset ignore patterns.
 | Keep source compatible with the project compiler | Stability | `check:typescript` runs `tsc --noEmit` with [repository includes and exclusions](../tsconfig.json), including the configured JavaScript files and JSDoc. |
 
 The TSDoc rule covers class declarations and class expressions resolved through local export lists.
-A class expression written directly in an exported variable initializer or as a parenthesized default export can still have undocumented members.
+The rule also checks public and protected members of class expressions that directly initialize an exported identifier binding or appear as a parenthesized default export.
 The regex rule can accept an indexed access to a named capture.
 Review changes to directives, literals, and evaluation order even when the formatter accepts them.
 The preset sorts value imports, so applying its fixes can change initialization order when an imported module has top-level effects.
@@ -35,7 +35,7 @@ The preset sorts value imports, so applying its fixes can change initialization 
 | Em dash | Workgraph checks authored headings and table cells that Sinon excludes so its broader Markdown rule remains intact. |
 | Table separators | Workgraph preserves exact diagnostics and fixes for authored tables while matching Sinon's generated-document and license exemptions. |
 | Relative skill links | Workgraph skips ordinary blockquotes, preserves bundled links and alerts for distributed instructions, and exempts only source-linked quotations, while Sinon masks quotations by syntax and rejects all relative destinations. |
-| TSDoc | Workgraph checks directly exported variable class expressions while retaining wider export and member requirements, and parenthesized default-export class expressions remain uncovered to keep this change within scope. |
+| TSDoc | Workgraph retains wider export and member checks, including class expressions that directly initialize exported identifier bindings and parenthesized default-export class expressions. |
 | Spacing | Workgraph recognizes named `node:test` imports and `suite` registrations, while Sinon recognizes Vitest, Jest, and Bun imports with different modifiers because each rule serves its repository's test framework. |
 | Effective scope | Workgraph enables all five rule areas at its repository root, while Sinon limits two Markdown rules in its root and applies them without that path limit in its materialized pnpm profile to match each consumer. |
 
