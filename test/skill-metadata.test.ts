@@ -356,6 +356,14 @@ await test("skill metadata command resolves its own checkout", (t) => {
       ),
       "skills/sample-skill/SKILL.md: name must match its parent directory.\n"
     ],
+    ...[" sample-skill", "sample-skill ", " sample-skill "].map(
+      (name): [string, string] => [
+        skillContent(
+          `name: ${JSON.stringify(name)}\ndescription: Task.\ndisable-model-invocation: true`
+        ),
+        "skills/sample-skill/SKILL.md: name must not have leading or trailing whitespace.\n"
+      ]
+    ),
     [skillContent(), ""]
   ];
   for (const [content, diagnostic] of cases) {
