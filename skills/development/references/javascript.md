@@ -40,7 +40,7 @@ Follow documented project API and tooling requirements for JSDoc, including requ
 ## Adopt the Oxlint groups
 
 For a standalone project, copy the Node sample directory containing its [manifest](../assets/nodejs/package.json), [catalog](../assets/nodejs/pnpm-workspace.yaml), [lockfile](../assets/nodejs/pnpm-lock.yaml), [Oxlint config](../assets/nodejs/oxlint.config.ts), [Oxfmt config](../assets/nodejs/oxfmt.config.ts), and [TypeScript project config](../assets/nodejs/tsconfig.json).
-Keep the [comment plugin](../assets/nodejs/plugins/comments.ts) in `plugins/` and the [JavaScript example](../assets/nodejs/src/render.mjs) and [TypeScript example](../assets/nodejs/src/session.ts) in `src/`.
+Keep the [comment plugin](../assets/nodejs/plugins/comments.ts) in `plugins/` and the [renderer](../assets/nodejs/src/render.ts) and [session example](../assets/nodejs/src/session.ts) in `src/`.
 Run the commands from the consumer root with the Node runtime the project supports.
 
 ```sh
@@ -65,7 +65,7 @@ Comments outside block-bodied functions remain subject to the consumer's existin
 Use declaration documentation for genuine contracts and verify the consumer before moving or deleting a directive.
 The rule supplies diagnostics without editing source.
 
-Matching code in `render.mjs` has a loose block comment and a trailing workaround note.
+This JavaScript example has a loose block comment and a trailing workaround note.
 
 ```js
 function render(label) {
@@ -74,7 +74,7 @@ function render(label) {
 }
 ```
 
-The same file passes this rule with type information on the declaration and a coverage directive used by the project.
+This example passes the rule with type information on the declaration and a coverage directive used by the project.
 
 ```js
 /**
