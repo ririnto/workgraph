@@ -321,6 +321,41 @@ await test("issue form command reports invalid input and duplicate names from di
   );
 });
 
+await test("issue form command requires string Markdown text alongside textarea fields", (t) => {
+  const root = copyValidation(t);
+  const directory = path.join(root, ".github/ISSUE_TEMPLATE");
+  mkdirSync(directory, { recursive: true });
+  const filename = path.join(directory, "bug_report.yaml");
+  writeFileSync(
+    filename,
+    `${validIssueForm}  - type: markdown
+    attributes:
+      value: '## Before you begin'
+`
+  );
+  const valid = runValidation(root, "issue-forms.ts");
+  assert.equal(valid.status, 0, valid.stderr);
+  assert.equal(valid.stdout, "Validated 1 GitHub issue forms.\n");
+  assert.equal(valid.stderr, "");
+  for (const value of ["", "      value: 42\n"]) {
+    writeFileSync(
+      filename,
+      `${validIssueForm}  - type: markdown
+    id: guidance
+    attributes:
+      label: Guidance
+${value}`
+    );
+    const invalid = runValidation(root, "issue-forms.ts");
+    assert.equal(invalid.status, 1);
+    assert.equal(invalid.stdout, "");
+    assert.equal(
+      invalid.stderr,
+      ".github/ISSUE_TEMPLATE/bug_report.yaml: body[6] must have a string attributes.value.\n"
+    );
+  }
+});
+
 /**
  * @param t Test lifecycle.
  * @returns Root of the relocated plugin.
