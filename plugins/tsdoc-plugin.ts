@@ -318,6 +318,11 @@ const exportTsdocRule = {
           },
           TSExportAssignment(node: ESTree.TSExportAssignment) {
             report(node, "export assignment", "=");
+            if (node.expression.type === "Identifier") {
+              validateLocalClass(node, node.expression.name);
+            } else if (node.expression.type === "ClassExpression") {
+              validateClassMembers(node.expression);
+            }
           }
         }
       : {};
