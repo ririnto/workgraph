@@ -4,7 +4,9 @@
 
 Keep syntax compatible with the script's declared shell and supported platforms.
 Default new portable scripts to POSIX `sh` unless the contract requires another shell.
-Use Bash-specific syntax only under a Bash shebang and its supported version.
+Give every script that runs as an entry point a shebang for its interpreter.
+Use Bash-specific syntax only with a Bash shebang or in a file sourced exclusively by Bash.
+Keep Bash syntax compatible with the supported Bash versions.
 Quote expansions unless the shell syntax or required splitting calls for another form.
 Forward arguments with `"$@"`.
 Use POSIX test syntax in conditionals, such as `if [ "$x" = "$y" ]; then` for string equality.
@@ -61,6 +63,7 @@ Do not parse `ls` output.
 ## Validate and document scripts
 
 For shell assets, run `shfmt` and ShellCheck with the project's settings and test scripts with the shells they support.
+When checking a sourced-only file on its own, pass the caller's shell to ShellCheck, such as `shellcheck --shell=bash lib.sh`.
 Report unavailable required checks instead of replacing them with weaker evidence.
-Document functions exposed by sourced scripts with declaration-level comment blocks describing their contracts.
-Treat callable sourced functions as public unless the script's API contract marks them internal.
+Treat a sourced function as public API when the script supports calls to it from other scripts.
+Document supported functions at their declarations when callers need details the code does not express, such as argument constraints, exit statuses, or side effects.
