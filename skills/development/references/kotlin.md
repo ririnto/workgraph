@@ -38,8 +38,7 @@ Use `val` for bindings that do not require reassignment.
 Minimize `var` and `Mutable*` types.
 Scope necessary mutation to `buildList`, `buildSet`, and `buildMap` builders.
 Leave no blank lines in function bodies except between test components or where configured lint requires them.
-When a generic-producing call initializes a variable, prefer an explicit type on the variable declaration.
-This lets the initializer infer it.
+When a call returns a generic type, prefer declaring the variable's type so the initializer can infer its type arguments.
 For example, prefer `val captured: CapturingSlot<String> = slot()` to `val captured = slot<String>()`.
 Preserve the exact type, nullability, variance, overload selection, and inference.
 Keep generic arguments when reified or uninferable parameters require them.
@@ -134,7 +133,7 @@ Use JDK 21 or later.
 Gradle builds `buildSrc` before the sample and the root build adds its managed output to ktlint's worker classpath via `ktlintRuleset`.
 When merging into an existing Gradle project, keep its own catalog and settings, merge only the needed entries from the sample, and attach the ruleset via the existing plugin configuration.
 Compare the selected engine version with the ruleset's compile-only API dependencies.
-Run the consumer's normal lint command on conforming and violating sources.
+Run the consumer's normal lint command on both a conforming source and a violation.
 
 ## Kotlin body comments
 

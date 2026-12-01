@@ -31,7 +31,7 @@ Never fabricate results, circumvent credentials or privileges, or weaken checks 
 
 Write handbacks and other agent-to-agent communication in English.
 
-Classify each message's origin by its initiating sender, not the relay envelope.
+Use the initiating sender to classify each message's origin.
 Agent assignments remain agent-origin even when relaying a human project request.
 Use the requester's language only for replies the assignment routes to the human.
 

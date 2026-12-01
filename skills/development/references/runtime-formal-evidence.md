@@ -4,7 +4,7 @@
 
 Start from the user's entry point and identify the action and observable result.
 Keep a feature map when repeated tests need shared vocabulary.
-List the user-visible feature, its access path, required state, and observable outcome.
+For each user-visible feature, record its access path, required state, and observable outcome.
 Update affected entries when behavior changes.
 
 Use the project's reusable driver or CLI to exercise the running feature.

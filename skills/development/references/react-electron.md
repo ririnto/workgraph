@@ -3,7 +3,9 @@
 ## React effects
 
 Keep `useEffect` out of product modules when the project adopts an integration boundary for external synchronization.
-Derive data during render, handle user actions in their event handlers, and use `useSyncExternalStore` with a real unsubscribe function for external stores.
+Derive data during render.
+Handle user actions in their event handlers.
+Use `useSyncExternalStore` with a working unsubscribe function for external stores.
 Put remaining synchronization behind the integration API that owns setup, cleanup, and retries.
 Verify resubscription, stale results, unmount cleanup, and duplicate execution as applicable.
 

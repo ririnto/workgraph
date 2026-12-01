@@ -38,7 +38,7 @@ In V1, use the available `send_input` and interruption controls.
 
 When a worker stops before acceptance, inspect its result and remaining budget before supported continuation or reassignment.
 Keep unmet acceptance visible when an actual limit prevents completion.
-A wait timeout ends the wait without stopping the worker or completing its assignment.
+A timeout ends only the wait.
 Inspect actual worker status and continue supported waiting without duplicate dispatch.
 
 ## Resource cleanup

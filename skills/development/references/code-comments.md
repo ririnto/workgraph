@@ -1,6 +1,7 @@
 # Code comments
 
-Follow project comment norms and document contracts or reasons the code cannot express.
+Follow the project's comment conventions.
+Document contracts or reasons the code cannot express.
 Preserve required API and tool documentation, declaration attachment, directives, licenses, and safety invariants.
 Remove commented-out code, obsolete instructions, and comments that justify a workaround in changed files.
 Fix the cause or record an unresolved external constraint with its owner and evidence.

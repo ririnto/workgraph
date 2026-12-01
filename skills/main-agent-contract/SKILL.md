@@ -65,7 +65,14 @@ Record requests and report resolved settings only when host-exposed.
 
 ### Assignments
 
-Give each worker the goal, relevant inputs, owned resources, permitted actions, and the result and evidence its consumer needs.
+Include these details in each assignment:
+
+- Goal
+- Relevant inputs
+- Owned resources
+- Permitted actions
+- Result and evidence the consumer needs
+
 Pass on constraints that apply to further delegation or cleanup.
 Give Git writers clear destinations, ownership limits, and applicable checks.
 Permit user-requested force operations on working branches with the destination and ownership established.

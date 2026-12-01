@@ -11,7 +11,8 @@ Apply Chromium and Fuchsia build, concurrency, and library rules only within tho
 
 Name leaf modules after their primary type or responsibility.
 Keep parent modules focused on declarations, re-exports, and small amounts of connecting code.
-Use explicit imports by default, retaining scoped test, enum, and established prelude imports where they clarify the code.
+Use explicit imports by default.
+Keep scoped test, enum, and established prelude imports where they clarify the code.
 Group imported items by their defining module.
 Qualify external free functions with their module and import type names directly unless names conflict.
 Keep trait imports local when only one function needs their methods.

@@ -23,7 +23,8 @@ Check paths with multiple hidden directory segments separately when they are in 
 Imports and references can bring files into the program even when the include patterns do not select them as roots.
 
 Capture the compiler's root selection and actual program membership before and after each configuration change.
-Use `tsc --showConfig` and `tsc --listFilesOnly` with the project's config and compiler version, or equivalent compiler evidence for that version.
+Use `tsc --showConfig` and `tsc --listFilesOnly` with the project's config and compiler version.
+You can use equivalent compiler evidence for that compiler version.
 Probe ordinary files and dotfiles at the root, under ordinary directories, and under hidden directories.
 Include ordinary subdirectories of hidden directories and hidden directories below ordinary directories.
 Check for newly selected generated files and metadata.

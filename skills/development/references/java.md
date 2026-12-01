@@ -1,11 +1,9 @@
 # Java
 
 Declare exactly one top-level type per file.
-Use braces for every `if` and `else` branch, including one-line branches.
+Use braces for every control-flow block, including one-line `if` and `else` branches.
 Prefer imports over fully qualified types when name resolution remains unchanged.
 Keep wildcard imports and retain qualified names when collisions or uncertain resolution require them.
-
-Use braces for all control-flow blocks.
 
 ## Declaration order
 
