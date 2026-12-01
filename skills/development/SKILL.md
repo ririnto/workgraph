@@ -92,7 +92,7 @@ Prefer clearer parsers or literal operations.
 ## Documentation and comments
 
 Use [Markdown writing](references/markdown.md#sentence-per-line-markdown) when writing Markdown.
-Read [code comments](references/code-comments.md) when code changes add, change, or make comments stale, or when editing comment lint rules.
+Read [code comments](references/code-comments.md) before adding or moving a comment, when a change makes a comment stale, or when editing comment lint rules.
 
 ## Dependency versions
 

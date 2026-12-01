@@ -21,9 +21,10 @@ Both retain the preset ignore patterns.
 | Avoid repeated copying when growing an accumulator | Performance, maintainability | `oxc/no-accumulating-spread` reports growing an accumulator by spreading it in supported forms such as `reduce`. |
 | Observe promise rejections and use explicit type imports | Stability, consistency | `typescript/no-floating-promises` checks discarded promises even with `void`. |
 | | | `typescript/consistent-type-imports` requires separate type imports. |
-| Document exported API contracts | Stability, maintainability | `tsdoc/require-export-tsdoc` checks multiline delimiters on supported TypeScript exports and effective class members. |
+| Document public API contracts | Stability, maintainability | Workgraph uses `tsdoc/require-export-tsdoc` in `format-only` mode to check existing TSDoc on supported TypeScript exports and class members. |
 | | | The JavaScript override requires parameter and return tags where applicable to existing JSDoc. |
-| | | Contract quality and uncovered declarations remain review requirements. |
+| | | Apply `required` mode only to paths whose public API has a documentation requirement. |
+| | | Review covers the quality and completeness of public API documentation. |
 | Keep comments attached to declarations and preserve recognized directives | Stability, maintainability | `comments/no-body-comments` checks loose comments in source files and function bodies. |
 | | | Core `no-inline-comments` also covers trailing comments. |
 | Keep function bodies compact and separate sibling tests | Consistency, maintainability | `test-style/no-blank-lines-in-functions` skips blank lines in tokens, comments, recognized directive prologues, and recognized sibling test gaps. |

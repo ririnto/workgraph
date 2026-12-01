@@ -50,7 +50,7 @@ Exclude generated and vendored material from mechanical prose edits.
 
 - Match the existing lint configuration.
 - Use `const` for bindings that do not change.
-- Keep explanations in declaration comments rather than comments inside function bodies.
+- Follow [Development's code comment guidance](skills/development/references/code-comments.md) before adding or moving a comment.
 - Leave no blank lines inside function bodies.
 - Use no trailing commas in TypeScript.
 - Use `.yaml` for maintained YAML files unless the consumer requires another exact filename.

@@ -306,8 +306,8 @@ Ultracite runs source lint and formatting through Oxlint and Oxfmt.
 The root configs use the official Ultracite presets and preserve their ignore patterns.
 Oxfmt additionally excludes Markdown and uses `trailingComma: "none"`.
 `oxlint.config.ts` registers `plugins/tsdoc-plugin.ts` and enables its `tsdoc/require-export-tsdoc` rule.
-The rule requires multiline TSDoc for supported exported TypeScript declarations, including public and protected members of exported class declarations.
-It does not check class-expression members through direct exported variable declarations.
+The repository checks existing TSDoc on supported TypeScript exports and their class members in `format-only` mode.
+Configure `required` mode only for paths with a public API documentation contract.
 The preset's `no-inline-comments` rule checks trailing comments.
 The [comment rule template](../skills/development/assets/nodejs/plugins/comments.ts) provides `comments/no-body-comments`.
 Each consuming project [maintains its own copy](../skills/development/SKILL.md#select-and-adopt-lint-checks).
