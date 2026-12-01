@@ -7,7 +7,7 @@ import type {
 } from "@oxlint/plugins";
 
 /** Keep the rule compatible with contexts that only provide a filename method. */
-type RuleContext = Pick<Context, "report" | "sourceCode"> &
+type RuleContext = Pick<Context, "options" | "report" | "sourceCode"> &
   Partial<Pick<Context, "filename">> & {
     getFilename?: () => string;
   };
@@ -123,11 +123,12 @@ const exportStatementName = (
 };
 
 /**
- * Require multiline TSDoc on exported TypeScript public API declarations.
+ * Check TSDoc format and optionally require documentation on exports.
  */
 const exportTsdocRule = {
   create(context: RuleContext) {
-    const { sourceCode } = context;
+    const { options, sourceCode } = context;
+    const requireDocumentation = options[0] !== "format-only";
     const checkedClasses = new WeakSet<ESTree.Class>();
     /**
      * Find TSDoc blocks before a node or its export wrapper.
@@ -155,7 +156,7 @@ const exportTsdocRule = {
     const report = (node: ESTree.Node, kind: string, name: string): void => {
       const comments = tsdocComments(node);
       if (
-        comments.length === 0 ||
+        (requireDocumentation && comments.length === 0) ||
         !comments.every(
           (comment) =>
             /^\*[ \t]*\r?\n[\s\S]*\r?\n[ \t]*$/u.test(comment.value) &&
@@ -329,15 +330,15 @@ const exportTsdocRule = {
   },
   meta: {
     docs: {
-      description:
-        "Require multiline TSDoc on exported TypeScript public API declarations."
+      description: "Check multiline TSDoc on exported TypeScript declarations."
     },
     messages: {
       missingTsdoc:
         'Missing TSDoc for exported public API {{kind}} "{{name}}".',
       multilineTsdoc:
-        'Use multiline TSDoc with opening and closing delimiters on separate lines for exported public API {{kind}} "{{name}}".'
+        'Use multiline TSDoc with opening and closing delimiters on separate lines for exported {{kind}} "{{name}}".'
     },
+    schema: [{ enum: ["required", "format-only"] }],
     type: "suggestion"
   }
 } satisfies CreateRule;

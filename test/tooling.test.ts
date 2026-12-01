@@ -8,7 +8,15 @@ import {
   rmSync,
   writeFileSync
 } from "node:fs";
-import { cp, mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import {
+  cp,
+  mkdir,
+  mkdtemp,
+  rename,
+  rm,
+  symlink,
+  writeFile
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -1139,7 +1147,10 @@ await test("box drawing rule covers all Markdown with first UTF-16 match and no 
  * @param t Test that owns the fixture.
  * @returns Directory with the real Ultracite configuration.
  */
-const createUltraciteFixture = async (t: TestContext): Promise<string> => {
+const createUltraciteFixture = async (
+  t: TestContext,
+  publicApiFiles: readonly string[] = []
+): Promise<string> => {
   const root = path.resolve(import.meta.dirname, "..");
   const directory = await mkdtemp(path.join(tmpdir(), "ultracite-fixture-"));
   t.after(async () => {
@@ -1157,6 +1168,26 @@ const createUltraciteFixture = async (t: TestContext): Promise<string> => {
       });
     })
   );
+  if (publicApiFiles.length > 0) {
+    const config = path.join(directory, "oxlint.config.ts");
+    await rename(config, path.join(directory, "workgraph.oxlint.config.ts"));
+    await writeFile(
+      config,
+      `import workgraph from "./workgraph.oxlint.config.ts";
+
+export default {
+  ...workgraph,
+  overrides: [
+    ...workgraph.overrides,
+    {
+      files: ${JSON.stringify(publicApiFiles)},
+      rules: { "tsdoc/require-export-tsdoc": ["error", "required"] }
+    }
+  ]
+};
+`
+    );
+  }
   await symlink(
     path.join(root, "node_modules"),
     path.join(directory, "node_modules")
@@ -1236,8 +1267,48 @@ await test("Ultracite checks function spacing and adjacent node:test registratio
   }
 });
 
-await test("TSDoc reports exposed TypeScript members once and excludes documented, private, and JavaScript members", async (t) => {
+await test("Workgraph permits bare internal exports and checks existing TSDoc formatting", async (t) => {
   const directory = await createUltraciteFixture(t);
+  await writeFile(
+    path.join(directory, "source.ts"),
+    `export const internalLabel = "active";
+
+/**
+ * Mutates the caller's array and returns the same array by identity.
+ */
+export const appendTag = (tags: string[], tag: string): string[] => {
+  tags.push(tag);
+  return tags;
+};
+`
+  );
+  assert.deepEqual(runUltraciteFixture(directory, ["source.ts"]), {
+    diagnostics: [],
+    status: 0
+  });
+  await writeFile(
+    path.join(directory, "malformed.ts"),
+    '/** Stable label serialized to the local cache. */\nexport const state = "active";\n'
+  );
+  const { diagnostics, status } = runUltraciteFixture(directory, [
+    "malformed.ts"
+  ]);
+  assert.equal(status, 1);
+  assert.deepEqual(
+    diagnostics.flatMap((entry) => {
+      assert.ok(isObject(entry));
+      return entry.code === "tsdoc(require-export-tsdoc)"
+        ? [entry.message]
+        : [];
+    }),
+    [
+      'Use multiline TSDoc with opening and closing delimiters on separate lines for exported variable "state".'
+    ]
+  );
+});
+
+await test("TSDoc reports exposed TypeScript members once and excludes documented, private, and JavaScript members", async (t) => {
+  const directory = await createUltraciteFixture(t, ["source.ts", "source.js"]);
   await writeFile(
     path.join(directory, "source.ts"),
     `export class Store {
@@ -1297,7 +1368,7 @@ export { Store as Again };
 });
 
 await test("TSDoc checks members of directly exported variable class expressions", async (t) => {
-  const directory = await createUltraciteFixture(t);
+  const directory = await createUltraciteFixture(t, ["source.ts"]);
   await writeFile(
     path.join(directory, "source.ts"),
     `/**
@@ -1334,12 +1405,12 @@ export const { name: implementationName } = class Internal {
     'Missing TSDoc for exported public API method "constructor".',
     'Missing TSDoc for exported public API method "protectedMissing".',
     'Missing TSDoc for exported public API method "publicMissing".',
-    'Use multiline TSDoc with opening and closing delimiters on separate lines for exported public API method "invalid".'
+    'Use multiline TSDoc with opening and closing delimiters on separate lines for exported method "invalid".'
   ]);
 });
 
 await test("TSDoc checks members of directly default-exported class expressions", async (t) => {
-  const directory = await createUltraciteFixture(t);
+  const directory = await createUltraciteFixture(t, ["*.ts"]);
   await Promise.all([
     writeFile(
       path.join(directory, "documented.ts"),
@@ -1391,13 +1462,13 @@ export default (class {
     'Missing TSDoc for exported public API method "constructor".',
     'Missing TSDoc for exported public API method "run".',
     'Missing TSDoc for exported public API property "status".',
-    'Use multiline TSDoc with opening and closing delimiters on separate lines for exported public API method "read".'
+    'Use multiline TSDoc with opening and closing delimiters on separate lines for exported method "read".'
   ]);
   assert.equal(status, 1);
 });
 
 await test("TSDoc checks class members exposed by TypeScript export assignments", async (t) => {
-  const directory = await createUltraciteFixture(t);
+  const directory = await createUltraciteFixture(t, ["*.ts"]);
   const fixtures = {
     "missing.ts": `class Store {
   private readonly value = 1;
@@ -1500,7 +1571,7 @@ export = value;
     [
       'bound-expression.ts: Missing TSDoc for exported public API method "constructor".',
       'bound-expression.ts: Missing TSDoc for exported public API property "status".',
-      'bound-expression.ts: Use multiline TSDoc with opening and closing delimiters on separate lines for exported public API method "read".',
+      'bound-expression.ts: Use multiline TSDoc with opening and closing delimiters on separate lines for exported method "read".',
       'direct-expression.ts: Missing TSDoc for exported public API method "run".',
       'missing.ts: Missing TSDoc for exported public API method "read".',
       'undocumented-assignment.ts: Missing TSDoc for exported public API export assignment "=".'
