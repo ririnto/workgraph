@@ -2,7 +2,8 @@
 
 Wrap errors with `%w` when callers must inspect the chain.
 Return errors and log them at the boundary where handling ends.
-Name error variables `err` and check errors when failure can realistically affect the result.
+Name error variables `err`.
+Check errors when failure can realistically affect the result.
 Explicitly discard an error only when it cannot affect the result.
 Keep sentinel errors at package scope with `ErrXxx` names and error types with `XxxError` names.
 
@@ -12,7 +13,8 @@ Stop long-running or coordinated goroutines with a cancellation or channel-closu
 Use a `sync.WaitGroup` only to wait for them after that signal lets them exit.
 Synchronize shared memory between goroutines.
 
-Define interfaces at consumption sites, accept interfaces, and return concrete types.
+Define interfaces where callers use them.
+Accept interfaces and return concrete types.
 Use pointer receivers for mutation or shared identity and value receivers for small independent structs.
 Use `any`, `slices`, and `maps` only when the declared Go version supports them.
 When the declared Go version is 1.23 or later, use these functions to express what the loop iterates:

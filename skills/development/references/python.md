@@ -9,7 +9,8 @@ Use f-strings for interpolation and `pathlib.Path` for filesystem paths.
 Use standard parsers for structured data instead of string matching.
 
 Handle specific exception types at the smallest scope that can recover.
-Catch `Exception` only at documented boundaries, preserving intentional recovery and required failure reporting.
+Catch `Exception` only at documented boundaries.
+Preserve intentional recovery and required failure reporting.
 
 Keep public-function type hints without forcing full annotations on private glue code.
 Use `match` for dispatch on one value when the declared Python version supports it.

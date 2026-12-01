@@ -8,7 +8,8 @@ After background Agent dispatch and other ready work, end the turn with a short 
 Handle bounded work directly unless delegation is requested or useful.
 Use Agent for delegated assignments under [Main's execution path](../SKILL.md#select-an-execution-path).
 Report native execution as unverified when it could not run.
-Read linked Workgraph skills with Read because `Skill` refuses them.
+Use Read for linked Workgraph skills.
+The `Skill` tool cannot invoke them.
 Native worktree tools are `EnterWorktree` and `isolation: "worktree"`.
 
 ## Model selection

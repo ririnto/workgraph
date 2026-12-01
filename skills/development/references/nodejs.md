@@ -11,9 +11,10 @@ Check installed versions before adding custom rules or assuming a formatter can 
 ## Dependency security
 
 Assess advisories against the actual dependency path, execution environment, attacker-controlled inputs, and vulnerable APIs or options.
-Include development, build, and CI execution rather than treating the development-dependency label as proof of safety.
+Include development, build, and CI execution when assessing a development dependency.
 Prefer a compatible patched version when available.
 A development-only transitive advisory need not block delivery when source and configuration evidence establish that its exploit conditions are not reachable in the intended execution paths and required gates pass.
 Record the advisory, dependency path, reachability evidence, and remaining uncertainty in the existing task or PR.
 Resolve reachable vulnerabilities and material uncertainty before adding the affected dependency.
-Preserve audit findings, supported dependency ranges, required checks, and security controls rather than suppressing findings or weakening gates to proceed.
+Keep audit findings visible.
+Preserve supported dependency ranges, required checks, and security controls.

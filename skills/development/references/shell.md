@@ -28,7 +28,12 @@ Check failures that change the result and keep diagnostics visible.
 Rely on the caller's existing failure propagation when it already preserves the required exit behavior.
 Add shell error modes only where the command sequence needs them, rather than prepending them to every command.
 Use an explicit `if ...; then` statement for shell validation and error-handling branches.
-Do not express these branches as short-circuit command chains such as `[ "$fail" -eq 0 ] || exit 1`, `[ ... ] || { ...; }`, or `command && action`.
+Do not use these short-circuit forms for those branches:
+
+- `[ "$fail" -eq 0 ] || exit 1`
+- `[ ... ] || { ...; }`
+- `command && action`
+
 Conditional expressions inside an `if` condition remain valid.
 Do not hide failures with `|| true`.
 Do not use shell redirection to send stdout, stderr, or both to `/dev/null`, including `> /dev/null`, `2> /dev/null`, `&> /dev/null`, or `>/dev/null 2>&1`.

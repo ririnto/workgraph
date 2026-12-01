@@ -51,8 +51,10 @@ pnpm check:typescript
 
 The root config enables type-aware linting through the catalog-owned Oxlint backend.
 For an existing project, merge the selected `jsPlugins` entries and overrides into its root config.
-Keep existing rules and formatter settings and adapt the source globs.
-The comments check needs the local rule, and the indexed named capture check needs `eslint-plugin-regexp`.
+Keep existing rules and formatter settings.
+Adapt the source globs.
+The comments check needs the local rule.
+The indexed named capture check needs `eslint-plugin-regexp`.
 Use the same project-owned `pnpm check` locally, in hooks, and in CI.
 Let CI select pnpm from `packageManager` and provision Node where the project needs it.
 
