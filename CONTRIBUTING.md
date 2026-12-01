@@ -36,7 +36,6 @@ For each failed or unrun check, record the cause and what still needs verificati
 docs: clarify contribution requirements
 
 Contributors need consistent review evidence for documentation changes.
-Add issue and pull request templates with scope and verification sections.
 
 Run the Markdown check and record its result.
 Record any unavailable host validation without claiming model adherence.
@@ -44,7 +43,6 @@ Record any unavailable host validation without claiming model adherence.
 
 ## Pull Requests
 
-Use the [pull request template](.github/pull_request_template.md), including when creating a PR through an API or CLI.
 Use [continuation rows](skills/development/references/markdown.md#sentence-per-line-markdown) for additional sentences in table cells.
 Explain the problem, resulting changes, verification, and remaining limitations.
 Link an issue when one exists and use a closing reference only when the change satisfies its acceptance criteria.

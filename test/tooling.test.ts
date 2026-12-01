@@ -1677,6 +1677,57 @@ makeLabels();
   );
 });
 
+await test("root lint accepts concise JSDoc and rejects empty blocks and unexplained suppressions", async (t) => {
+  const directory = await createUltraciteFixture(t);
+  await Promise.all([
+    writeFile(
+      path.join(directory, "labels.js"),
+      `/**
+ * Include the reserved slot in the count.
+ */
+export const countSlots = (size = 3) => size + 1;
+
+/**
+ * @param {string} label
+ */
+export const trimLabel = (label) => label.trim();
+`
+    ),
+    writeFile(
+      path.join(directory, "blank.js"),
+      "/**\n *\n */\nexport const blank = 1;\n"
+    ),
+    writeFile(
+      path.join(directory, "suppression.ts"),
+      `// @ts-expect-error: The fixture verifies the legacy numeric payload.
+export const legacy: string = 1;
+
+// @ts-expect-error
+export const unjustified: string = 2;
+`
+    )
+  ]);
+  assert.deepEqual(runUltraciteFixture(directory, ["labels.js"]), {
+    diagnostics: [],
+    status: 0
+  });
+  const { diagnostics, status } = runUltraciteFixture(directory, [
+    "blank.js",
+    "suppression.ts"
+  ]);
+  assert.equal(status, 1);
+  assert.deepEqual(
+    diagnostics
+      .map((entry) => {
+        assert.ok(isObject(entry));
+        assert.ok(typeof entry.code === "string");
+        return entry.code;
+      })
+      .toSorted((a, b) => a.localeCompare(b)),
+    ["jsdoc(no-blank-blocks)", "typescript(ban-ts-comment)"]
+  );
+});
+
 await test("local Markdown comments config checks hidden notes and preserves literals and markers", async (t) => {
   const root = path.resolve(import.meta.dirname, "..");
   const directory = await mkdtemp(path.join(tmpdir(), "markdown-comments-"));

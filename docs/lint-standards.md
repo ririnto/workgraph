@@ -22,9 +22,11 @@ Both retain the preset ignore patterns.
 | Observe promise rejections and use explicit type imports | Stability, consistency | `typescript/no-floating-promises` checks discarded promises even with `void`. |
 | | | `typescript/consistent-type-imports` requires separate type imports. |
 | Document public API contracts | Stability, maintainability | Workgraph uses `tsdoc/require-export-tsdoc` in `format-only` mode to check existing TSDoc on supported TypeScript exports and class members. |
-| | | The JavaScript override requires parameter and return tags where applicable to existing JSDoc. |
 | | | Apply `required` mode only to paths whose public API has a documentation requirement. |
 | | | Review covers the quality and completeness of public API documentation. |
+| Keep JSDoc that callers and tools use | Stability, maintainability | The root and Node sample use the TypeScript compiler to check JSDoc type contracts in JavaScript. |
+| | | Core `jsdoc/no-blank-blocks` rejects empty JSDoc blocks. |
+| Justify TypeScript suppressions | Stability, maintainability | Core `typescript/ban-ts-comment` requires an explanation for `@ts-expect-error`. |
 | Keep comments attached to declarations and preserve recognized directives | Stability, maintainability | `comments/no-body-comments` checks loose comments in source files and function bodies. |
 | | | Core `no-inline-comments` also covers trailing comments. |
 | Keep function bodies compact and separate sibling tests | Consistency, maintainability | `test-style/no-blank-lines-in-functions` skips blank lines in tokens, comments, recognized directive prologues, and recognized sibling test gaps. |

@@ -45,15 +45,20 @@ try {
   ];
   run(args);
   const fixture = path.join(example, "fixture.go");
-  const source =
-    "package status\n\nfunc obsolete() int { return 0 }\n\nfunc Probe() int {\n\t// Temporary workaround.\n\treturn 1\n}\n";
+  const clean = "package status\n\nfunc Probe() int {\n\treturn 1\n}\n";
+  writeFileSync(fixture, clean);
+  run(args);
+  assert.equal(readFileSync(fixture, "utf-8"), clean);
+  const source = clean
+    .replace("func Probe", "func obsolete() int { return 0 }\n\nfunc Probe")
+    .replace("\treturn 1", "\t// Return 1.\n\treturn 1");
   writeFileSync(fixture, source);
   run(args, 1);
   assert.partialDeepStrictEqual(JSON.parse(readFileSync(report, "utf-8")), {
     Issues: [
       {
         FromLinter: "comments",
-        Text: "Remove dead code and workaround notes. Fix the underlying code or document the contract at its declaration."
+        Text: "Remove redundant comments and commented-out code. Fix workarounds at their source. Move caller contracts to the declaration."
       },
       { FromLinter: "unused", Text: "func obsolete is unused" }
     ]

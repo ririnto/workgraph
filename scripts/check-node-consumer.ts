@@ -30,7 +30,6 @@ const run = (args: string[], status = 0): string => {
   return result.stdout;
 };
 
-/** @returns Lint output from a failing consumer check. */
 const checkLint = (): unknown => {
   const lint = run(["check", "--format", "json"], 1);
   const start = lint.search(/\{\s*"diagnostics"\s*:/u);
@@ -85,12 +84,32 @@ addLabel([]);
   writeFileSync(bodyComments, validBody);
   const caller = path.join(consumer, "src/use-task.ts");
   const dependency = path.join(consumer, "src/task.ts");
+  const labels = path.join(consumer, "src/labels.js");
   const call =
     'import { readCount } from "./task.js";\n\nexport const check = (): void => {\n  readCount();\n};\n';
+  const labelSource = `/**
+ * @typedef {object} Label
+ * @property {string} name
+ */
+
+/**
+ * @param {Label} label
+ */
+export const trimLabel = (label) => label.name.trim();
+
+trimLabel({ name: "North" });
+`;
   writeFileSync(caller, call);
   writeFileSync(dependency, "export const readCount = (): number => 1;\n");
+  writeFileSync(labels, labelSource);
   run(["check"]);
   run(["check:typescript"]);
+  writeFileSync(labels, labelSource.replace('name: "North"', "name: 1"));
+  assert.equal(
+    run(["check:typescript", "--pretty", "false"], 1).trim(),
+    "src/labels.js(11,13): error TS2322: Type 'number' is not assignable to type 'string'."
+  );
+  writeFileSync(labels, labelSource);
   const asynchronous =
     "export const readCount = async (): Promise<number> => {\n  const count = await Promise.resolve(1);\n  return count + 1;\n};\n";
   writeFileSync(dependency, asynchronous);
@@ -119,7 +138,7 @@ addLabel([]);
   );
   assert.equal(readFileSync(outside, "utf-8"), mistyped);
   process.stdout.write(
-    "The copied Node sample checked its project graph and the TypeScript preset included hidden source.\n"
+    "The copied Node sample checked its project graph and JavaScript types, and the TypeScript preset included hidden source.\n"
   );
 } finally {
   rmSync(consumer, { recursive: true });
