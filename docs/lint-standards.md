@@ -9,6 +9,7 @@ The checks below describe their enforceable scope.
 [`check:ultracite`](../package.json) runs lint and formatter checks through Ultracite with type-aware lint enabled.
 The repository and example checks use their chosen root config and load portable groups only through explicit imports.
 The [lint configuration](../oxlint.config.ts) extends Ultracite core and adds local rules.
+It loads the TSDoc and test-spacing plugins and the bundled declaration-comment plugin.
 The [formatter configuration](../oxfmt.config.ts) extends its own Ultracite preset, excludes Markdown, and sets `trailingComma` to `none`.
 Both retain the preset ignore patterns.
 
@@ -52,7 +53,8 @@ The preset sorts value imports, so applying its fixes can change initialization 
 | --- | --- | --- |
 | Put each prose sentence on its own source line | Consistency, maintainability | [`check:markdownlint-cli2`](../.markdownlint-cli2.jsonc) loads the maintained [`docs/prose-format` rule](../rules/prose-format.ts) under its [MIT license](../rules/prose-format.LICENSE). |
 | | | The rule checks sentences and semicolon joins in prose and in individual table cells. |
-| Use TypeScript for repository scripts | Consistency, maintainability | `check:typescript-scripts` reports tracked and unignored new `.mjs` and `.cjs` files unless the allowlist records a reason. |
+| Use TypeScript for repository scripts | Consistency, maintainability | `check:typescript-scripts` reports tracked and unignored untracked `.mjs` and `.cjs` files throughout the repository and `.js` files under `scripts/`. |
+| | | The [allowlist](../scripts/typescript-script-allowlist.json) requires a nonempty reason for each listed path. |
 | Keep Markdown source readable and use ASCII tree markers | Consistency, maintainability | [`check:markdownlint-cli2`](../.markdownlint-cli2.jsonc) honors Git ignores for `**/*.md` and applies `docs/no-em-dash`, `docs/table-separators`, and `docs/no-box-drawing`. |
 | Report box-drawing characters in all Markdown content | Consistency, maintainability | `docs/no-box-drawing` includes code blocks and reports the first box-drawing character per line. |
 | Keep links resolvable and skill metadata loadable | Stability, maintainability | `relative-links` checks relative link targets and headings. |
@@ -87,9 +89,9 @@ The offline check uses the recorded snapshots, so refresh a moving tag's metadat
 
 | Entry point | Pillars | Effective check and scope |
 | --- | --- | --- |
-| [.husky/pre-commit](../.husky/pre-commit) | Stability, consistency, maintainability | Husky dispatches to `pnpm pre-commit`. |
+| [.husky/pre-commit](../.husky/pre-commit) | Stability, consistency, maintainability | Husky dispatches to `pnpm run pre-commit`. |
 | | | The script checks staged whitespace, runs the common validators, and selects additional tests and native lint gates from staged paths. |
-| [.husky/pre-push](../.husky/pre-push) | Stability, consistency, maintainability | Husky dispatches to `pnpm pre-push`, which runs the full `check` gate. |
+| [.husky/pre-push](../.husky/pre-push) | Stability, consistency, maintainability | Husky dispatches to `pnpm run pre-push`, which runs the full `check` gate. |
 | [GitHub Actions](../.github/workflows/check.yml) | Stability, consistency | Linux installs from the frozen lockfile, runs the full `check` gate, and validates both Claude package entry points with strict mode. |
 | | | macOS runs the Node hook tests without a development dependency install. |
 

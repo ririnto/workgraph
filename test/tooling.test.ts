@@ -98,6 +98,57 @@ await test("Git hooks run their repository scripts and propagate their status", 
   }
 });
 
+await test("the script suffix check reports indexed and untracked JavaScript in scripts", async (t) => {
+  const directory = await mkdtemp(
+    path.join(tmpdir(), "workgraph-script-suffix-")
+  );
+  t.after(async () => {
+    await rm(directory, { force: true, recursive: true });
+  });
+  const env = fixtureGitEnv();
+  execFileSync("git", ["init", "--quiet", "--template="], {
+    cwd: directory,
+    env
+  });
+  await mkdir(path.join(directory, "scripts/nested"), { recursive: true });
+  await writeFile(path.join(directory, ".gitignore"), "/scripts/ignored.js\n");
+  const invalid = [
+    "legacy.mjs",
+    "scripts/nested/indexed.js",
+    "scripts/untracked.js"
+  ];
+  await Promise.all(
+    [...invalid, "example.js", "scripts/ignored.js", "scripts/valid.ts"].map(
+      async (filename) => {
+        await writeFile(path.join(directory, filename), "export {};\n");
+      }
+    )
+  );
+  execFileSync("git", ["add", "scripts/nested/indexed.js"], {
+    cwd: directory,
+    env
+  });
+  const result = spawnSync(
+    process.execPath,
+    [
+      path.resolve(
+        import.meta.dirname,
+        "../scripts/check-typescript-scripts.ts"
+      )
+    ],
+    { cwd: directory, encoding: "utf-8", env }
+  );
+  assert.ifError(result.error);
+  assert.equal(result.status, 1);
+  assert.deepEqual(
+    result.stderr.trimEnd().split("\n").toSorted(),
+    invalid.map(
+      (filename) =>
+        `${JSON.stringify(filename)}: use a TypeScript script or record the reason in scripts/typescript-script-allowlist.json.`
+    )
+  );
+});
+
 await test("pre-commit dispatches checks for staged-only tool configuration", async (t) => {
   const cases = [
     ["skills/development/assets/golang/.golangci.yaml", "check:go"],

@@ -13,7 +13,11 @@ if (
   Array.isArray(allowlist) ||
   Object.entries(allowlist).some(
     ([file, reason]) =>
-      !(file.endsWith(".cjs") || file.endsWith(".mjs")) ||
+      !(
+        file.endsWith(".cjs") ||
+        file.endsWith(".mjs") ||
+        (file.startsWith("scripts/") && file.endsWith(".js"))
+      ) ||
       typeof reason !== "string" ||
       reason.trim() === ""
   )
@@ -33,7 +37,8 @@ const files = execFileSync(
     "-z",
     "--",
     "*.cjs",
-    "*.mjs"
+    "*.mjs",
+    "scripts/*.js"
   ],
   { encoding: "utf-8" }
 );
