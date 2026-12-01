@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   cpSync,
   mkdirSync,
@@ -19,7 +19,13 @@ const consumer = realpathSync(
   mkdtempSync(path.join(tmpdir(), "workgraph-ktlint-consumer-"))
 );
 const wrapper = path.join(consumer, "gradlew");
-const gradleArgs = ["--no-daemon", "--console=plain"];
+const daemonRegistry = `-Dorg.gradle.daemon.registry.base=${path.join(consumer, "daemon")}`;
+const gradleArgs = [
+  daemonRegistry,
+  "-Dorg.gradle.daemon.idletimeout=60000",
+  "--daemon",
+  "--console=plain"
+];
 const checkTask = "ktlintMainSourceSetCheck";
 const report = path.join(
   consumer,
@@ -32,9 +38,11 @@ const passingFixtures = [
   "TrailingComma.kt",
   "WithoutBodyComments.kt"
 ];
+let gradleStarted = false;
 
 /** @param status Expected wrapper exit. */
 const run = (status: number) => {
+  gradleStarted = true;
   const result = spawnSync(wrapper, [...gradleArgs, "ktlintCheck"], {
     cwd: consumer,
     encoding: "utf-8"
@@ -143,5 +151,8 @@ try {
     "The copied Gradle sample discovered .editorconfig and its buildSrc ruleset without changing source.\n"
   );
 } finally {
-  rmSync(consumer, { recursive: true });
+  if (gradleStarted) {
+    execFileSync(wrapper, [daemonRegistry, "--stop"], { cwd: consumer });
+  }
+  rmSync(consumer, { maxRetries: 5, recursive: true });
 }
