@@ -59,7 +59,7 @@ internal class NoBodyComments :
         if (inBody) {
             emit(
                 node.startOffset,
-                "Remove dead code and workaround notes. Fix the underlying code or document the contract at its declaration.",
+                "Delete comments that restate code. Remove dead code and fix workarounds. Use declaration docs for contracts the code cannot express.",
                 false
             )
         }

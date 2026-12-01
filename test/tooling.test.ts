@@ -1581,6 +1581,24 @@ export = value;
 
 await test("comment lint reports loose body and module comments once and honors language matching", async (t) => {
   const directory = await createUltraciteFixture(t);
+  const cleanFile = "clean.ts";
+  await writeFile(
+    path.join(directory, cleanFile),
+    `const makeLabels = (lengthLimit = 6) => {
+  const names = [" North "];
+  return names.map((value) => {
+    const label = value.trim();
+    return label.slice(0, lengthLimit);
+  });
+};
+
+makeLabels();
+`
+  );
+  assert.deepEqual(runUltraciteFixture(directory, [cleanFile]), {
+    diagnostics: [],
+    status: 0
+  });
   const extensions = ["js", "jsx", "mjs", "cjs", "ts", "tsx", "mts", "cts"];
   const matchingFiles = extensions.map((extension) => `matching.${extension}`);
   const nonmatchingFiles = extensions.map(
@@ -1596,7 +1614,7 @@ const makeLabels = (lengthLimit = 6) => {
      * Copyright appears after the first content line.
      */
     const label = value.trim();
-    /** Unattached note about the return. */
+    /** Return the label up to the length limit. */
     return label.slice(0, lengthLimit); // Stale note.
   });
 };
@@ -1642,7 +1660,14 @@ makeLabels();
   assert.equal(status, 1);
   const reportedFiles = diagnostics.flatMap((entry) => {
     assert.ok(isObject(entry));
-    return entry.code === "comments(no-body-comments)" ? [entry.filename] : [];
+    if (entry.code !== "comments(no-body-comments)") {
+      return [];
+    }
+    assert.equal(
+      entry.message,
+      "Delete comments that restate code. Remove dead code and fix workarounds. Use declaration docs for contracts the code cannot express."
+    );
+    return [entry.filename];
   });
   assert.deepEqual(
     reportedFiles.toSorted((a, b) => String(a).localeCompare(String(b))),

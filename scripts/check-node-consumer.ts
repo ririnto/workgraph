@@ -30,6 +30,13 @@ const run = (args: string[], status = 0): string => {
   return result.stdout;
 };
 
+const checkLint = (): unknown => {
+  const lint = run(["check", "--format", "json"], 1);
+  const start = lint.search(/\{\s*"diagnostics"\s*:/u);
+  assert.notEqual(start, -1, lint);
+  return JSON.parse(lint.slice(start, lint.lastIndexOf("}") + 1));
+};
+
 try {
   for (const entry of [
     "oxfmt.config.ts",
@@ -46,6 +53,35 @@ try {
     });
   }
   run(["install", "--frozen-lockfile"]);
+  const bodyComments = path.join(consumer, "src/body-comments.ts");
+  const validBody = `const addLabel = (labels: string[]): number => {
+  /* SPDX-License-Identifier: MIT */
+  /* c8 ignore next */
+  labels.push("North");
+  return labels.length;
+};
+
+addLabel([]);
+`;
+  writeFileSync(bodyComments, validBody);
+  run(["check"]);
+  const commentedBody = validBody.replace(
+    '  labels.push("North");',
+    '  // Add North.\n  labels.push("North");'
+  );
+  writeFileSync(bodyComments, commentedBody);
+  assert.partialDeepStrictEqual(checkLint(), {
+    diagnostics: [
+      {
+        code: "comments(no-body-comments)",
+        filename: "src/body-comments.ts",
+        message:
+          "Delete comments that restate code. Remove dead code and fix workarounds. Use declaration docs for contracts the code cannot express."
+      }
+    ]
+  });
+  assert.equal(readFileSync(bodyComments, "utf-8"), commentedBody);
+  writeFileSync(bodyComments, validBody);
   const caller = path.join(consumer, "src/use-task.ts");
   const dependency = path.join(consumer, "src/task.ts");
   const labels = path.join(consumer, "src/labels.js");
@@ -77,20 +113,14 @@ trimLabel({ name: "North" });
   const asynchronous =
     "export const readCount = async (): Promise<number> => {\n  const count = await Promise.resolve(1);\n  return count + 1;\n};\n";
   writeFileSync(dependency, asynchronous);
-  const lint = run(["check", "--format", "json"], 1);
-  const start = lint.search(/\{\s*"diagnostics"\s*:/u);
-  assert.notEqual(start, -1, lint);
-  assert.partialDeepStrictEqual(
-    JSON.parse(lint.slice(start, lint.lastIndexOf("}") + 1)),
-    {
-      diagnostics: [
-        {
-          code: "typescript(no-floating-promises)",
-          filename: "src/use-task.ts"
-        }
-      ]
-    }
-  );
+  assert.partialDeepStrictEqual(checkLint(), {
+    diagnostics: [
+      {
+        code: "typescript(no-floating-promises)",
+        filename: "src/use-task.ts"
+      }
+    ]
+  });
   assert.equal(readFileSync(caller, "utf-8"), call);
   assert.equal(readFileSync(dependency, "utf-8"), asynchronous);
   cpSync(
