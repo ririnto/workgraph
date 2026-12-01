@@ -1,5 +1,5 @@
 fun matching() {
-    // Workaround note inside a function body.
+    // Print the initial label.
     println("outside")
     listOf(1).forEach {
         /*

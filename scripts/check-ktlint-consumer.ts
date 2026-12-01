@@ -27,6 +27,11 @@ const report = path.join(
   checkTask,
   `${checkTask}.json`
 );
+const passingFixtures = [
+  "Preserved.kt",
+  "TrailingComma.kt",
+  "WithoutBodyComments.kt"
+];
 
 /** @param status Expected wrapper exit. */
 const run = (status: number) => {
@@ -57,14 +62,9 @@ try {
     });
   }
   const sources = path.join(consumer, "src/main/kotlin");
-  cpSync(
-    path.join(fixtures, "TrailingComma.kt"),
-    path.join(sources, "TrailingComma.kt")
-  );
-  cpSync(
-    path.join(fixtures, "Preserved.kt"),
-    path.join(sources, "Preserved.kt")
-  );
+  for (const file of passingFixtures) {
+    cpSync(path.join(fixtures, file), path.join(sources, file));
+  }
   const withCommas = path.join(sources, "WithTrailingCommas.kt");
   const commaStyle = `object WithTrailingCommas {
     fun label(
@@ -100,7 +100,7 @@ try {
   writeFileSync(noNewline, "object MissingFinalNewline");
   run(1);
   const message =
-    "Remove dead code and workaround notes. Fix the underlying code or document the contract at its declaration.";
+    "Delete comments that restate code. Remove dead code and fix workarounds. Use declaration docs for contracts the code cannot express.";
   const violations: unknown = JSON.parse(readFileSync(report, "utf-8"));
   assert.ok(Array.isArray(violations));
   const reports: unknown[] = violations;
@@ -129,7 +129,7 @@ try {
   });
   assert.equal(readFileSync(withCommas, "utf-8"), commaStyle);
   assert.equal(readFileSync(noNewline, "utf-8"), "object MissingFinalNewline");
-  for (const file of ["Matching.kt", "Preserved.kt", "TrailingComma.kt"]) {
+  for (const file of [...passingFixtures, "Matching.kt"]) {
     assert.deepEqual(
       readFileSync(path.join(sources, file)),
       readFileSync(path.join(fixtures, file))
