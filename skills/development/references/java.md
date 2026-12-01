@@ -23,8 +23,8 @@ Put overridden members first within each visibility group.
 
 ## Declarations and documentation
 
-Use Javadoc for effective public and protected declarations, including constructors, fields, and implicitly public interface members.
-State contracts and constraints without restating names or signatures.
+Use multiline Javadoc when an effectively public or protected declaration has a caller contract beyond its signature.
+Describe constraints callers need to know, such as ownership, side effects, or failure conditions.
 
 Use lower camel case for values and upper camel case for types.
 Preserve names required by overridden contracts and `_` for language-supported unnamed bindings.
@@ -41,7 +41,8 @@ Prefer stable syntax over preview features.
 Preserve existing Java tooling, including Spotless with Palantir Java Format and Checkstyle when selected.
 Check formatter, checker, build-tool, and lint-runtime compatibility separately from the compilation target.
 
-Review multiline Javadoc, meaningful documentation, and method-body spacing beyond the selected tools' proven coverage.
+Review whether Javadoc covers the caller contract and follows the multiline format.
+Review method-body spacing beyond the selected tools' proven coverage.
 Do not treat lexical logging patterns as semantic checks because text blocks and shadowed names can produce false positives.
 
 Restrict syntax-only import rules to type references and leave expression receiver chains unchanged.
