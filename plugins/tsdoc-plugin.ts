@@ -122,9 +122,6 @@ const exportStatementName = (
   return node.source ? `${names} from "${node.source.value}"` : names;
 };
 
-/**
- * Check TSDoc format and optionally require documentation on exports.
- */
 const exportTsdocRule = {
   create(context: RuleContext) {
     const { options, sourceCode } = context;
