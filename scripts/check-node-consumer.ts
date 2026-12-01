@@ -54,37 +54,43 @@ try {
     });
   }
   run(["install", "--frozen-lockfile"]);
-  const caller = path.join(consumer, "src/use-task.ts");
-  const dependency = path.join(consumer, "src/task.ts");
-  const call = `import { readCount } from "./task.js";
-
-export const check = (): void => {
+  const bodyComments = path.join(consumer, "src/body-comments.ts");
+  const validBody = `const addLabel = (labels: string[]): number => {
   /* SPDX-License-Identifier: MIT */
   /* c8 ignore next */
-  readCount();
+  labels.push("North");
+  return labels.length;
 };
+
+addLabel([]);
 `;
-  writeFileSync(caller, call);
-  writeFileSync(dependency, "export const readCount = (): number => 1;\n");
+  writeFileSync(bodyComments, validBody);
   run(["check"]);
-  run(["check:typescript"]);
-  const commentedCall = call.replace(
-    "  readCount();",
-    "  // Read the count.\n  readCount();"
+  const commentedBody = validBody.replace(
+    '  labels.push("North");',
+    '  // Add North.\n  labels.push("North");'
   );
-  writeFileSync(caller, commentedCall);
+  writeFileSync(bodyComments, commentedBody);
   assert.partialDeepStrictEqual(checkLint(), {
     diagnostics: [
       {
         code: "comments(no-body-comments)",
-        filename: "src/use-task.ts",
+        filename: "src/body-comments.ts",
         message:
           "Delete comments that restate code. Remove dead code and fix workarounds. Use declaration docs for contracts the code cannot express."
       }
     ]
   });
-  assert.equal(readFileSync(caller, "utf-8"), commentedCall);
+  assert.equal(readFileSync(bodyComments, "utf-8"), commentedBody);
+  writeFileSync(bodyComments, validBody);
+  const caller = path.join(consumer, "src/use-task.ts");
+  const dependency = path.join(consumer, "src/task.ts");
+  const call =
+    'import { readCount } from "./task.js";\n\nexport const check = (): void => {\n  readCount();\n};\n';
   writeFileSync(caller, call);
+  writeFileSync(dependency, "export const readCount = (): number => 1;\n");
+  run(["check"]);
+  run(["check:typescript"]);
   const asynchronous =
     "export const readCount = async (): Promise<number> => {\n  const count = await Promise.resolve(1);\n  return count + 1;\n};\n";
   writeFileSync(dependency, asynchronous);
