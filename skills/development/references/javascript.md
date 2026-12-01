@@ -36,6 +36,8 @@ Use iterative traversal or an explicit work list when input depth can exceed the
 Use [Development's shared comment guidance](../SKILL.md#documentation-and-comments) to decide whether a declaration needs prose.
 Preserve type information carried by JSDoc, including information consumed by TypeScript checkJs.
 Follow documented project API and tooling requirements for JSDoc, including required tags and formatting.
+Describe constraints and behavior that public API callers need to know.
+Remove empty JSDoc blocks and tags added solely to satisfy a lint requirement.
 
 ## Adopt the Oxlint groups
 
@@ -53,6 +55,9 @@ The root config enables type-aware linting through the catalog-owned Oxlint back
 For an existing project, merge the selected `jsPlugins` entries and overrides into its root config.
 Keep existing rules and formatter settings.
 Adapt the source globs.
+Merge the sample's JSDoc rule settings if the project adopts its JSDoc policy.
+The Node sample checks JSDoc types through `pnpm check:typescript`.
+Scope additional JSDoc tag checks to the files whose type-checking or published API workflow needs them.
 The comments check needs the local rule.
 The indexed named capture check needs `eslint-plugin-regexp`.
 Use the same project-owned `pnpm check` locally, in hooks, and in CI.

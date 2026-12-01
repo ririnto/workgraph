@@ -315,7 +315,10 @@ The rule checks line and block comment placement in function bodies.
 The repository enables its module-scope option to check loose comments across source files.
 The usefulness of retained comments remains a review decision.
 The repository's tooling tests verify the configured diagnostics and formatter behavior.
-The Oxlint config enables JavaScript JSDoc parameter and return tags and requires separate TypeScript type imports.
+The root and Node sample Oxlint configs leave generic JSDoc tag requirements off.
+The TypeScript compiler checks JavaScript types expressed in JSDoc.
+Both retain the preset's empty JSDoc block and TypeScript suppression checks.
+The root Oxlint config requires separate TypeScript type imports.
 Type-aware lint reports discarded promises even when the expression uses the `void` operator.
 Function bodies reject blank lines except where the test spacing rule requires one between adjacent `node:test` registrations.
 Markdownlint checks relative links, heading fragments, prose, and table separators.

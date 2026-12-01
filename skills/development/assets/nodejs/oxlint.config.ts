@@ -22,5 +22,19 @@ export default defineConfig({
       files: ["src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
       rules: { "regexp/prefer-result-array-groups": "error" }
     }
-  ]
+  ],
+  rules: {
+    "jsdoc/require-param-description": "off",
+    "jsdoc/require-param-name": "off",
+    "jsdoc/require-property": "off",
+    "jsdoc/require-property-description": "off",
+    "jsdoc/require-property-name": "off",
+    "jsdoc/require-property-type": "off",
+    "jsdoc/require-returns-description": "off",
+    "jsdoc/require-throws-description": "off",
+    "jsdoc/require-throws-type": "off",
+    "jsdoc/require-yields": "off",
+    "jsdoc/require-yields-description": "off",
+    "jsdoc/require-yields-type": "off"
+  }
 });

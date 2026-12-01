@@ -20,19 +20,21 @@ export default defineConfig({
       rules: {
         "comments/no-body-comments": ["error", true]
       }
-    },
-    {
-      files: ["**/*.{js,jsx,mjs,cjs}"],
-      rules: {
-        "jsdoc/require-param": "deny",
-        "jsdoc/require-param-name": "deny",
-        "jsdoc/require-param-type": "deny",
-        "jsdoc/require-returns": "deny",
-        "jsdoc/require-returns-type": "deny"
-      }
     }
   ],
   rules: {
+    "jsdoc/require-param-description": "off",
+    "jsdoc/require-param-name": "off",
+    "jsdoc/require-property": "off",
+    "jsdoc/require-property-description": "off",
+    "jsdoc/require-property-name": "off",
+    "jsdoc/require-property-type": "off",
+    "jsdoc/require-returns-description": "off",
+    "jsdoc/require-throws-description": "off",
+    "jsdoc/require-throws-type": "off",
+    "jsdoc/require-yields": "off",
+    "jsdoc/require-yields-description": "off",
+    "jsdoc/require-yields-type": "off",
     "oxc/no-accumulating-spread": "deny",
     "test-style/no-blank-lines-in-functions": "deny",
     "test-style/sibling-test-spacing": "deny",
