@@ -35,19 +35,24 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
  */
 const isArray = (value: unknown): value is unknown[] => Array.isArray(value);
 
+const fixtureGitEnv = (): NodeJS.ProcessEnv => {
+  const gitVariables = new Set(
+    execFileSync("git", ["rev-parse", "--local-env-vars"], {
+      cwd: import.meta.dirname,
+      encoding: "utf-8"
+    })
+      .trim()
+      .split("\n")
+  );
+  return Object.fromEntries(
+    Object.entries(process.env).filter(([name]) => !gitVariables.has(name))
+  );
+};
+
 await test("Git hooks run their repository scripts and propagate their status", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "workgraph-hooks-"));
   try {
-    const gitVariables = new Set(
-      execFileSync("git", ["rev-parse", "--local-env-vars"], {
-        encoding: "utf-8"
-      })
-        .trim()
-        .split("\n")
-    );
-    const env = Object.fromEntries(
-      Object.entries(process.env).filter(([name]) => !gitVariables.has(name))
-    );
+    const env = fixtureGitEnv();
     execFileSync("git", ["init", "--quiet", "--template="], {
       cwd: directory,
       env
@@ -123,6 +128,7 @@ await test("pre-commit dispatches checks for staged-only tool configuration", as
     ],
     ["notes.txt", ""]
   ];
+  const gitEnv = fixtureGitEnv();
   await Promise.all(
     cases.map(async ([file, expected]) => {
       await t.test(file, async (caseContext) => {
@@ -133,7 +139,7 @@ await test("pre-commit dispatches checks for staged-only tool configuration", as
           await rm(directory, { force: true, recursive: true });
         });
         const env = {
-          ...process.env,
+          ...gitEnv,
           GIT_DIR: path.join(directory, ".git"),
           GIT_INDEX_FILE: path.join(directory, ".git/index"),
           GIT_WORK_TREE: directory,
@@ -195,19 +201,9 @@ const createTrackedFixture = (
   t.after(() => {
     rmSync(cwd, { force: true, recursive: true });
   });
-  const gitVariables = new Set(
-    execFileSync("git", ["rev-parse", "--local-env-vars"], {
-      encoding: "utf-8"
-    })
-      .trim()
-      .split("\n")
-  );
-  const env = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !gitVariables.has(key))
-  );
   const options: { cwd: string; env: NodeJS.ProcessEnv; encoding: "utf-8" } = {
     cwd,
-    env,
+    env: fixtureGitEnv(),
     encoding: "utf-8"
   };
   execFileSync("git", ["init", "--quiet", "--template="], options);
