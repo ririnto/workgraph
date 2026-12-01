@@ -83,6 +83,8 @@ linters:
         - diagnostic
         - style
         - performance
+      disabled-checks:
+        - whyNoLint
     godoclint:
       default: none
       enable:
@@ -110,7 +112,6 @@ linters:
         - name: increment-decrement
         - name: var-naming
         - name: var-declaration
-        - name: package-comments
         - name: range
         - name: receiver-naming
         - name: time-naming
@@ -125,6 +126,17 @@ linters:
     staticcheck:
       checks:
         - all
+        - "-ST1000"
+        - "-ST1020"
+        - "-ST1021"
+        - "-ST1022"
+  exclusions:
+    rules:
+      # Importing the comments package at the module root registers the analyzer.
+      - path-except: '^[^/]+\.go$'
+        linters:
+          - godoclint
+        text: "^package (should have a godoc|godoc should start with) "
 
 formatters:
   enable:
