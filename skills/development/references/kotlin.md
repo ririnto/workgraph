@@ -29,7 +29,7 @@ Count the companion object declaration as a whole at slot 1.
 
 ## Declarations and documentation
 
-Document effective public and protected declarations with multiline KDoc.
+Use multiline KDoc when an effectively public or protected declaration has a caller contract beyond its signature.
 Account for enclosing `internal` and `private` scopes when determining visibility.
 Put `/**` and `*/` on separate lines, with meaningful sentences on `*` lines.
 Move top-level `val` and `fun` declarations into a class or object.
@@ -142,26 +142,26 @@ It preserves KDoc attached to declarations and known IDE, formatter, region, ktl
 The built-in `standard:no-unused-imports` rule checks a separate dead-source case.
 Keep imports required for name resolution and review deletion suggestions from syntax-only checks.
 
-Matching code in `Label.kt` has a block comment inside a lambda.
+Matching code in `Labels.kt` has a line comment inside a lambda.
 
 ```kotlin
 object Labels {
     fun trim(names: List<String>): List<String> =
         names.map { name ->
-            /* The old adapter used to trim here. */
+            // The old adapter used to trim here.
             name.trim()
         }
 }
 ```
 
-The same file passes the comments rule with declared documentation and a raw string whose content resembles a comment.
+The same file passes the comments rule after removing the obsolete note.
+A raw string whose content resembles a comment also passes.
 
 ```kotlin
 object Labels {
-    /** Trims each input without changing its position in the list. */
-    fun trim(names: List<String>): List<String> = names.map(String::trim)
-
     val example: String = """/* text */"""
+
+    fun trim(names: List<String>): List<String> = names.map(String::trim)
 }
 ```
 

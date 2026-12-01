@@ -30,15 +30,16 @@ Use `Cow` only when a measured need justifies it.
 
 Use `Result` for recoverable failures and `Option` for absent values.
 Reserve panics, `unwrap`, and `expect` for justified initialization or invariant failures.
-Prefer `expect` with an invariant explanation when a panic is justified.
+When a panic is justified, prefer `expect` with a message that names the failed invariant.
 Propagate recoverable errors with `?` and preserve typed errors at module boundaries.
-Do not discard errors through `let _ =` unless the operation permits a documented no-op.
+Discard an error with `let _ =` only when failure is a valid no-op.
+Record the reason when the operation and its types leave it implicit.
 Use `must_use` when ignoring a result would be a defect.
 
 ## Model state and interfaces
 
 Add `mut` only where mutation occurs.
-State the concurrency or shared-state need for interior mutability.
+Explain the concurrency or shared-state constraint behind interior mutability when the type leaves it implicit.
 Model distinct domain states with data-carrying enums and exhaustive matches.
 Avoid wildcard match arms when exhaustiveness checks can protect the contract.
 Use named fields and domain enums when tuples or boolean parameters obscure meaning.
@@ -51,10 +52,14 @@ Return iterators when callers benefit from deferred traversal, retaining owned c
 
 ## Document public and unsafe contracts
 
-Document effective public items and re-exports with `///` prose, including errors and panics where applicable.
+Use `///` when an effectively public item has a caller contract beyond its signature.
 Account for enclosing module visibility when identifying public items.
-Use doc examples for non-trivial APIs and verify them with the existing Rust test setup.
-Document the safety invariant of each `unsafe` block after checking for a safe alternative.
+Document a re-export when its path adds a caller contract.
+Explain when callers get errors or panics and when they must use returned values.
+Add a documentation example when it demonstrates observable behavior callers need to understand.
+Run doctests with the existing Rust test setup.
+Prefer safe APIs and types that enforce invariants.
+For unavoidable `unsafe` blocks, document the invariant that makes each operation sound.
 Keep unsafe operations narrowly scoped and document the caller's obligations on unsafe APIs.
 
 ## Bound recursion
