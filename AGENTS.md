@@ -94,8 +94,6 @@ Run formatting fixes only within the authorized change.
 
 ## Version And Publication
 
-Follow [CONTRIBUTING.md](CONTRIBUTING.md) for commit bodies and issue and pull request templates.
-
 Keep matching `yyyy.MM.dd-seq` versions in the Codex, Claude, Cursor, and OpenPlugin manifests and the three marketplace plugin entries.
 Keep root `plugin.json` absent so the reviewed Codex loader reaches its native hook configuration.
 Keep each host's hook configuration explicit and omit conventionally discovered hook files to preserve manual activation in skills-only clients.
