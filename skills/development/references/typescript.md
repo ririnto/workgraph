@@ -62,6 +62,8 @@ Use the [frozen Ultracite example](javascript.md#adopt-the-oxlint-groups) to che
 The [JavaScript placement and exceptions](javascript.md#javascript-body-comments) also apply to TypeScript.
 The rule recognizes TSDoc attached to local TypeScript declarations and existing TypeScript directives.
 Keep the project's independent rules for TSDoc quality and suppressions.
+Fix correctness and safety problems in the source.
+For a justified `@ts-expect-error`, explain the specific exception.
 
 Matching code in `session.ts` has an unattached block comment before a return statement.
 
