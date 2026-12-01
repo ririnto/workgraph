@@ -19,27 +19,27 @@ If access or authority is unverified, stop affected writes and report the gap.
 
 > [!IMPORTANT]
 >
-> Before merging into the base, enabling auto-merge, or enrolling in a merge queue, confirm user authorization for the operation and destination.
+> Confirm user authorization for the operation and destination before merging, enabling auto-merge, or entering a merge queue.
 
-Fix/improvement requests, PR/MR publication, maintainer access, and checks/reviews do not authorize merges.
-Reuse authorization while the candidate, destination, and conditions remain in scope, without asking again.
-Otherwise finish authorized changes, checks, and publication, returning the ready candidate and evidence.
-Preserve its branch and open request for the user's decision.
-An unrequested merge is outside scope, not an implementation failure.
+Fix/improvement requests, PR/MR publication, maintainer access, and checks/reviews confer no merge authority.
+Reuse authorization while the candidate, destination, and conditions remain in scope.
+Otherwise finish authorized work and return the ready candidate and evidence.
+Keep the branch and request open for the user.
+Treat an unrequested merge as outside delivery scope.
 
 ## Plan delivery
 
 Use cohesive, independently verifiable units when helpful.
-Keep coupled work together when splitting prevents verification or mergeability.
-Avoid tiny phases and stacked PRs needing repeated rebases.
+Keep coupled work together when splitting prevents verification or merging.
+Avoid tiny phases and stacks needing repeated rebases.
 Publish and review each authorized ready unit.
-Do setup only when an authorized operation needs it.
-Configure new CI only when needed.
+Set up only what authorized operations need.
+Add CI only when needed.
 Run applicable checks directly when appropriate.
 Preserve existing CI unless changes are authorized.
 Satisfy required CI, protections, and approvals.
 Git delivery does not authorize deployment, credentials, live assets, forks, or upstream destinations.
-For assigned queue work or assessment, read [fix queue guidance](references/fix-queues.md) unless fully loaded.
+For queue work or assessment, read [fix queue guidance](references/fix-queues.md) unless fully loaded.
 
 ### Branches
 
@@ -59,40 +59,43 @@ Do not restart completed work.
 
 ## Inspect the complete candidate
 
-Before implementation, inspect the candidate against its named base, including committed, staged, unstaged, and untracked changes.
+Before implementation, inspect all committed, staged, unstaged, and untracked changes against the named base.
 Include complete incoming PR/MR diffs and relevant local changes.
-Ordinary `git diff` cannot prove emptiness.
-An empty finding requires complete inspection and covers only that snapshot.
-Assess and address secrets and private information before exposure outside the trusted boundary.
+Use complete inspection beyond ordinary `git diff` to establish an empty snapshot.
+Assess and address secrets and private information before external exposure.
 
 ## Check before publication
 
-Before publication or integration, inspect changes and required evidence.
-Inspect the complete publication for private environment details and secrets.
-Do not report, flag, rewrite, or block on author/committer names or emails in commit metadata.
-Use a separate read-only scanner when required or unfamiliar content creates meaningful exposure risk.
-Request exposure locations/types or no findings, separately from correctness review.
+Inspect changes and required evidence before publication or integration.
+Check the complete publication for private environment details and secrets.
+Exclude commit author and committer names and emails from exposure findings, fixes, and blockers.
+Use a separate read-only scanner when required or unfamiliar content poses meaningful exposure risk.
+Request exposure locations and types or a clean result, separate from correctness findings.
 Reuse scans only for unchanged diffs.
-Inspect flagged content and remove exposure before pushing.
+Inspect flagged content and remove exposures before pushing.
+
+- End a PR body with a single `Closes #<issue-number>` line when it closes an issue.
+- Write GitHub Alerts with a marker line, a line containing only `>`, quoted body lines, and one blank line after the block.
+- Omit commit hashes and digests in issue comments, PR bodies, reviews, and PR comments, and give review verdicts as `approve` or `reject` followed by complete sentences.
 
 ## Retain validation evidence
 
-Use [sentence-per-line Markdown](../development/references/markdown.md#sentence-per-line-markdown) for commit and pull request bodies.
-Summarize commands, outcomes, coverage, limits, and unverified behavior in authorized PR/MR text without raw logs by default.
-For automated release checks and fix delivery, use the [release verification procedure](../development/references/runtime-formal-evidence.md#release-triggered-verification) when planning dependent checks and fixes.
+Write commit and PR bodies in [sentence-per-line Markdown](../development/references/markdown.md#sentence-per-line-markdown).
+Summarize commands, outcomes, coverage, limits, and unverified behavior in authorized PR/MR text, omitting raw logs by default.
+Use the [release verification procedure](../development/references/runtime-formal-evidence.md#release-triggered-verification) to plan dependent checks and fixes for automated releases.
 
 ## Review and publish
 
 Infer maintainership from project roles or the user's statement.
-Follow repository review and independence requirements.
-Keep valid reviews without calling sequential work parallel or rerunning only for timing.
-Distinguish unavailable optional coverage from unmet required review.
+Follow repository review and independence rules.
+Keep valid reviews and report their actual timing without rerunning for timing alone.
+Distinguish unavailable optional coverage from missing required reviews.
 Reuse the unit's existing PR/MR.
 
-Give reviewers the complete current candidate, intent, acceptance, project review rules, and validation evidence.
-Ask reviewers to inspect affected real consumers and correctness/security failure modes.
-Request concrete scenarios and source locations, distinguishing introduced from pre-existing defects.
-When no actionable defects remain, request no findings and coverage limits.
+Give reviewers the full current candidate, intent, acceptance, review rules, and evidence.
+Ask reviewers to inspect affected consumers and correctness and security failure modes.
+Request scenarios and source locations, distinguishing introduced and pre-existing defects.
+If no actionable defects remain, request no findings and coverage limits.
 Apply Main's review and finding rules.
 Give verifiers the candidate and relevant predecessor evidence.
 Record each finding as fixed, rejected with evidence, or deferred.
@@ -105,8 +108,8 @@ Record failure consequences, uncovered risks, and recovery.
 Fix confirmed unit blockers to acceptance, required behavior, correctness, safety, or checks before integration.
 Keep fixes on the working branch and update its existing PR/MR.
 Reassess affected changes and interactions using prior findings and dispositions.
-Refresh full review when changed scope or invalidated evidence defeats earlier coverage.
-Keep unresolved blockers explicit without waiving acceptance or required checks at review limits.
+Refresh full review when scope changes or invalidated evidence defeat prior coverage.
+At review limits, report unresolved blockers and retain acceptance and required checks.
 
 ## Defer and integrate
 
