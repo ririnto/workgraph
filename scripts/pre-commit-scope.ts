@@ -28,24 +28,7 @@ const runParallel = async (command: string, args: string[]) => {
   return child.exitCode ?? 1;
 };
 
-run("git", ["diff", "--cached", "--check"]);
-const staged = run(
-  "git",
-  ["diff", "--cached", "--name-only", "-z", "--no-renames"],
-  true
-).split("\0");
-const stagedPackage = staged.includes("package.json");
-const checks = [
-  "check:issue-forms",
-  "check:markdownlint-cli2",
-  "check:plugin-version",
-  "check:skill-metadata",
-  "check:typescript",
-  "check:typescript-scripts",
-  "check:ultracite"
-];
-const tests = ["test/validation.test.ts"];
-for (const { patterns, check, test } of [
+const routes = [
   {
     patterns: [
       "**/*.{go,mod,sum}",
@@ -141,24 +124,50 @@ for (const { patterns, check, test } of [
     ],
     test: "test/tooling.test.ts"
   }
-]) {
-  if (
-    (stagedPackage && check !== undefined) ||
-    staged.some((filename) =>
-      patterns.some((pattern) => path.matchesGlob(filename, pattern))
-    )
-  ) {
-    if (check !== undefined) {
-      checks.push(check);
-    }
-    if (test !== undefined) {
-      tests.push(test);
+];
+
+const selectChecks = (staged: readonly string[]) => {
+  const stagedPackage = staged.includes("package.json");
+  const checks = [
+    "check:issue-forms",
+    "check:markdownlint-cli2",
+    "check:plugin-version",
+    "check:skill-metadata",
+    "check:typescript",
+    "check:typescript-scripts",
+    "check:ultracite"
+  ];
+  const testSelectors = ["test/validation.test.ts"];
+  for (const { patterns, check, test } of routes) {
+    if (
+      (stagedPackage && check !== undefined) ||
+      staged.some((filename) =>
+        patterns.some((pattern) => path.matchesGlob(filename, pattern))
+      )
+    ) {
+      if (check !== undefined) {
+        checks.push(check);
+      }
+      if (test !== undefined) {
+        testSelectors.push(test);
+      }
     }
   }
-}
+  return { checks, testSelectors };
+};
+
+run("git", ["diff", "--cached", "--check"]);
+const staged = run(
+  "git",
+  ["diff", "--cached", "--name-only", "-z", "--no-renames"],
+  true
+)
+  .split("\0")
+  .filter(Boolean);
+const { checks, testSelectors } = selectChecks(staged);
 const checkArgs = ["exec", "run-p", ...checks];
-const testArgs = ["--test", ...tests];
-if (staged[0] === "") {
+const testArgs = ["--test", ...testSelectors];
+if (staged.length === 0) {
   const results = await Promise.allSettled([
     runParallel("pnpm", checkArgs),
     runParallel(process.execPath, testArgs)

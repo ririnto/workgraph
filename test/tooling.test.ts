@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import {
   existsSync,
   mkdirSync,
@@ -19,11 +20,14 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { text } from "node:stream/consumers";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
 
+import { applyFixes } from "markdownlint";
 import { lint } from "markdownlint/sync";
 
+import noBoxDrawing from "../rules/no-box-drawing.ts";
 import noEmDash from "../rules/no-em-dash.ts";
 import noRelativeSkillLinks from "../rules/no-relative-skill-links.ts";
 import proseFormat from "../rules/prose-format.ts";
@@ -157,95 +161,92 @@ await test("the script suffix check reports indexed and untracked JavaScript in 
   );
 });
 
-await test("pre-commit dispatches checks for staged-only tool configuration", async (t) => {
-  const cases = [
-    ["skills/development/assets/golang/.golangci.yaml", "check:go"],
-    ["skills/development/assets/golang/go.mod", "check:go"],
-    [
-      "skills/development/assets/golang/cmd/golangci-lint/plugins.go",
-      "check:go"
-    ],
-    ["go.work", "check:go"],
-    ["scripts/check-go-workspace.ts", "check:go"],
-    ["scripts/check-shell-policy.ts", "check:shell"],
-    [
-      "skills/development/assets/gradle/gradle/libs.versions.toml",
-      "check:kotlin"
-    ],
-    ["skills/development/assets/gradle/.editorconfig", "check:kotlin"],
-    [
-      "skills/development/assets/nodejs/oxlint.config.ts",
-      "check:node-consumer"
-    ],
-    [
-      "skills/development/assets/nodejs/plugins/comments.ts",
-      "check:node-consumer"
-    ],
-    [
-      "skills/development/assets/typescript/tsconfig.json",
-      "check:node-consumer"
-    ],
-    ["notes.txt", ""]
-  ];
-  const directory = await mkdtemp(path.join(tmpdir(), "workgraph-staged-"));
-  t.after(async () => {
-    await rm(directory, { force: true, recursive: true });
-  });
-  const gitEnv = {
-    ...fixtureGitEnv(),
-    GIT_DIR: path.join(directory, ".git"),
-    GIT_WORK_TREE: directory,
-    PATH: `${directory}${path.delimiter}${process.env.PATH ?? ""}`
-  };
-  const fixture: { cwd: string; encoding: "utf-8"; env: NodeJS.ProcessEnv } = {
-    cwd: directory,
-    encoding: "utf-8",
-    env: gitEnv
-  };
-  execFileSync("git", ["init", "--template=", "-q"], fixture);
-  const blob = execFileSync("git", ["hash-object", "-w", "--stdin"], {
-    ...fixture,
-    input: "fixture\n"
-  }).trim();
-  await writeFile(
-    path.join(directory, "pnpm"),
-    '#!/bin/sh\nprintf "%s\\n" "$@"\nexit 19\n',
-    { mode: 0o755 }
-  );
-  await Promise.all(
-    cases.map(async ([file, expected], index) => {
-      await t.test(file, () => {
-        const env = {
-          ...gitEnv,
-          GIT_INDEX_FILE: path.join(directory, `index-${index}`)
-        };
-        execFileSync(
-          "git",
-          ["update-index", "--add", "--cacheinfo", `100644,${blob},${file}`],
-          { ...fixture, env }
-        );
-        const result = spawnSync(
-          process.execPath,
-          [path.resolve(import.meta.dirname, "../scripts/pre-commit-scope.ts")],
-          { cwd: directory, encoding: "utf-8", env }
-        );
-        assert.ifError(result.error);
-        assert.equal(result.status, 19, result.stderr);
-        const dispatched = result.stdout
-          .split("\n")
-          .filter((argument) =>
-            [
-              "check:go",
-              "check:kotlin",
-              "check:node-consumer",
-              "check:shell"
-            ].includes(argument)
+await test(
+  "pre-commit dispatches checks for staged-only tool configuration",
+  { concurrency: 3 },
+  async (t) => {
+    const cases = {
+      "skills/development/assets/golang/.golangci.yaml": "check:go",
+      "skills/development/assets/golang/go.mod": "check:go",
+      "skills/development/assets/golang/cmd/golangci-lint/plugins.go":
+        "check:go",
+      "go.work": "check:go",
+      "scripts/check-go-workspace.ts": "check:go",
+      "scripts/check-shell-policy.ts": "check:shell",
+      "skills/development/assets/gradle/gradle/libs.versions.toml":
+        "check:kotlin",
+      "skills/development/assets/gradle/.editorconfig": "check:kotlin",
+      "skills/development/assets/nodejs/oxlint.config.ts":
+        "check:node-consumer",
+      "skills/development/assets/nodejs/plugins/comments.ts":
+        "check:node-consumer",
+      "skills/development/assets/typescript/tsconfig.json":
+        "check:node-consumer",
+      "notes.txt": ""
+    };
+    const directory = await mkdtemp(path.join(tmpdir(), "workgraph-staged-"));
+    t.after(async () => {
+      await rm(directory, { force: true, recursive: true });
+    });
+    const gitEnv = {
+      ...fixtureGitEnv(),
+      GIT_DIR: path.join(directory, ".git"),
+      GIT_WORK_TREE: directory,
+      PATH: `${directory}${path.delimiter}${process.env.PATH ?? ""}`
+    };
+    const fixture: { cwd: string; encoding: "utf-8"; env: NodeJS.ProcessEnv } =
+      {
+        cwd: directory,
+        encoding: "utf-8",
+        env: gitEnv
+      };
+    execFileSync("git", ["init", "--template=", "-q"], fixture);
+    const blob = execFileSync("git", ["hash-object", "-w", "--stdin"], {
+      ...fixture,
+      input: "fixture\n"
+    }).trim();
+    await writeFile(
+      path.join(directory, "pnpm"),
+      '#!/bin/sh\nprintf "%s\\n" "$@"\nexit 19\n',
+      { mode: 0o755 }
+    );
+    const script = path.resolve(
+      import.meta.dirname,
+      "../scripts/pre-commit-scope.ts"
+    );
+    const scoped = new Set(Object.values(cases).filter(Boolean));
+    await Promise.all(
+      Object.entries(cases).map(async ([file, expected], index) => {
+        await t.test(file, async () => {
+          const env = {
+            ...gitEnv,
+            GIT_INDEX_FILE: path.join(directory, `index-${index}`)
+          };
+          execFileSync(
+            "git",
+            ["update-index", "--add", "--cacheinfo", `100644,${blob},${file}`],
+            { ...fixture, env }
           );
-        assert.deepEqual(dispatched, expected ? [expected] : []);
-      });
-    })
-  );
-});
+          const child = spawn(process.execPath, [script], {
+            cwd: directory,
+            env,
+            stdio: ["ignore", "pipe", "pipe"]
+          });
+          const [, stdout, stderr] = await Promise.all([
+            once(child, "close"),
+            text(child.stdout),
+            text(child.stderr)
+          ]);
+          assert.equal(child.exitCode, 19, stderr);
+          assert.deepEqual(
+            stdout.split("\n").filter((argument) => scoped.has(argument)),
+            expected ? [expected] : []
+          );
+        });
+      })
+    );
+  }
+);
 
 /**
  * @param t Test that owns the fixture.
@@ -1077,6 +1078,33 @@ await test("table separator diagnostics retain fix information and protect origi
   );
 });
 
+await test("reports the first box character and accepts an ASCII tree", () => {
+  const markdown =
+    "```text\n+-- root\n|   child\n\u{1F600} \u2500\u257F\n```\n";
+  const { markdown: errors = [] } = lint({
+    config: { default: false, "docs/no-box-drawing": true },
+    customRules: [noBoxDrawing],
+    strings: { markdown }
+  });
+  assert.deepEqual(
+    errors.map(({ errorRange, fixInfo, lineNumber, ruleNames }) => ({
+      errorRange,
+      fixInfo,
+      lineNumber,
+      ruleNames
+    })),
+    [
+      {
+        errorRange: [4, 1],
+        fixInfo: null,
+        lineNumber: 4,
+        ruleNames: ["docs/no-box-drawing"]
+      }
+    ]
+  );
+  assert.equal(applyFixes(markdown, errors), markdown);
+});
+
 await test("box drawing rule covers all Markdown with first UTF-16 match and no fix", async () => {
   const root = path.resolve(import.meta.dirname, "..");
   const directory = await mkdtemp(
@@ -1225,7 +1253,7 @@ const runUltraciteFixture = (
   return { diagnostics: output.diagnostics, status: result.status };
 };
 
-await test("Ultracite checks function spacing and adjacent node:test registrations", async (t) => {
+const defaultDiagnostics = async (t: TestContext) => {
   const directory = await createUltraciteFixture(t);
   const nonmatching =
     'import { describe, test } from "node:test";\n\ndescribe("suite", () => {\n  test("one", () => {});\n\n  test("two", () => {});\n});\n';
@@ -1235,25 +1263,142 @@ await test("Ultracite checks function spacing and adjacent node:test registratio
       'test("two", () => {});',
       'test("two", () => {\n    const count = 1;\n\n    console.info(count);\n  });'
     );
-  await Promise.all([
-    writeFile(path.join(directory, "nonmatching.test.mjs"), nonmatching),
-    writeFile(path.join(directory, "matching.test.mjs"), matching)
-  ]);
+  const extensions = ["js", "jsx", "mjs", "cjs", "ts", "tsx", "mts", "cts"];
+  const matchingFiles = extensions.map((extension) => `matching.${extension}`);
+  const nonmatchingFiles = extensions.map(
+    (extension) => `nonmatching.${extension}`
+  );
+  const matchingComment = `// Unattached module comment.
+const makeLabels = (lengthLimit = 6) => {
+  const names = [" North "];
+  return names.map((value) => {
+    // Copyright workaround needed.
+    /*
+     * Leave the old trimming path here.
+     * Copyright appears after the first content line.
+     */
+    const label = value.trim();
+    /** Return the label up to the length limit. */
+    return label.slice(0, lengthLimit); // Stale note.
+  });
+};
+
+makeLabels();
+`;
+  const nonmatchingComment = `/** @typedef {string[]} Labels */
+const makeLabels = (lengthLimit = 6) => {
+  /** Prefixes are measured after trimming the name. */
+  const names = [" North "];
+  /* SPDX-License-Identifier: MIT */
+  /* SPDX-FileCopyrightText: 2026 Example Authors */
+  /* Copyright (C) Example Authors */
+  /* © 2026 Example Authors */
+  /**
+   * Copyright 2026 Example Authors
+   */
+  /**
+   * @license Example copyright notice.
+   */
+  /* c8 ignore next */
+  return names.map((value) => {
+    /** Bound used by the external protocol. */
+    const limit = lengthLimit;
+    return value.trim().slice(0, limit);
+  });
+};
+
+makeLabels();
+`;
+  const accepted = {
+    "source.ts": `export const internalLabel = "active";
+
+/**
+ * Mutates the caller's array and returns the same array by identity.
+ */
+export const appendTag = (tags: string[], tag: string): string[] => {
+  tags.push(tag);
+  return tags;
+};
+`,
+    "clean.ts": `const makeLabels = (lengthLimit = 6) => {
+  const names = [" North "];
+  return names.map((value) => {
+    const label = value.trim();
+    return label.slice(0, lengthLimit);
+  });
+};
+
+makeLabels();
+`,
+    "labels.js": `/**
+ * Include the reserved slot in the count.
+ */
+export const countSlots = (size = 3) => size + 1;
+
+/**
+ * @param {string} label
+ */
+export const trimLabel = (label) => label.trim();
+`
+  };
+  const rejected = {
+    "matching.test.mjs": matching,
+    "nonmatching.test.mjs": nonmatching,
+    "malformed.ts":
+      '/** Stable label serialized to the local cache. */\nexport const state = "active";\n',
+    "blank.js": "/**\n *\n */\nexport const blank = 1;\n",
+    "suppression.ts": `// @ts-expect-error: The fixture verifies the legacy numeric payload.
+export const legacy: string = 1;
+
+// @ts-expect-error
+export const unjustified: string = 2;
+`,
+    ...Object.fromEntries(matchingFiles.map((file) => [file, matchingComment])),
+    ...Object.fromEntries(
+      nonmatchingFiles.map((file) => [file, nonmatchingComment])
+    )
+  };
+  await Promise.all(
+    Object.entries({ ...accepted, ...rejected }).map(
+      async ([file, contents]) => {
+        await writeFile(path.join(directory, file), contents);
+      }
+    )
+  );
+  return {
+    accepted: runUltraciteFixture(directory, Object.keys(accepted)),
+    rejected: runUltraciteFixture(directory, Object.keys(rejected)),
+    matchingFiles,
+    nonmatchingFiles
+  };
+};
+
+let defaultResults: ReturnType<typeof defaultDiagnostics> | undefined;
+
+const diagnosticsForFiles = (
+  diagnostics: unknown[],
+  files: readonly string[]
+) =>
+  diagnostics.flatMap((entry) => {
+    assert.ok(isObject(entry));
+    assert.ok(typeof entry.filename === "string");
+    return files.includes(entry.filename) ? [entry] : [];
+  });
+
+await test("Ultracite checks function spacing and adjacent node:test registrations", async (t) => {
+  const { rejected } = await (defaultResults ??= defaultDiagnostics(t));
   const rules = new Set([
     "test-style(no-blank-lines-in-functions)",
     "test-style(sibling-test-spacing)"
   ]);
-  for (const { filename, expected } of [
-    { filename: "matching.test.mjs", expected: [...rules] },
-    { filename: "nonmatching.test.mjs", expected: [] }
+  for (const { file, expected } of [
+    { file: "matching.test.mjs", expected: [...rules] },
+    { file: "nonmatching.test.mjs", expected: [] }
   ]) {
-    const { diagnostics } = runUltraciteFixture(directory, [filename]);
     assert.deepEqual(
-      diagnostics
+      diagnosticsForFiles(rejected.diagnostics, [file])
         .flatMap((entry) =>
-          isObject(entry) &&
-          typeof entry.code === "string" &&
-          rules.has(entry.code)
+          typeof entry.code === "string" && rules.has(entry.code)
             ? [entry.code]
             : []
         )
@@ -1264,39 +1409,19 @@ await test("Ultracite checks function spacing and adjacent node:test registratio
 });
 
 await test("Workgraph permits bare internal exports and checks existing TSDoc formatting", async (t) => {
-  const directory = await createUltraciteFixture(t);
-  await writeFile(
-    path.join(directory, "source.ts"),
-    `export const internalLabel = "active";
-
-/**
- * Mutates the caller's array and returns the same array by identity.
- */
-export const appendTag = (tags: string[], tag: string): string[] => {
-  tags.push(tag);
-  return tags;
-};
-`
-  );
-  assert.deepEqual(runUltraciteFixture(directory, ["source.ts"]), {
-    diagnostics: [],
-    status: 0
-  });
-  await writeFile(
-    path.join(directory, "malformed.ts"),
-    '/** Stable label serialized to the local cache. */\nexport const state = "active";\n'
-  );
-  const { diagnostics, status } = runUltraciteFixture(directory, [
-    "malformed.ts"
-  ]);
-  assert.equal(status, 1);
+  const { accepted, rejected } = await (defaultResults ??=
+    defaultDiagnostics(t));
+  assert.equal(accepted.status, 0);
   assert.deepEqual(
-    diagnostics.flatMap((entry) => {
-      assert.ok(isObject(entry));
-      return entry.code === "tsdoc(require-export-tsdoc)"
-        ? [entry.message]
-        : [];
-    }),
+    diagnosticsForFiles(accepted.diagnostics, ["source.ts"]),
+    []
+  );
+  assert.equal(rejected.status, 1);
+  assert.deepEqual(
+    diagnosticsForFiles(rejected.diagnostics, ["malformed.ts"]).flatMap(
+      (entry) =>
+        entry.code === "tsdoc(require-export-tsdoc)" ? [entry.message] : []
+    ),
     [
       'Use multiline TSDoc with opening and closing delimiters on separate lines for exported variable "state".'
     ]
@@ -1575,85 +1700,15 @@ await test("TSDoc checks class members exposed by TypeScript export assignments"
 });
 
 await test("comment lint reports loose body and module comments once and honors language matching", async (t) => {
-  const directory = await createUltraciteFixture(t);
-  const cleanFile = "clean.ts";
-  await writeFile(
-    path.join(directory, cleanFile),
-    `const makeLabels = (lengthLimit = 6) => {
-  const names = [" North "];
-  return names.map((value) => {
-    const label = value.trim();
-    return label.slice(0, lengthLimit);
-  });
-};
-
-makeLabels();
-`
-  );
-  assert.deepEqual(runUltraciteFixture(directory, [cleanFile]), {
-    diagnostics: [],
-    status: 0
-  });
-  const extensions = ["js", "jsx", "mjs", "cjs", "ts", "tsx", "mts", "cts"];
-  const matchingFiles = extensions.map((extension) => `matching.${extension}`);
-  const nonmatchingFiles = extensions.map(
-    (extension) => `nonmatching.${extension}`
-  );
-  const matching = `// Unattached module comment.
-const makeLabels = (lengthLimit = 6) => {
-  const names = [" North "];
-  return names.map((value) => {
-    // Copyright workaround needed.
-    /*
-     * Leave the old trimming path here.
-     * Copyright appears after the first content line.
-     */
-    const label = value.trim();
-    /** Return the label up to the length limit. */
-    return label.slice(0, lengthLimit); // Stale note.
-  });
-};
-
-makeLabels();
-`;
-  const nonmatching = `/** @typedef {string[]} Labels */
-const makeLabels = (lengthLimit = 6) => {
-  /** Prefixes are measured after trimming the name. */
-  const names = [" North "];
-  /* SPDX-License-Identifier: MIT */
-  /* SPDX-FileCopyrightText: 2026 Example Authors */
-  /* Copyright (C) Example Authors */
-  /* © 2026 Example Authors */
-  /**
-   * Copyright 2026 Example Authors
-   */
-  /**
-   * @license Example copyright notice.
-   */
-  /* c8 ignore next */
-  return names.map((value) => {
-    /** Bound used by the external protocol. */
-    const limit = lengthLimit;
-    return value.trim().slice(0, limit);
-  });
-};
-
-makeLabels();
-`;
-  await Promise.all(
-    [...matchingFiles, ...nonmatchingFiles].map(async (file) => {
-      await writeFile(
-        path.join(directory, file),
-        file.startsWith("nonmatching.") ? nonmatching : matching
-      );
-    })
-  );
-  const { diagnostics, status } = runUltraciteFixture(directory, [
+  const { accepted, rejected, matchingFiles, nonmatchingFiles } =
+    await (defaultResults ??= defaultDiagnostics(t));
+  assert.equal(accepted.status, 0);
+  assert.deepEqual(diagnosticsForFiles(accepted.diagnostics, ["clean.ts"]), []);
+  assert.equal(rejected.status, 1);
+  const reportedFiles = diagnosticsForFiles(rejected.diagnostics, [
     ...matchingFiles,
     ...nonmatchingFiles
-  ]);
-  assert.equal(status, 1);
-  const reportedFiles = diagnostics.flatMap((entry) => {
+  ]).flatMap((entry) => {
     assert.ok(isObject(entry));
     if (entry.code !== "comments(no-body-comments)") {
       return [];
@@ -1673,46 +1728,16 @@ makeLabels();
 });
 
 await test("root lint accepts concise JSDoc and rejects empty blocks and unexplained suppressions", async (t) => {
-  const directory = await createUltraciteFixture(t);
-  await Promise.all([
-    writeFile(
-      path.join(directory, "labels.js"),
-      `/**
- * Include the reserved slot in the count.
- */
-export const countSlots = (size = 3) => size + 1;
-
-/**
- * @param {string} label
- */
-export const trimLabel = (label) => label.trim();
-`
-    ),
-    writeFile(
-      path.join(directory, "blank.js"),
-      "/**\n *\n */\nexport const blank = 1;\n"
-    ),
-    writeFile(
-      path.join(directory, "suppression.ts"),
-      `// @ts-expect-error: The fixture verifies the legacy numeric payload.
-export const legacy: string = 1;
-
-// @ts-expect-error
-export const unjustified: string = 2;
-`
-    )
-  ]);
-  assert.deepEqual(runUltraciteFixture(directory, ["labels.js"]), {
-    diagnostics: [],
-    status: 0
-  });
-  const { diagnostics, status } = runUltraciteFixture(directory, [
-    "blank.js",
-    "suppression.ts"
-  ]);
-  assert.equal(status, 1);
+  const { accepted, rejected } = await (defaultResults ??=
+    defaultDiagnostics(t));
+  assert.equal(accepted.status, 0);
   assert.deepEqual(
-    diagnostics
+    diagnosticsForFiles(accepted.diagnostics, ["labels.js"]),
+    []
+  );
+  assert.equal(rejected.status, 1);
+  assert.deepEqual(
+    diagnosticsForFiles(rejected.diagnostics, ["blank.js", "suppression.ts"])
       .map((entry) => {
         assert.ok(isObject(entry));
         assert.ok(typeof entry.code === "string");
