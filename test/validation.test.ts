@@ -276,40 +276,49 @@ await test("issue form validation reports malformed input and field violations",
   }
 });
 
-await test("issue form command reports invalid input and duplicate names from discovered files", (t) => {
+const issueTemplates = ".github/ISSUE_TEMPLATE";
+const issueFormPath = `${issueTemplates}/bug_report.yaml`;
+const pluginPackageSuccess =
+  "Validated four native manifests, release versions, bundled paths, and three marketplace catalogs.\n";
+const issueFormFixture = (t: TestContext) => {
   const root = copyValidation(t);
-  const directory = path.join(root, ".github/ISSUE_TEMPLATE");
-  mkdirSync(directory, { recursive: true });
-  const filename = path.join(directory, "bug_report.yaml");
-  writeFileSync(filename, "name: [\n");
-  const malformed = runValidation(root, "issue-forms.ts");
-  assert.equal(malformed.status, 1);
-  assert.equal(malformed.stdout, "");
-  assert.equal(
-    malformed.stderr,
-    ".github/ISSUE_TEMPLATE/bug_report.yaml:2: issue form must contain valid YAML.\n"
-  );
-  for (const content of [
-    validIssueForm.replace("type: textarea\n    id: problem", "id: problem"),
-    validIssueForm.replace("type: textarea", "type: text"),
-    validIssueForm.replace("type: textarea", "type: 7")
-  ]) {
-    writeFileSync(filename, content);
-    const invalidType = runValidation(root, "issue-forms.ts");
-    assert.equal(invalidType.status, 1);
-    assert.equal(invalidType.stdout, "");
+  mkdirSync(path.join(root, issueTemplates), { recursive: true });
+  return root;
+};
+
+const assertIssueFormCases = (root: string, cases: [string, string][]) => {
+  for (const [content, diagnostic] of cases) {
+    writeFileSync(path.join(root, issueFormPath), content);
+    const result = runValidation(root, "issue-forms.ts");
+    assert.equal(result.status, diagnostic === "" ? 0 : 1, result.stderr);
     assert.equal(
-      invalidType.stderr,
-      ".github/ISSUE_TEMPLATE/bug_report.yaml: body[1] type must be one of checkboxes, dropdown, input, markdown, textarea, upload.\n"
+      result.stdout,
+      diagnostic === "" ? "Validated 1 GitHub issue forms.\n" : ""
+    );
+    assert.equal(
+      result.stderr,
+      diagnostic === "" ? "" : `${issueFormPath}:${diagnostic}\n`
     );
   }
-  writeFileSync(filename, validIssueForm);
-  const valid = runValidation(root, "issue-forms.ts");
-  assert.equal(valid.status, 0);
-  assert.equal(valid.stdout, "Validated 1 GitHub issue forms.\n");
-  assert.equal(valid.stderr, "");
+};
+
+await test("issue form command reports invalid input and duplicate names from discovered files", (t) => {
+  const root = issueFormFixture(t);
+  assertIssueFormCases(root, [
+    ["name: [\n", "2: issue form must contain valid YAML."],
+    ...[
+      validIssueForm.replace("type: textarea\n    id: problem", "id: problem"),
+      validIssueForm.replace("type: textarea", "type: text"),
+      validIssueForm.replace("type: textarea", "type: 7")
+    ].map((content): [string, string] => [
+      content,
+      " body[1] type must be one of checkboxes, dropdown, input, markdown, textarea, upload."
+    ]),
+    [validIssueForm, ""]
+  ]);
+  const duplicatePath = `${issueTemplates}/duplicate.yaml`;
   writeFileSync(
-    path.join(directory, "duplicate.yaml"),
+    path.join(root, duplicatePath),
     validIssueForm.replace("name: Bug report", "name: BUG REPORT")
   );
   const duplicate = runValidation(root, "issue-forms.ts");
@@ -317,43 +326,28 @@ await test("issue form command reports invalid input and duplicate names from di
   assert.equal(duplicate.stdout, "");
   assert.equal(
     duplicate.stderr,
-    ".github/ISSUE_TEMPLATE/duplicate.yaml: top-level name must be unique across issue forms.\n"
+    `${duplicatePath}: top-level name must be unique across issue forms.\n`
   );
 });
 
 await test("issue form command requires string Markdown text alongside textarea fields", (t) => {
-  const root = copyValidation(t);
-  const directory = path.join(root, ".github/ISSUE_TEMPLATE");
-  mkdirSync(directory, { recursive: true });
-  const filename = path.join(directory, "bug_report.yaml");
-  writeFileSync(
-    filename,
-    `${validIssueForm}  - type: markdown
+  assertIssueFormCases(issueFormFixture(t), [
+    [
+      `${validIssueForm}  - type: markdown
     attributes:
       value: '## Before you begin'
-`
-  );
-  const valid = runValidation(root, "issue-forms.ts");
-  assert.equal(valid.status, 0, valid.stderr);
-  assert.equal(valid.stdout, "Validated 1 GitHub issue forms.\n");
-  assert.equal(valid.stderr, "");
-  for (const value of ["", "      value: 42\n"]) {
-    writeFileSync(
-      filename,
+`,
+      ""
+    ],
+    ...["", "      value: 42\n"].map((value): [string, string] => [
       `${validIssueForm}  - type: markdown
     id: guidance
     attributes:
       label: Guidance
-${value}`
-    );
-    const invalid = runValidation(root, "issue-forms.ts");
-    assert.equal(invalid.status, 1);
-    assert.equal(invalid.stdout, "");
-    assert.equal(
-      invalid.stderr,
-      ".github/ISSUE_TEMPLATE/bug_report.yaml: body[6] must have a string attributes.value.\n"
-    );
-  }
+${value}`,
+      " body[6] must have a string attributes.value."
+    ])
+  ]);
 });
 
 /**
@@ -401,50 +395,49 @@ await test("release versions enforce padded calendar dates and unpadded daily se
       validatePluginVersions(version, version, version, version);
     });
   }
-  for (const version of [
-    "2026.11.27.01",
-    "2026.11.27",
-    "2026.11.27-01",
-    "2026.11.27-1.2",
-    "2026.1030-5",
-    "2026.1.01-1",
-    "2026.01.1-1",
-    "2026.10.30-0",
-    "2026.10.30-001",
-    "2026.10.30-010",
-    "2026.10.30-6-preview",
-    "2026.10.30-6+build",
-    "2026.10.30-6\n",
-    2026,
-    null
+  for (const { versions, message } of [
+    {
+      versions: [
+        "2026.11.27.01",
+        "2026.11.27",
+        "2026.11.27-01",
+        "2026.11.27-1.2",
+        "2026.1030-5",
+        "2026.1.01-1",
+        "2026.01.1-1",
+        "2026.10.30-0",
+        "2026.10.30-001",
+        "2026.10.30-010",
+        "2026.10.30-6-preview",
+        "2026.10.30-6+build",
+        "2026.10.30-6\n",
+        2026,
+        null
+      ],
+      message:
+        "Codex plugin version must use yyyy.MM.dd-seq with a positive, unpadded daily sequence."
+    },
+    {
+      versions: [
+        "2026.02.29-1",
+        "2100.02.29-1",
+        "2026.04.31-1",
+        "2026.13.01-1",
+        "2026.00.01-1",
+        "2026.12.32-1",
+        "2026.01.00-1"
+      ],
+      message: "Codex plugin version must contain a valid date."
+    }
   ]) {
-    assert.throws(
-      () => {
-        validatePluginVersions(version, version, version, version);
-      },
-      {
-        message:
-          "Codex plugin version must use yyyy.MM.dd-seq with a positive, unpadded daily sequence."
-      }
-    );
-  }
-  for (const version of [
-    "2026.02.29-1",
-    "2100.02.29-1",
-    "2026.04.31-1",
-    "2026.13.01-1",
-    "2026.00.01-1",
-    "2026.12.32-1",
-    "2026.01.00-1"
-  ]) {
-    assert.throws(
-      () => {
-        validatePluginVersions(version, version, version, version);
-      },
-      {
-        message: "Codex plugin version must contain a valid date."
-      }
-    );
+    for (const version of versions) {
+      assert.throws(
+        () => {
+          validatePluginVersions(version, version, version, version);
+        },
+        { message }
+      );
+    }
   }
   assert.throws(
     () => {
@@ -616,34 +609,38 @@ await test("plugin command validates canonical identity, catalogs, and release m
       "Private package manifest must omit the version field."
     ]
   ];
+  const root = copyPluginPackage(t);
   await Promise.all(
     cases.map(async ([filename, patch, diagnostic]) => {
-      await t.test(diagnostic || "valid relocated package", (context) => {
-        const root = copyPluginPackage(context);
+      await t.test(diagnostic || "valid relocated package", () => {
         const manifestPath = path.join(root, filename);
-        const manifest: unknown = JSON.parse(
-          readFileSync(manifestPath, "utf-8")
-        );
+        const original = readFileSync(manifestPath, "utf-8");
+        const manifest: unknown = JSON.parse(original);
         assert.ok(
           manifest !== null &&
             typeof manifest === "object" &&
             !Array.isArray(manifest)
         );
-        writeFileSync(manifestPath, JSON.stringify({ ...manifest, ...patch }));
-        const result = runValidation(root, "plugin-version.ts");
-        assert.equal(result.status, diagnostic === "" ? 0 : 1, result.stderr);
-        assert.equal(
-          result.stdout,
-          diagnostic === ""
-            ? "Validated four native manifests, release versions, bundled paths, and three marketplace catalogs.\n"
-            : ""
-        );
-        assert.equal(
-          result.stderr,
-          diagnostic === ""
-            ? ""
-            : `Plugin version validation failed: ${diagnostic}\n`
-        );
+        try {
+          writeFileSync(
+            manifestPath,
+            JSON.stringify({ ...manifest, ...patch })
+          );
+          const result = runValidation(root, "plugin-version.ts");
+          assert.equal(result.status, diagnostic === "" ? 0 : 1, result.stderr);
+          assert.equal(
+            result.stdout,
+            diagnostic === "" ? pluginPackageSuccess : ""
+          );
+          assert.equal(
+            result.stderr,
+            diagnostic === ""
+              ? ""
+              : `Plugin version validation failed: ${diagnostic}\n`
+          );
+        } finally {
+          writeFileSync(manifestPath, original);
+        }
       });
     })
   );
@@ -702,10 +699,7 @@ await test("validation entrypoints execute from unrelated directories through re
   });
   for (const [filename, expected] of [
     ["issue-forms.ts", "Validated 2 GitHub issue forms.\n"],
-    [
-      "plugin-version.ts",
-      "Validated four native manifests, release versions, bundled paths, and three marketplace catalogs.\n"
-    ]
+    ["plugin-version.ts", pluginPackageSuccess]
   ]) {
     const source = fileURLToPath(
       new URL(`../scripts/${filename}`, import.meta.url)

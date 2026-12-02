@@ -191,7 +191,7 @@ const assertOutput = (
  * @param detail Expected error.
  */
 const assertFileFailure = (
-  result: SpawnSyncReturns<string>,
+  result: Pick<SpawnSyncReturns<string>, "status" | "stdout" | "stderr">,
   file: string,
   detail: string
 ) => {
@@ -212,6 +212,73 @@ const missingFileDetail = (target: string): string =>
 const emptyFileDetail =
   "empty instructions or missing required skill frontmatter";
 const directoryDetail = "EISDIR: illegal operation on a directory, read";
+
+const assertUnavailableInstructions = (
+  t: TestContext,
+  args: string[],
+  file: string
+) => {
+  const root = copyPlugin(t);
+  const target = path.join(root, "skills", file);
+  const copiedScript = path.join(root, "hooks", "inject-context.ts");
+  const cases: [() => void, string][] = [
+    [
+      () => {
+        rmSync(target);
+      },
+      missingFileDetail(target)
+    ],
+    [
+      () => {
+        writeFileSync(target, " \n\t\n");
+      },
+      emptyFileDetail
+    ],
+    [
+      () => {
+        rmSync(target);
+        mkdirSync(target);
+      },
+      directoryDetail
+    ]
+  ];
+  for (const [prepare, detail] of cases) {
+    prepare();
+    assertFileFailure(runHook(args, copiedScript), file, detail);
+  }
+};
+
+const configuredHooks = (root: string, host: string) => {
+  const manifest = parseObject(
+    readFileSync(path.join(root, `.${host}-plugin/plugin.json`), "utf-8")
+  );
+  assert.ok(typeof manifest.hooks === "string");
+  const filename = path.resolve(root, manifest.hooks);
+  const { hooks } = parseObject(readFileSync(filename, "utf-8"));
+  assert.ok(isObject(hooks));
+  assert.deepEqual(
+    new Set(Object.keys(hooks)),
+    new Set(roles.map(([event]) => event))
+  );
+  return { filename, hooks, manifest };
+};
+
+const configuredCommand = (entries: unknown) => {
+  assert.ok(Array.isArray(entries));
+  assert.equal(entries.length, 1);
+  const checkedEntries: unknown[] = entries;
+  const [entry] = checkedEntries;
+  assert.ok(isObject(entry));
+  assert.equal(entry.matcher, undefined);
+  assert.ok(Array.isArray(entry.hooks));
+  assert.equal(entry.hooks.length, 1);
+  const checkedHooks: unknown[] = entry.hooks;
+  const [hook] = checkedHooks;
+  assert.ok(isObject(hook) && typeof hook.command === "string");
+  assert.equal(hook.type, "command");
+  assert.equal(hook.async, undefined);
+  return { hook, command: hook.command };
+};
 
 await test("Claude contexts stay inline with long plugin paths and LF or CRLF", (t) => {
   const parent = realpathSync(copyPlugin(t));
@@ -276,36 +343,11 @@ await test("Claude contexts stay inline with long plugin paths and LF or CRLF", 
 
 await test("configured Claude hooks load relocated skills and references with LF or CRLF", (t) => {
   const root = copyPlugin(t);
-  const descriptor = parseObject(
-    readFileSync(path.join(root, ".claude-plugin/plugin.json"), "utf-8")
-  );
-  assert.ok(typeof descriptor.hooks === "string");
-  const config = parseObject(
-    readFileSync(path.resolve(root, descriptor.hooks), "utf-8")
-  );
-  assert.ok(isObject(config.hooks));
-  assert.deepEqual(
-    new Set(Object.keys(config.hooks)),
-    new Set(["SessionStart", "SubagentStart"])
-  );
+  const { hooks } = configuredHooks(root, "claude");
   for (const [event, name] of roles) {
-    const entries: unknown = config.hooks[event];
-    assert.ok(Array.isArray(entries));
-    assert.equal(entries.length, 1);
-    const checkedEntries: unknown[] = entries;
-    const [entry] = checkedEntries;
-    assert.ok(isObject(entry));
-    assert.equal(entry.matcher, undefined);
-    assert.ok(Array.isArray(entry.hooks));
-    assert.equal(entry.hooks.length, 1);
-    const checkedHooks: unknown[] = entry.hooks;
-    const [hook] = checkedHooks;
-    assert.ok(isObject(hook));
-    assert.ok(typeof hook.command === "string");
-    assert.equal(hook.type, "command");
-    assert.equal(hook.async, undefined);
+    const { command } = configuredCommand(hooks[event]);
     assert.equal(
-      hook.command,
+      command,
       `node "\${CLAUDE_PLUGIN_ROOT}/hooks/inject-context.ts" ${event} claude`
     );
     for (const newline of ["\n", "\r\n"]) {
@@ -336,7 +378,7 @@ await test("configured Claude hooks load relocated skills and references with LF
           )
         );
       }
-      const result = runConfiguredHook(hook.command, {
+      const result = runConfiguredHook(command, {
         CLAUDE_PLUGIN_ROOT: root
       });
       assert.equal(result.status, 0, result.stderr);
@@ -433,50 +475,26 @@ await test("source metadata resolves symlinked instructions to their real paths"
 
 await test("configured Codex hooks load complete relocated skill files without a context limit", (t) => {
   const root = copyPlugin(t);
-  const descriptor = parseObject(
-    readFileSync(path.join(root, ".codex-plugin/plugin.json"), "utf-8")
-  );
-  assert.ok(typeof descriptor.skills === "string");
-  assert.ok(typeof descriptor.hooks === "string");
-  const selectedSkills = path.resolve(root, descriptor.skills);
-  const selectedHooks = path.resolve(root, descriptor.hooks);
+  const { filename, hooks, manifest } = configuredHooks(root, "codex");
+  assert.ok(typeof manifest.skills === "string");
+  const selectedSkills = path.resolve(root, manifest.skills);
   assert.equal(
     realpathSync(selectedSkills),
     realpathSync(path.join(root, "skills"))
   );
   assert.equal(
-    realpathSync(selectedHooks),
+    realpathSync(filename),
     realpathSync(path.join(root, "hooks", "codex-hooks.json"))
   );
-  const config = parseObject(readFileSync(selectedHooks, "utf-8"));
-  assert.ok(isObject(config.hooks));
-  assert.deepEqual(
-    new Set(Object.keys(config.hooks)),
-    new Set(["SessionStart", "SubagentStart"])
-  );
   for (const [event] of roles) {
-    const entries: unknown = config.hooks[event];
-    assert.ok(Array.isArray(entries));
-    assert.equal(entries.length, 1);
-    const checkedEntries: unknown[] = entries;
-    const [entry] = checkedEntries;
-    assert.ok(isObject(entry));
-    assert.equal(entry.matcher, undefined);
-    assert.ok(Array.isArray(entry.hooks));
-    assert.equal(entry.hooks.length, 1);
-    const checkedHooks: unknown[] = entry.hooks;
-    const [hook] = checkedHooks;
-    assert.ok(isObject(hook));
-    assert.ok(typeof hook.command === "string");
-    assert.equal(hook.type, "command");
-    assert.equal(hook.async, undefined);
+    const { hook, command } = configuredCommand(hooks[event]);
     assert.equal(hook.timeout, 30);
     assert.equal(hook.additionalContextLimit, 0);
     assert.equal(
-      hook.command,
+      command,
       `node "\${PLUGIN_ROOT}/hooks/inject-context.ts" ${event} codex`
     );
-    const result = runConfiguredHook(hook.command, {
+    const result = runConfiguredHook(command, {
       PLUGIN_ROOT: root
     });
     assert.equal(result.status, 0, result.stderr);
@@ -578,28 +596,7 @@ await Promise.all(
   roles.map(async ([event, name]) => {
     const file = `${name}/SKILL.md`;
     await test(`${event} ${file}: missing, empty, or unreadable instructions produce no partial output`, (t) => {
-      const root = copyPlugin(t);
-      const target = path.join(root, "skills", file);
-      const copiedScript = path.join(root, "hooks", "inject-context.ts");
-      rmSync(target);
-      assertFileFailure(
-        runHook([event, "claude"], copiedScript),
-        file,
-        missingFileDetail(target)
-      );
-      writeFileSync(target, " \n\t\n");
-      assertFileFailure(
-        runHook([event, "claude"], copiedScript),
-        file,
-        emptyFileDetail
-      );
-      rmSync(target);
-      mkdirSync(target);
-      assertFileFailure(
-        runHook([event, "claude"], copiedScript),
-        file,
-        directoryDetail
-      );
+      assertUnavailableInstructions(t, [event, "claude"], file);
     });
   })
 );
@@ -628,17 +625,15 @@ await test("invalid frontmatter or empty prose produces no partial output on eit
             [copiedScript, "SessionStart", host],
             { cwd: tmpdir(), stdio: ["ignore", "pipe", "pipe"], timeout: 5000 }
           );
-          const [completion, stdout, stderr]: [unknown[], string, string] =
-            await Promise.all([
-              once(child, "close"),
-              streamText(child.stdout),
-              streamText(child.stderr)
-            ]);
-          assert.equal(completion[0], 1, stderr);
-          assert.equal(stdout, "");
-          assert.equal(
-            stderr,
-            `inject-context: cannot load instruction file ${file}: ${emptyFileDetail}\n`
+          const [, stdout, stderr] = await Promise.all([
+            once(child, "close"),
+            streamText(child.stdout),
+            streamText(child.stderr)
+          ]);
+          assertFileFailure(
+            { status: child.exitCode, stdout, stderr },
+            file,
+            emptyFileDetail
           );
         })
       );
@@ -657,28 +652,10 @@ await Promise.all(
   roles.flatMap(([event, name]) =>
     hosts.map(async (host) => {
       await test(`${name} ${host}: missing, empty, or unreadable host reference produces no partial output`, (t) => {
-        const root = copyPlugin(t);
-        const file = `${name}/references/${hostReferenceFiles[host]}`;
-        const target = path.join(root, "skills", file);
-        const copiedScript = path.join(root, "hooks", "inject-context.ts");
-        rmSync(target);
-        assertFileFailure(
-          runHook([event, host], copiedScript),
-          file,
-          missingFileDetail(target)
-        );
-        writeFileSync(target, " \n\t\n");
-        assertFileFailure(
-          runHook([event, host], copiedScript),
-          file,
-          emptyFileDetail
-        );
-        rmSync(target);
-        mkdirSync(target);
-        assertFileFailure(
-          runHook([event, host], copiedScript),
-          file,
-          directoryDetail
+        assertUnavailableInstructions(
+          t,
+          [event, host],
+          `${name}/references/${hostReferenceFiles[host]}`
         );
       });
     })
