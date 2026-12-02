@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import {
   cpSync,
   mkdtempSync,
@@ -10,25 +9,16 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 
+import { assertSource, consumerCommand } from "../test/fixtures/consumer.ts";
+
 const asset = path.resolve("skills/development/assets/golang");
 const consumer = mkdtempSync(path.join(tmpdir(), "workgraph-go-consumer-"));
 const example = path.join(consumer, "example");
 
-/**
- * @param args Go subcommand and arguments.
- * @param status Expected process exit.
- * @returns Captured stdout.
- */
-const run = (args: string[], status = 0): string => {
-  const result = spawnSync("go", args, {
-    cwd: consumer,
-    encoding: "utf-8",
-    env: { ...process.env, GOWORK: "off" }
-  });
-  assert.ifError(result.error);
-  assert.equal(result.status, status, result.stdout + result.stderr);
-  return result.stdout;
-};
+const run = consumerCommand("go", {
+  cwd: consumer,
+  env: { ...process.env, GOWORK: "off" }
+});
 
 try {
   cpSync(asset, consumer, { recursive: true });
@@ -48,7 +38,7 @@ try {
   const clean = "package status\n\nfunc Probe() int {\n\treturn 1\n}\n";
   writeFileSync(fixture, clean);
   run(args);
-  assert.equal(readFileSync(fixture, "utf-8"), clean);
+  assertSource(fixture, clean);
   const source = clean
     .replace("func Probe", "func obsolete() int { return 0 }\n\nfunc Probe")
     .replace("\treturn 1", "\t// Return 1.\n\treturn 1");
@@ -63,17 +53,17 @@ try {
       { FromLinter: "unused", Text: "func obsolete is unused" }
     ]
   });
-  assert.equal(readFileSync(fixture, "utf-8"), source);
+  assertSource(fixture, source);
   const script = path.join(example, "fixture.sh");
   const shell = '#!/bin/sh\nif true; then\n  printf "%s\\n" ok\nfi\n';
   writeFileSync(script, shell);
   const format = ["tool", "shfmt", "-i", "2", "-d", "example/fixture.sh"];
   assert.equal(run(format), "");
-  assert.equal(readFileSync(script, "utf-8"), shell);
+  assertSource(script, shell);
   const misindented = shell.replace("  printf", "    printf");
   writeFileSync(script, misindented);
   run(format, 1);
-  assert.equal(readFileSync(script, "utf-8"), misindented);
+  assertSource(script, misindented);
   process.stdout.write(
     "The copied Go sample ran its declared custom linter and formatter without changing source.\n"
   );

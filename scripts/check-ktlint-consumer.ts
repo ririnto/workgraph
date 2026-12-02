@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import {
   cpSync,
   mkdirSync,
@@ -13,12 +13,15 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 
+import { assertSource, consumerCommand } from "../test/fixtures/consumer.ts";
+
 const kotlin = path.resolve("skills/development/assets/gradle");
 const fixtures = path.resolve("test/fixtures/ktlint");
 const consumer = realpathSync(
   mkdtempSync(path.join(tmpdir(), "workgraph-ktlint-consumer-"))
 );
 const wrapper = path.join(consumer, "gradlew");
+const gradle = consumerCommand(wrapper, { cwd: consumer });
 const daemonRegistry = `-Dorg.gradle.daemon.registry.base=${path.join(consumer, "daemon")}`;
 const gradleArgs = [
   daemonRegistry,
@@ -41,15 +44,9 @@ const passingFixtures = [
 let gradleStarted = false;
 let failure: { error: unknown } | undefined;
 
-/** @param status Expected wrapper exit. */
 const run = (status: number) => {
   gradleStarted = true;
-  const result = spawnSync(wrapper, [...gradleArgs, "ktlintCheck"], {
-    cwd: consumer,
-    encoding: "utf-8"
-  });
-  assert.ifError(result.error);
-  assert.equal(result.status, status, result.stdout + result.stderr);
+  gradle([...gradleArgs, "ktlintCheck"], status);
 };
 
 try {
@@ -136,16 +133,16 @@ try {
       }
     ]
   });
-  assert.equal(readFileSync(withCommas, "utf-8"), commaStyle);
-  assert.equal(readFileSync(noNewline, "utf-8"), "object MissingFinalNewline");
+  assertSource(withCommas, commaStyle);
+  assertSource(noNewline, "object MissingFinalNewline");
   for (const file of [...passingFixtures, "Matching.kt"]) {
-    assert.deepEqual(
-      readFileSync(path.join(sources, file)),
+    assertSource(
+      path.join(sources, file),
       readFileSync(path.join(fixtures, file))
     );
   }
-  assert.deepEqual(
-    readFileSync(path.join(sources, "example/Labels.kt")),
+  assertSource(
+    path.join(sources, "example/Labels.kt"),
     readFileSync(path.join(kotlin, "src/main/kotlin/example/Labels.kt"))
   );
   process.stdout.write(
