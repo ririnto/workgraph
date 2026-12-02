@@ -88,7 +88,7 @@ const routes = [
       "**/plugin.json",
       "test/fixtures/cli.ts"
     ],
-    test: "hooks/*.test.{mjs,ts}"
+    tests: ["hooks/*.test.{mjs,ts}"]
   },
   {
     patterns: [
@@ -97,7 +97,7 @@ const routes = [
       "test/fixtures/cli.ts",
       "test/skill-metadata.test.ts"
     ],
-    test: "test/skill-metadata.test.ts"
+    tests: ["test/skill-metadata.test.ts"]
   },
   {
     patterns: [
@@ -110,6 +110,8 @@ const routes = [
       "*.config.ts",
       ".markdownlint-cli2.jsonc",
       "test/tooling.test.ts",
+      "test/markdown-tooling.test.ts",
+      "test/fixtures/cli.ts",
       "package.json",
       "pnpm-*.yaml",
       "skills/development/assets/markdown/.markdownlint-cli2.jsonc",
@@ -122,7 +124,7 @@ const routes = [
       "skills/development/assets/typescript/tsconfig.json",
       "tsconfig.json"
     ],
-    test: "test/tooling.test.ts"
+    tests: ["test/tooling.test.ts", "test/markdown-tooling.test.ts"]
   }
 ];
 
@@ -138,7 +140,7 @@ const selectChecks = (staged: readonly string[]) => {
     "check:ultracite"
   ];
   const testSelectors = ["test/validation.test.ts"];
-  for (const { patterns, check, test } of routes) {
+  for (const { patterns, check, tests } of routes) {
     if (
       (stagedPackage && check !== undefined) ||
       staged.some((filename) =>
@@ -148,8 +150,8 @@ const selectChecks = (staged: readonly string[]) => {
       if (check !== undefined) {
         checks.push(check);
       }
-      if (test !== undefined) {
-        testSelectors.push(test);
+      if (tests !== undefined) {
+        testSelectors.push(...tests);
       }
     }
   }

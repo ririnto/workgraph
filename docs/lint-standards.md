@@ -74,7 +74,8 @@ The preset sorts value imports, so applying its fixes can change initialization 
 | Check production dependencies for known advisories | Stability | `check:production-audit` runs `pnpm audit --prod`. |
 | | | The package currently declares no production dependencies. |
 
-The [tooling tests](../test/tooling.test.ts) exercise representative accepted and rejected inputs through the lint tools and cover Git hook arguments and status propagation.
+The [tooling tests](../test/tooling.test.ts) exercise JavaScript and TypeScript lint inputs and cover Git hook arguments and status propagation.
+The [Markdown tooling tests](../test/markdown-tooling.test.ts) exercise accepted and rejected inputs through Markdownlint and its CLI.
 The distributed Markdown hidden-note rule has a test for its standalone consumer setup.
 The root Markdown configuration does not load that rule.
 The shell policy and Go workspace check use Workgraph's tracked files and repository tooling.
