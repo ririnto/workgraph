@@ -12,7 +12,7 @@ metadata:
 ## Prose formatting
 
 Copy [the maintained rule](../rules/prose-format.ts) and its [MIT license](../rules/prose-format.LICENSE) into your repository's `rules/` directory.
-Copy the [valid and invalid fixtures](../rules/fixtures/prose-format/) and the CLI2 probe in [the tooling tests](../test/tooling.test.ts).
+Copy the [valid and invalid fixtures](../rules/fixtures/prose-format/) and use the CLI2 probe in [the Markdown tooling tests](../test/markdown-tooling.test.ts) as a reference.
 Add `"rules/prose-format.ts"` to `customRules` in `.markdownlint-cli2.jsonc`.
 If the configuration disables rules by default, set `"docs/prose-format": true` in `config`.
 Use Markdownlint CLI2 with a Node.js runtime that can load TypeScript.
@@ -38,7 +38,8 @@ In Workgraph, run `pnpm check:markdownlint-cli2` and `pnpm check:test` before re
 ## Box drawing
 
 Copy [the maintained rule](../rules/no-box-drawing.ts) and its [MIT license](../rules/no-box-drawing.LICENSE) into your repository's `rules/` directory.
-Copy [the behavior test](../test/no-box-drawing.test.ts) into `test/`.
+Copy the `reports the first box character and accepts an ASCII tree` case from [the Markdown tooling tests](../test/markdown-tooling.test.ts) into `test/no-box-drawing.test.ts`.
+Include its imports for `node:assert/strict`, `node:test`, `markdownlint`, `markdownlint/sync`, and the rule.
 Add `"rules/no-box-drawing.ts"` to `customRules` and set `"docs/no-box-drawing": true` in `config` in `.markdownlint-cli2.jsonc`.
 Remove the old box-drawing entry from `search-replace`.
 If no other rules use `search-replace`, remove the plugin registration and dependency.

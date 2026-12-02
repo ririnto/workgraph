@@ -28,24 +28,7 @@ const runParallel = async (command: string, args: string[]) => {
   return child.exitCode ?? 1;
 };
 
-run("git", ["diff", "--cached", "--check"]);
-const staged = run(
-  "git",
-  ["diff", "--cached", "--name-only", "-z", "--no-renames"],
-  true
-).split("\0");
-const stagedPackage = staged.includes("package.json");
-const checks = [
-  "check:issue-forms",
-  "check:markdownlint-cli2",
-  "check:plugin-version",
-  "check:skill-metadata",
-  "check:typescript",
-  "check:typescript-scripts",
-  "check:ultracite"
-];
-const tests = ["test/validation.test.ts"];
-for (const { patterns, check, test } of [
+const routes = [
   {
     patterns: [
       "**/*.{go,mod,sum}",
@@ -105,7 +88,7 @@ for (const { patterns, check, test } of [
       "**/plugin.json",
       "test/fixtures/cli.ts"
     ],
-    test: "hooks/*.test.{mjs,ts}"
+    tests: ["hooks/*.test.{mjs,ts}"]
   },
   {
     patterns: [
@@ -114,7 +97,7 @@ for (const { patterns, check, test } of [
       "test/fixtures/cli.ts",
       "test/skill-metadata.test.ts"
     ],
-    test: "test/skill-metadata.test.ts"
+    tests: ["test/skill-metadata.test.ts"]
   },
   {
     patterns: [
@@ -127,6 +110,8 @@ for (const { patterns, check, test } of [
       "*.config.ts",
       ".markdownlint-cli2.jsonc",
       "test/tooling.test.ts",
+      "test/markdown-tooling.test.ts",
+      "test/fixtures/cli.ts",
       "package.json",
       "pnpm-*.yaml",
       "skills/development/assets/markdown/.markdownlint-cli2.jsonc",
@@ -139,26 +124,52 @@ for (const { patterns, check, test } of [
       "skills/development/assets/typescript/tsconfig.json",
       "tsconfig.json"
     ],
-    test: "test/tooling.test.ts"
+    tests: ["test/tooling.test.ts", "test/markdown-tooling.test.ts"]
   }
-]) {
-  if (
-    (stagedPackage && check !== undefined) ||
-    staged.some((filename) =>
-      patterns.some((pattern) => path.matchesGlob(filename, pattern))
-    )
-  ) {
-    if (check !== undefined) {
-      checks.push(check);
-    }
-    if (test !== undefined) {
-      tests.push(test);
+];
+
+const selectChecks = (staged: readonly string[]) => {
+  const stagedPackage = staged.includes("package.json");
+  const checks = [
+    "check:issue-forms",
+    "check:markdownlint-cli2",
+    "check:plugin-version",
+    "check:skill-metadata",
+    "check:typescript",
+    "check:typescript-scripts",
+    "check:ultracite"
+  ];
+  const testSelectors = ["test/validation.test.ts"];
+  for (const { patterns, check, tests } of routes) {
+    if (
+      (stagedPackage && check !== undefined) ||
+      staged.some((filename) =>
+        patterns.some((pattern) => path.matchesGlob(filename, pattern))
+      )
+    ) {
+      if (check !== undefined) {
+        checks.push(check);
+      }
+      if (tests !== undefined) {
+        testSelectors.push(...tests);
+      }
     }
   }
-}
+  return { checks, testSelectors };
+};
+
+run("git", ["diff", "--cached", "--check"]);
+const staged = run(
+  "git",
+  ["diff", "--cached", "--name-only", "-z", "--no-renames"],
+  true
+)
+  .split("\0")
+  .filter(Boolean);
+const { checks, testSelectors } = selectChecks(staged);
 const checkArgs = ["exec", "run-p", ...checks];
-const testArgs = ["--test", ...tests];
-if (staged[0] === "") {
+const testArgs = ["--test", ...testSelectors];
+if (staged.length === 0) {
   const results = await Promise.allSettled([
     runParallel("pnpm", checkArgs),
     runParallel(process.execPath, testArgs)
