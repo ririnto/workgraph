@@ -1077,6 +1077,13 @@ The workflow uses current [checkout](https://github.com/actions/checkout) and [s
 The full Linux suite exercises the declared runtime floor, and the macOS job exercises the hooks without development dependencies.
 These checks establish source validation and runtime evidence, while model adherence requires a separate behavioral run.
 
+## Loop conditions
+
+[Effective Go](https://go.dev/doc/effective_go#for) distinguishes a condition-only loop from the conditionless `for` form.
+[MDN's JavaScript `for` reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for#optional_for_expressions) shows a conditionless `for (;;)` with a body exit.
+[ESLint's `no-constant-condition` rule](https://eslint.org/docs/latest/rules/no-constant-condition#checkloops) exempts `while (true)` by default and can check it when configured with `checkLoops: "all"`.
+[Development's loop guidance](../skills/development/references/control-flow.md#loop-control-flow) uses these distinctions to guide a decision that depends on the loop's behavior and readability.
+
 ## Development lifecycle
 
 Workgraph's conditional [Development](../skills/development/SKILL.md) skill selects the lifecycle matching the requested outcome.
