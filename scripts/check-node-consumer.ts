@@ -1,34 +1,14 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import {
-  cpSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync
-} from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+
+import { assertSource, consumerCommand } from "../test/fixtures/consumer.ts";
 
 const assets = path.resolve("skills/development/assets");
 const consumer = mkdtempSync(path.join(tmpdir(), "workgraph-node-consumer-"));
 
-/**
- * @param args pnpm subcommand and arguments.
- * @param status Expected process exit.
- * @returns Captured stdout.
- */
-const run = (args: string[], status = 0): string => {
-  const result = spawnSync("pnpm", args, {
-    cwd: consumer,
-    encoding: "utf-8",
-    timeout: 120_000
-  });
-  assert.ifError(result.error);
-  assert.equal(result.status, status, result.stdout + result.stderr);
-  return result.stdout;
-};
+const run = consumerCommand("pnpm", { cwd: consumer, timeout: 120_000 });
 
 const checkLint = (): unknown => {
   const lint = run(["check", "--format", "json"], 1);
@@ -100,7 +80,7 @@ trimLabel({ name: "North" });
       }
     ]
   });
-  assert.equal(readFileSync(bodyComments, "utf-8"), commentedBody);
+  assertSource(bodyComments, commentedBody);
   writeFileSync(bodyComments, validBody);
   run(["check:typescript"]);
   writeFileSync(labels, labelSource.replace('name: "North"', "name: 1"));
@@ -120,8 +100,8 @@ trimLabel({ name: "North" });
       }
     ]
   });
-  assert.equal(readFileSync(caller, "utf-8"), call);
-  assert.equal(readFileSync(dependency, "utf-8"), asynchronous);
+  assertSource(caller, call);
+  assertSource(dependency, asynchronous);
   cpSync(
     path.join(assets, "typescript/tsconfig.json"),
     path.join(consumer, "tsconfig.json")
@@ -135,7 +115,7 @@ trimLabel({ name: "North" });
     run(["check:typescript", "--pretty", "false"], 1).trim(),
     ".hidden/.entry.ts(1,14): error TS2322: Type 'number' is not assignable to type 'string'."
   );
-  assert.equal(readFileSync(outside, "utf-8"), mistyped);
+  assertSource(outside, mistyped);
   process.stdout.write(
     "The copied Node sample checked its project graph and JavaScript types, and the TypeScript preset included hidden source.\n"
   );
