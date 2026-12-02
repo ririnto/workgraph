@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
-import { once } from "node:events";
+import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -13,9 +11,15 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { text } from "node:stream/consumers";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
+
+import {
+  copyRepositoryFiles,
+  fixtureDirectory,
+  runNode,
+  runNodeAsync
+} from "../test/fixtures/cli.ts";
 
 const repo = path.resolve(import.meta.dirname, "..");
 const script = "hooks/inject-context.ts";
@@ -48,12 +52,7 @@ const object = (value: unknown): Record<string, unknown> => {
 };
 
 const fixture = (t: TestContext, files = instructions, longPath = false) => {
-  const temporary = realpathSync(
-    mkdtempSync(path.join(tmpdir(), "workgraph skills "))
-  );
-  t.after(() => {
-    rmSync(temporary, { recursive: true, force: true });
-  });
+  const temporary = realpathSync(fixtureDirectory(t, "workgraph skills "));
   const rootLength = Math.max(311, temporary.length + 202);
   const root = longPath
     ? path.join(
@@ -62,18 +61,14 @@ const fixture = (t: TestContext, files = instructions, longPath = false) => {
         "b".repeat(rootLength - temporary.length - 102)
       )
     : temporary;
-  for (const filename of [
+  copyRepositoryFiles(root, [
     script,
     ".claude-plugin/plugin.json",
     ".codex-plugin/plugin.json",
     "hooks/claude-hooks.json",
     "hooks/codex-hooks.json",
     ...files.map((file) => `skills/${file}`)
-  ]) {
-    const target = path.join(root, filename);
-    mkdirSync(path.dirname(target), { recursive: true });
-    copyFileSync(path.join(repo, filename), target);
-  }
+  ]);
   if (longPath) {
     assert.equal(realpathSync(root).length, rootLength);
   }
@@ -81,11 +76,7 @@ const fixture = (t: TestContext, files = instructions, longPath = false) => {
 };
 
 const runHook = (root: string, ...args: string[]) =>
-  spawnSync(process.execPath, [path.join(root, script), ...args], {
-    cwd: tmpdir(),
-    encoding: "utf-8",
-    timeout: 5000
-  });
+  runNode([path.join(root, script), ...args]);
 
 interface Output {
   status: number | null;
@@ -418,22 +409,8 @@ await test("invalid frontmatter or empty prose produces no partial output on eit
     writeSkill(root, file, source);
     const results = await Promise.allSettled(
       hosts.map(async (host) => {
-        const child = spawn(
-          process.execPath,
-          [path.join(root, script), "SessionStart", host],
-          {
-            cwd: tmpdir(),
-            stdio: ["ignore", "pipe", "pipe"],
-            timeout: 5000
-          }
-        );
-        const [, stdout, stderr] = await Promise.all([
-          once(child, "close"),
-          text(child.stdout),
-          text(child.stderr)
-        ]);
         assertResult(
-          { status: child.exitCode, stdout, stderr },
+          await runNodeAsync([path.join(root, script), "SessionStart", host]),
           1,
           fileError(file, empty)
         );

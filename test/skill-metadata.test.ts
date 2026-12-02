@@ -1,19 +1,16 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import {
-  copyFileSync,
-  mkdirSync,
-  mkdtempSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
 
 import { validateSkillContent } from "../scripts/skill-metadata.ts";
+import {
+  assertCommand,
+  copyRepositoryFiles,
+  fixtureDirectory,
+  runNode
+} from "./fixtures/cli.ts";
 
 const sample = "sample-skill";
 const disabled = "disable-model-invocation: true";
@@ -224,32 +221,21 @@ const write = (root: string, file: string, content: string) => {
 };
 
 const fixture = (t: TestContext) => {
-  const temporary = mkdtempSync(
-    path.join(tmpdir(), "workgraph-skill-metadata-")
+  const root = path.join(
+    fixtureDirectory(t, "workgraph-skill-metadata-"),
+    "plugin"
   );
-  t.after(() => {
-    rmSync(temporary, { recursive: true, force: true });
-  });
-  const root = path.join(temporary, "plugin");
   const source = path.join(root, entry);
-  mkdirSync(path.dirname(source), { recursive: true });
-  copyFileSync(new URL(`../${entry}`, import.meta.url), source);
+  copyRepositoryFiles(root, [entry]);
   symlinkSync(
     path.resolve(import.meta.dirname, "../node_modules"),
     path.join(root, "node_modules")
   );
   const run = (stderr = "", count = 1, filename = source) => {
-    const result = spawnSync(process.execPath, [filename], {
-      cwd: tmpdir(),
-      encoding: "utf-8",
-      timeout: 5000
-    });
-    assert.ifError(result.error);
-    assert.equal(result.status, stderr ? 1 : 0, result.stderr);
-    assert.equal(result.stderr, stderr);
-    assert.equal(
-      result.stdout,
-      stderr ? "" : `Validated ${count} skill metadata files.\n`
+    assertCommand(
+      runNode([filename]),
+      stderr ? "" : `Validated ${count} skill metadata files.\n`,
+      stderr
     );
   };
   return { root, source, run };
@@ -274,10 +260,9 @@ await test("skill metadata command resolves its own checkout", (t) => {
 
 await test("skill metadata command requires a Codex invocation policy", (t) => {
   const { root, run } = fixture(t);
-  const filename = policyFile;
   write(root, skillFile, skill());
-  mkdirSync(path.dirname(path.join(root, filename)), { recursive: true });
-  run(`${filename}: policy file must be readable.\n`);
+  mkdirSync(path.dirname(path.join(root, policyFile)), { recursive: true });
+  run(`${policyFile}: policy file must be readable.\n`);
   const wrongPolicy = "policy.allow_implicit_invocation must be false.";
   for (const [content, diagnostic] of [
     ["policy: [", "policy file must contain valid YAML."],
@@ -285,8 +270,8 @@ await test("skill metadata command requires a Codex invocation policy", (t) => {
     ["policy:\n  allow_implicit_invocation: true", wrongPolicy],
     [policyBody.trimEnd(), ""]
   ]) {
-    write(root, filename, content);
-    run(diagnostic && `${filename}: ${diagnostic}\n`);
+    write(root, policyFile, content);
+    run(diagnostic && `${policyFile}: ${diagnostic}\n`);
   }
 });
 

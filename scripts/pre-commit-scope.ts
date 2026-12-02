@@ -99,13 +99,19 @@ for (const { patterns, check, test } of [
     check: "check:workflows"
   },
   {
-    patterns: ["hooks/**", "skills/**", "**/plugin.json"],
+    patterns: [
+      "hooks/**",
+      "skills/**",
+      "**/plugin.json",
+      "test/fixtures/cli.ts"
+    ],
     test: "hooks/*.test.{mjs,ts}"
   },
   {
     patterns: [
       "scripts/skill-metadata.ts",
       "skills/**",
+      "test/fixtures/cli.ts",
       "test/skill-metadata.test.ts"
     ],
     test: "test/skill-metadata.test.ts"

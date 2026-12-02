@@ -1,27 +1,27 @@
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
-import type { SpawnSyncReturns } from "node:child_process";
-import { once } from "node:events";
+import { spawnSync } from "node:child_process";
 import {
-  cpSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   rmSync,
   symlinkSync,
   writeFileSync
 } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
-import { text } from "node:stream/consumers";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { validateIssueFormContent } from "../scripts/issue-forms.ts";
 import { validatePluginVersions } from "../scripts/plugin-version.ts";
+import {
+  assertCommand,
+  copyRepositoryFiles,
+  fixtureDirectory,
+  runNode,
+  runNodeAsync
+} from "./fixtures/cli.ts";
 
-const repositoryRoot = new URL("../", import.meta.url);
 const fields = {
   Problem: "Describe the defect and its effect.",
   Evidence: "Provide concrete evidence.",
@@ -38,17 +38,9 @@ const validIssueForm = `name: Bug report\ndescription: Report a reproducible def
   )
   .join("")}`;
 
-const validationRoot = (t: TestContext) => {
-  const root = mkdtempSync(path.join(tmpdir(), "workgraph-validation-"));
-  t.after(() => {
-    rmSync(root, { force: true, recursive: true });
-  });
-  return root;
-};
-const copyValidation = (t: TestContext, script: string): string => {
-  const root = validationRoot(t);
-  mkdirSync(path.join(root, "scripts"));
-  cpSync(new URL(script, repositoryRoot), path.join(root, script));
+const copyValidation = (t: TestContext, script: string) => {
+  const root = fixtureDirectory(t, "workgraph-validation-");
+  copyRepositoryFiles(root, [script]);
   symlinkSync(
     fileURLToPath(new URL("../node_modules", import.meta.url)),
     path.join(root, "node_modules")
@@ -56,15 +48,8 @@ const copyValidation = (t: TestContext, script: string): string => {
   return root;
 };
 
-const runValidation = (
-  root: string,
-  filename: string
-): SpawnSyncReturns<string> =>
-  spawnSync(process.execPath, [path.join(root, "scripts", filename)], {
-    cwd: tmpdir(),
-    encoding: "utf-8",
-    timeout: 5000
-  });
+const runValidation = (root: string, filename: string) =>
+  runNode([path.join(root, "scripts", filename)]);
 
 const workflowDiagnosticCounts = (output: string): Map<string, number> => {
   const counts = new Map<string, number>();
@@ -84,16 +69,14 @@ await test("workflow input defaults report equal literals only for approved acti
   const directory = path.join(root, ".github/workflows");
   mkdirSync(directory, { recursive: true });
   mkdirSync(path.join(root, ".git"));
-  for (const file of [
+  copyRepositoryFiles(root, [
     "package.json",
     "pnpm-workspace.yaml",
     "pnpm-lock.yaml",
     "go.mod",
     "go.sum",
     ".github/action-inputs.json"
-  ]) {
-    cpSync(new URL(file, repositoryRoot), path.join(root, file));
-  }
+  ]);
   const filename = path.join(directory, "check.yml");
   const fixture = `name: Check inputs
 on: push
@@ -220,20 +203,6 @@ const issueTemplates = ".github/ISSUE_TEMPLATE";
 const pluginPackageSuccess =
   "Validated four native manifests, release versions, bundled paths, and three marketplace catalogs.\n";
 
-const assertValidationCommand = (
-  result: Pick<
-    SpawnSyncReturns<string>,
-    "error" | "status" | "stdout" | "stderr"
-  >,
-  stdout: string,
-  stderr = ""
-) => {
-  assert.ifError(result.error);
-  assert.equal(result.status, stderr ? 1 : 0, result.stderr);
-  assert.equal(result.stdout, stdout);
-  assert.equal(result.stderr, stderr);
-};
-
 const issueFormCommand = (
   t: TestContext,
   forms: [string, string, string][]
@@ -249,7 +218,7 @@ const issueFormCommand = (
       diagnostic ? [`${issueTemplates}/${filename}:${diagnostic}\n`] : []
     )
     .join("");
-  assertValidationCommand(
+  assertCommand(
     runValidation(root, "issue-forms.ts"),
     diagnostics ? "" : `Validated ${forms.length} GitHub issue forms.\n`,
     diagnostics
@@ -282,8 +251,8 @@ await test("issue form command reports invalid input and duplicate names from di
   ]);
 });
 
-const markdown = (name: string, attributes: string, id = "") =>
-  `${validIssueForm.replace("Bug report", name)}  - type: markdown\n${id}    attributes:\n${attributes}`;
+const markdown = (name: string, attributes: string, guidance = false) =>
+  `${validIssueForm.replace("Bug report", name)}  - type: markdown\n${guidance ? "    id: guidance\n" : ""}    attributes:\n${attributes}`;
 
 await test("issue form command requires string Markdown text alongside textarea fields", (t) => {
   const diagnostic = " body[6] must have a string attributes.value.";
@@ -297,11 +266,7 @@ await test("issue form command requires string Markdown text alongside textarea 
   issueFormCommand(t, [
     [
       "missing.yaml",
-      markdown(
-        "Missing value",
-        "      label: Guidance\n",
-        "    id: guidance\n"
-      ),
+      markdown("Missing value", "      label: Guidance\n", true),
       diagnostic
     ],
     [
@@ -309,7 +274,7 @@ await test("issue form command requires string Markdown text alongside textarea 
       markdown(
         "Numeric value",
         "      label: Guidance\n      value: 42\n",
-        "    id: guidance\n"
+        true
       ),
       diagnostic
     ]
@@ -317,8 +282,8 @@ await test("issue form command requires string Markdown text alongside textarea 
 });
 
 const copyPluginPackage = (t: TestContext): string => {
-  const root = validationRoot(t);
-  for (const filename of [
+  const root = fixtureDirectory(t, "workgraph-validation-");
+  copyRepositoryFiles(root, [
     ".codex-plugin/plugin.json",
     ".claude-plugin/plugin.json",
     ".cursor-plugin/plugin.json",
@@ -331,11 +296,7 @@ const copyPluginPackage = (t: TestContext): string => {
     "hooks/claude-hooks.json",
     "hooks/skills-only.json",
     "scripts/plugin-version.ts"
-  ]) {
-    const destination = path.join(root, filename);
-    mkdirSync(path.dirname(destination), { recursive: true });
-    cpSync(new URL(filename, repositoryRoot), destination);
-  }
+  ]);
   mkdirSync(path.join(root, "skills/example"), { recursive: true });
   writeFileSync(
     path.join(root, "skills/example/SKILL.md"),
@@ -544,18 +505,8 @@ const runPackageCase = async (
       !Array.isArray(manifest)
   );
   writeFileSync(manifestPath, JSON.stringify({ ...manifest, ...patch }));
-  const child = spawn(
-    process.execPath,
-    [path.join(root, "scripts/plugin-version.ts")],
-    { cwd: tmpdir(), timeout: 5000 }
-  );
-  const [, stdout, stderr] = await Promise.all([
-    once(child, "close"),
-    text(child.stdout),
-    text(child.stderr)
-  ]);
-  assertValidationCommand(
-    { status: child.exitCode, stdout, stderr },
+  assertCommand(
+    await runNodeAsync([path.join(root, "scripts/plugin-version.ts")]),
     diagnostic ? "" : pluginPackageSuccess,
     diagnostic ? `Plugin version validation failed: ${diagnostic}\n` : ""
   );
@@ -592,7 +543,7 @@ await test("plugin command rejects shadowing manifests and conventional hook dis
   for (const [filename, content] of files) {
     const file = path.join(root, filename);
     writeFileSync(file, JSON.stringify(content));
-    assertValidationCommand(
+    assertCommand(
       runValidation(root, "plugin-version.ts"),
       "",
       `Plugin version validation failed: Remove ${filename}; native manifests must select the host-specific hooks.\n`
@@ -603,16 +554,13 @@ await test("plugin command rejects shadowing manifests and conventional hook dis
 
 await test("plugin command rejects escaping package symlinks", (t) => {
   const root = copyPluginPackage(t);
-  const outside = mkdtempSync(path.join(tmpdir(), "workgraph-outside-"));
-  t.after(() => {
-    rmSync(outside, { force: true, recursive: true });
-  });
+  const outside = fixtureDirectory(t, "workgraph-outside-");
   const outsideHooks = path.join(outside, "hooks.json");
   writeFileSync(outsideHooks, "{}");
   const bundledHooks = path.join(root, "hooks/codex-hooks.json");
   rmSync(bundledHooks);
   symlinkSync(outsideHooks, bundledHooks);
-  assertValidationCommand(
+  assertCommand(
     runValidation(root, "plugin-version.ts"),
     "",
     "Plugin version validation failed: Codex hooks must resolve inside the plugin root.\n"
@@ -620,10 +568,7 @@ await test("plugin command rejects escaping package symlinks", (t) => {
 });
 
 await test("validation entrypoints execute from unrelated directories through real and symlinked paths", (t) => {
-  const root = mkdtempSync(path.join(tmpdir(), "workgraph-entrypoints-"));
-  t.after(() => {
-    rmSync(root, { force: true, recursive: true });
-  });
+  const root = fixtureDirectory(t, "workgraph-entrypoints-");
   for (const [filename, expected] of [
     ["issue-forms.ts", "Validated 2 GitHub issue forms.\n"],
     ["plugin-version.ts", pluginPackageSuccess]
@@ -634,14 +579,7 @@ await test("validation entrypoints execute from unrelated directories through re
     const alias = path.join(root, filename);
     symlinkSync(source, alias, "file");
     for (const entrypoint of [source, alias]) {
-      assertValidationCommand(
-        spawnSync(process.execPath, [entrypoint], {
-          cwd: root,
-          encoding: "utf-8",
-          timeout: 5000
-        }),
-        expected
-      );
+      assertCommand(runNode([entrypoint], root), expected);
     }
   }
 });
