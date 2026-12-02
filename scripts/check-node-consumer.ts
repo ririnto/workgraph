@@ -64,24 +64,6 @@ try {
 addLabel([]);
 `;
   writeFileSync(bodyComments, validBody);
-  run(["check"]);
-  const commentedBody = validBody.replace(
-    '  labels.push("North");',
-    '  // Add North.\n  labels.push("North");'
-  );
-  writeFileSync(bodyComments, commentedBody);
-  assert.partialDeepStrictEqual(checkLint(), {
-    diagnostics: [
-      {
-        code: "comments(no-body-comments)",
-        filename: "src/body-comments.ts",
-        message:
-          "Delete comments that restate code. Remove dead code and fix workarounds. Use declaration docs for contracts the code cannot express."
-      }
-    ]
-  });
-  assert.equal(readFileSync(bodyComments, "utf-8"), commentedBody);
-  writeFileSync(bodyComments, validBody);
   const caller = path.join(consumer, "src/use-task.ts");
   const dependency = path.join(consumer, "src/task.ts");
   const labels = path.join(consumer, "src/labels.js");
@@ -103,6 +85,23 @@ trimLabel({ name: "North" });
   writeFileSync(dependency, "export const readCount = (): number => 1;\n");
   writeFileSync(labels, labelSource);
   run(["check"]);
+  const commentedBody = validBody.replace(
+    '  labels.push("North");',
+    '  // Add North.\n  labels.push("North");'
+  );
+  writeFileSync(bodyComments, commentedBody);
+  assert.partialDeepStrictEqual(checkLint(), {
+    diagnostics: [
+      {
+        code: "comments(no-body-comments)",
+        filename: "src/body-comments.ts",
+        message:
+          "Delete comments that restate code. Remove dead code and fix workarounds. Use declaration docs for contracts the code cannot express."
+      }
+    ]
+  });
+  assert.equal(readFileSync(bodyComments, "utf-8"), commentedBody);
+  writeFileSync(bodyComments, validBody);
   run(["check:typescript"]);
   writeFileSync(labels, labelSource.replace('name: "North"', "name: 1"));
   assert.equal(

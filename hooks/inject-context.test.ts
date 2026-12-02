@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import type { SpawnSyncReturns } from "node:child_process";
+import { once } from "node:events";
 import {
   copyFileSync,
   cpSync,
@@ -15,6 +16,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { text as streamText } from "node:stream/consumers";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -602,10 +604,11 @@ await Promise.all(
   })
 );
 
-await test("invalid frontmatter or empty prose produces no partial output on either host", (t) => {
+await test("invalid frontmatter or empty prose produces no partial output on either host", async (t) => {
   const root = copyPlugin(t);
   const file = "main-agent-contract/SKILL.md";
-  for (const source of [
+  const copiedScript = path.join(root, "hooks", "inject-context.ts");
+  const sources = [
     "# No frontmatter\n\nRole instructions.",
     "---\n---\n# Empty frontmatter\n",
     "---\n \t\n---\n# Whitespace frontmatter\n",
@@ -613,19 +616,41 @@ await test("invalid frontmatter or empty prose produces no partial output on eit
     "---\nname: main-agent-contract\n--- trailing text\n# Role\n",
     "---\nname: main-agent-contract\n---",
     "---\nname: main-agent-contract\n---\n \t\n"
-  ]) {
-    writeFileSync(path.join(root, "skills", file), source);
-    for (const host of hosts) {
-      assertFileFailure(
-        runHook(
-          ["SessionStart", host],
-          path.join(root, "hooks", "inject-context.ts")
-        ),
-        file,
-        emptyFileDetail
+  ].values();
+  const checkNext = async (): Promise<void> => {
+    const { done, value: source } = sources.next();
+    if (done !== true) {
+      writeFileSync(path.join(root, "skills", file), source);
+      const results = await Promise.allSettled(
+        hosts.map(async (host) => {
+          const child = spawn(
+            process.execPath,
+            [copiedScript, "SessionStart", host],
+            { cwd: tmpdir(), stdio: ["ignore", "pipe", "pipe"], timeout: 5000 }
+          );
+          const [completion, stdout, stderr]: [unknown[], string, string] =
+            await Promise.all([
+              once(child, "close"),
+              streamText(child.stdout),
+              streamText(child.stderr)
+            ]);
+          assert.equal(completion[0], 1, stderr);
+          assert.equal(stdout, "");
+          assert.equal(
+            stderr,
+            `inject-context: cannot load instruction file ${file}: ${emptyFileDetail}\n`
+          );
+        })
       );
+      for (const result of results) {
+        if (result.status === "rejected") {
+          throw result.reason;
+        }
+      }
+      await checkNext();
     }
-  }
+  };
+  await checkNext();
 });
 
 await Promise.all(

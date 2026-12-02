@@ -187,43 +187,43 @@ await test("pre-commit dispatches checks for staged-only tool configuration", as
     ],
     ["notes.txt", ""]
   ];
-  const gitEnv = fixtureGitEnv();
+  const directory = await mkdtemp(path.join(tmpdir(), "workgraph-staged-"));
+  t.after(async () => {
+    await rm(directory, { force: true, recursive: true });
+  });
+  const gitEnv = {
+    ...fixtureGitEnv(),
+    GIT_DIR: path.join(directory, ".git"),
+    GIT_WORK_TREE: directory,
+    PATH: `${directory}${path.delimiter}${process.env.PATH ?? ""}`
+  };
+  const fixture: { cwd: string; encoding: "utf-8"; env: NodeJS.ProcessEnv } = {
+    cwd: directory,
+    encoding: "utf-8",
+    env: gitEnv
+  };
+  execFileSync("git", ["init", "--template=", "-q"], fixture);
+  const blob = execFileSync("git", ["hash-object", "-w", "--stdin"], {
+    ...fixture,
+    input: "fixture\n"
+  }).trim();
+  await writeFile(
+    path.join(directory, "pnpm"),
+    '#!/bin/sh\nprintf "%s\\n" "$@"\nexit 19\n',
+    { mode: 0o755 }
+  );
   await Promise.all(
-    cases.map(async ([file, expected]) => {
-      await t.test(file, async (caseContext) => {
-        const directory = await mkdtemp(
-          path.join(tmpdir(), "workgraph-staged-")
-        );
-        caseContext.after(async () => {
-          await rm(directory, { force: true, recursive: true });
-        });
+    cases.map(async ([file, expected], index) => {
+      await t.test(file, () => {
         const env = {
           ...gitEnv,
-          GIT_DIR: path.join(directory, ".git"),
-          GIT_INDEX_FILE: path.join(directory, ".git/index"),
-          GIT_WORK_TREE: directory,
-          PATH: `${directory}${path.delimiter}${process.env.PATH ?? ""}`
+          GIT_INDEX_FILE: path.join(directory, `index-${index}`)
         };
-        const staged = path.join(directory, file);
-        await mkdir(path.dirname(staged), { recursive: true });
-        await writeFile(staged, "fixture\n");
-        await writeFile(
-          path.join(directory, "pnpm"),
-          '#!/bin/sh\nprintf "%s\\n" "$@"\nexit 19\n',
-          { mode: 0o755 }
+        execFileSync(
+          "git",
+          ["update-index", "--add", "--cacheinfo", `100644,${blob},${file}`],
+          { ...fixture, env }
         );
-        for (const args of [
-          ["init", "--template=", "-q"],
-          ["add", "--", file]
-        ]) {
-          const result = spawnSync("git", args, {
-            cwd: directory,
-            encoding: "utf-8",
-            env
-          });
-          assert.ifError(result.error);
-          assert.equal(result.status, 0, result.stderr);
-        }
         const result = spawnSync(
           process.execPath,
           [path.resolve(import.meta.dirname, "../scripts/pre-commit-scope.ts")],
@@ -1143,10 +1143,6 @@ await test("box drawing rule covers all Markdown with first UTF-16 match and no 
   }
 });
 
-/**
- * @param t Test that owns the fixture.
- * @returns Directory with the real Ultracite configuration.
- */
 const createUltraciteFixture = async (
   t: TestContext,
   publicApiFiles: readonly string[] = []
@@ -1367,11 +1363,8 @@ export { Store as Again };
   ]);
 });
 
-await test("TSDoc checks members of directly exported variable class expressions", async (t) => {
-  const directory = await createUltraciteFixture(t, ["source.ts"]);
-  await writeFile(
-    path.join(directory, "source.ts"),
-    `/**
+const classFixtures = {
+  "variable-expression.ts": `/**
  * Public service.
  */
 export const Service = class {
@@ -1391,30 +1384,8 @@ export const Service = class {
 export const { name: implementationName } = class Internal {
   internalHelper() { return 1; }
 };
-`
-  );
-  const { diagnostics, status } = runUltraciteFixture(directory, ["source.ts"]);
-  assert.equal(status, 1);
-  const messages = diagnostics.flatMap((entry) => {
-    assert.ok(isObject(entry));
-    assert.ok(typeof entry.code === "string");
-    assert.ok(typeof entry.message === "string");
-    return entry.code === "tsdoc(require-export-tsdoc)" ? [entry.message] : [];
-  });
-  assert.deepEqual(messages.toSorted(), [
-    'Missing TSDoc for exported public API method "constructor".',
-    'Missing TSDoc for exported public API method "protectedMissing".',
-    'Missing TSDoc for exported public API method "publicMissing".',
-    'Use multiline TSDoc with opening and closing delimiters on separate lines for exported method "invalid".'
-  ]);
-});
-
-await test("TSDoc checks members of directly default-exported class expressions", async (t) => {
-  const directory = await createUltraciteFixture(t, ["*.ts"]);
-  await Promise.all([
-    writeFile(
-      path.join(directory, "documented.ts"),
-      `/**
+`,
+  "default-documented.ts": `/**
  * Expose the service.
  */
 export default (class Service {
@@ -1426,11 +1397,8 @@ export default (class Service {
     return this.secret;
   }
 });
-`
-    ),
-    writeFile(
-      path.join(directory, "undocumented.ts"),
-      `/**
+`,
+  "default-undocumented.ts": `/**
  * Expose the service.
  */
 export default (class {
@@ -1442,35 +1410,8 @@ export default (class {
     return this.status;
   }
 });
-`
-    )
-  ]);
-  assert.deepEqual(runUltraciteFixture(directory, ["documented.ts"]), {
-    diagnostics: [],
-    status: 0
-  });
-  const { diagnostics, status } = runUltraciteFixture(directory, [
-    "undocumented.ts"
-  ]);
-  const messages = diagnostics.flatMap((entry) => {
-    assert.ok(isObject(entry));
-    assert.ok(typeof entry.code === "string");
-    assert.ok(typeof entry.message === "string");
-    return entry.code === "tsdoc(require-export-tsdoc)" ? [entry.message] : [];
-  });
-  assert.deepEqual(messages.toSorted(), [
-    'Missing TSDoc for exported public API method "constructor".',
-    'Missing TSDoc for exported public API method "run".',
-    'Missing TSDoc for exported public API property "status".',
-    'Use multiline TSDoc with opening and closing delimiters on separate lines for exported method "read".'
-  ]);
-  assert.equal(status, 1);
-});
-
-await test("TSDoc checks class members exposed by TypeScript export assignments", async (t) => {
-  const directory = await createUltraciteFixture(t, ["*.ts"]);
-  const fixtures = {
-    "missing.ts": `class Store {
+`,
+  "missing.ts": `class Store {
   private readonly value = 1;
 
   read() {
@@ -1483,7 +1424,7 @@ await test("TSDoc checks class members exposed by TypeScript export assignments"
  */
 export = Store;
 `,
-    "documented.ts": `class Store {
+  "documented.ts": `class Store {
   private readonly secret = 1;
 
   /**
@@ -1503,7 +1444,7 @@ export = Store;
  */
 export = Store;
 `,
-    "unexported.ts": `class Internal {
+  "unexported.ts": `class Internal {
   private readonly value = 1;
 
   run() {
@@ -1513,7 +1454,7 @@ export = Store;
 
 new Internal().run();
 `,
-    "bound-expression.ts": `const Store = class {
+  "bound-expression.ts": `const Store = class {
   protected status: number;
 
   constructor(status: number) {
@@ -1531,7 +1472,7 @@ new Internal().run();
  */
 export = Store;
 `,
-    "direct-expression.ts": `/**
+  "direct-expression.ts": `/**
  * Expose the store.
  */
 export = class {
@@ -1542,31 +1483,85 @@ export = class {
   }
 };
 `,
-    "undocumented-assignment.ts": `const value = 1;
+  "undocumented-assignment.ts": `const value = 1;
 
 export = value;
 `
-  };
+};
+
+const classDiagnostics = async (t: TestContext) => {
+  const directory = await createUltraciteFixture(t, ["*.ts"]);
   await Promise.all(
-    Object.entries(fixtures).map(async ([filename, source]) => {
+    Object.entries(classFixtures).map(async ([filename, source]) => {
       await writeFile(path.join(directory, filename), source);
     })
   );
   const { diagnostics, status } = runUltraciteFixture(
     directory,
-    Object.keys(fixtures)
+    Object.keys(classFixtures)
   );
   assert.equal(status, 1);
+  return {
+    documented: runUltraciteFixture(directory, ["default-documented.ts"]),
+    messages: diagnostics.flatMap((entry) => {
+      assert.ok(isObject(entry));
+      assert.ok(typeof entry.filename === "string");
+      assert.ok(typeof entry.message === "string");
+      return entry.code === "tsdoc(require-export-tsdoc)"
+        ? [{ file: entry.filename, message: entry.message }]
+        : [];
+    })
+  };
+};
+
+let classResults: ReturnType<typeof classDiagnostics> | undefined;
+
+await test("TSDoc checks members of directly exported variable class expressions", async (t) => {
+  const { messages } = await (classResults ??= classDiagnostics(t));
   assert.deepEqual(
-    diagnostics
-      .flatMap((entry) => {
-        assert.ok(isObject(entry));
-        assert.ok(typeof entry.filename === "string");
-        assert.ok(typeof entry.message === "string");
-        return entry.code === "tsdoc(require-export-tsdoc)"
-          ? [`${entry.filename}: ${entry.message}`]
-          : [];
-      })
+    messages
+      .filter(({ file }) => file === "variable-expression.ts")
+      .map(({ message }) => message)
+      .toSorted(),
+    [
+      'Missing TSDoc for exported public API method "constructor".',
+      'Missing TSDoc for exported public API method "protectedMissing".',
+      'Missing TSDoc for exported public API method "publicMissing".',
+      'Use multiline TSDoc with opening and closing delimiters on separate lines for exported method "invalid".'
+    ]
+  );
+});
+
+await test("TSDoc checks members of directly default-exported class expressions", async (t) => {
+  const { documented, messages } = await (classResults ??= classDiagnostics(t));
+  assert.deepEqual(documented, {
+    diagnostics: [],
+    status: 0
+  });
+  assert.deepEqual(
+    messages
+      .filter(({ file }) => file === "default-undocumented.ts")
+      .map(({ message }) => message)
+      .toSorted(),
+    [
+      'Missing TSDoc for exported public API method "constructor".',
+      'Missing TSDoc for exported public API method "run".',
+      'Missing TSDoc for exported public API property "status".',
+      'Use multiline TSDoc with opening and closing delimiters on separate lines for exported method "read".'
+    ]
+  );
+});
+
+await test("TSDoc checks class members exposed by TypeScript export assignments", async (t) => {
+  const { messages } = await (classResults ??= classDiagnostics(t));
+  assert.deepEqual(
+    messages
+      .filter(
+        ({ file }) =>
+          file !== "variable-expression.ts" &&
+          file !== "default-undocumented.ts"
+      )
+      .map(({ file, message }) => `${file}: ${message}`)
       .toSorted(),
     [
       'bound-expression.ts: Missing TSDoc for exported public API method "constructor".',
