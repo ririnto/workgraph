@@ -1,4 +1,5 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import path from "node:path";
 
 /**
@@ -19,6 +20,12 @@ const run = (command: string, args: string[], capture = false): string => {
     process.exit(result.status ?? 1);
   }
   return result.stdout ?? "";
+};
+
+const runParallel = async (command: string, args: string[]) => {
+  const child = spawn(command, args, { stdio: "inherit" });
+  await once(child, "close");
+  return child.exitCode ?? 1;
 };
 
 run("git", ["diff", "--cached", "--check"]);
@@ -92,13 +99,19 @@ for (const { patterns, check, test } of [
     check: "check:workflows"
   },
   {
-    patterns: ["hooks/**", "skills/**", "**/plugin.json"],
+    patterns: [
+      "hooks/**",
+      "skills/**",
+      "**/plugin.json",
+      "test/fixtures/cli.ts"
+    ],
     test: "hooks/*.test.{mjs,ts}"
   },
   {
     patterns: [
       "scripts/skill-metadata.ts",
       "skills/**",
+      "test/fixtures/cli.ts",
       "test/skill-metadata.test.ts"
     ],
     test: "test/skill-metadata.test.ts"
@@ -143,5 +156,23 @@ for (const { patterns, check, test } of [
     }
   }
 }
-run("pnpm", ["exec", "run-p", ...checks]);
-run(process.execPath, ["--test", ...tests]);
+const checkArgs = ["exec", "run-p", ...checks];
+const testArgs = ["--test", ...tests];
+if (staged[0] === "") {
+  const results = await Promise.allSettled([
+    runParallel("pnpm", checkArgs),
+    runParallel(process.execPath, testArgs)
+  ]);
+  for (const result of results) {
+    if (result.status === "rejected") {
+      throw result.reason;
+    }
+    if (result.value !== 0) {
+      process.exitCode = result.value;
+      break;
+    }
+  }
+} else {
+  run("pnpm", checkArgs);
+  run(process.execPath, testArgs);
+}
