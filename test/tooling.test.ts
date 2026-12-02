@@ -463,11 +463,11 @@ export default {
  * @param files Paths to check.
  * @returns Lint diagnostics and exit status.
  */
-const runUltraciteFixture = (
+const runUltraciteFixture = async (
   directory: string,
   files: string[]
-): { diagnostics: unknown[]; status: number | null } => {
-  const result = spawnSync(
+): Promise<{ diagnostics: unknown[]; status: number | null }> => {
+  const child = spawn(
     process.execPath,
     [
       path.resolve(
@@ -479,17 +479,40 @@ const runUltraciteFixture = (
       "--format",
       "json"
     ],
-    { cwd: directory, encoding: "utf-8", timeout: 30_000 }
+    { cwd: directory, stdio: ["ignore", "pipe", "pipe"], timeout: 30_000 }
   );
-  assert.ifError(result.error);
-  const start = result.stdout.search(/\{\s*"diagnostics"\s*:/u);
-  assert.notEqual(start, -1, result.stdout + result.stderr);
+  const [, stdout, stderr] = await Promise.all([
+    once(child, "close"),
+    text(child.stdout),
+    text(child.stderr)
+  ]);
+  assert.notEqual(child.exitCode, null, stderr);
+  const start = stdout.search(/\{\s*"diagnostics"\s*:/u);
+  assert.notEqual(start, -1, stdout + stderr);
   const output: unknown = JSON.parse(
-    result.stdout.slice(start, result.stdout.lastIndexOf("}") + 1)
+    stdout.slice(start, stdout.lastIndexOf("}") + 1)
   );
   assert.ok(isObject(output));
   assert.ok(isArray(output.diagnostics));
-  return { diagnostics: output.diagnostics, status: result.status };
+  return { diagnostics: output.diagnostics, status: child.exitCode };
+};
+
+const runUltracitePair = async (
+  directory: string,
+  first: string[],
+  second: string[]
+) => {
+  const [left, right] = await Promise.allSettled([
+    runUltraciteFixture(directory, first),
+    runUltraciteFixture(directory, second)
+  ]);
+  if (left.status === "rejected") {
+    throw left.reason;
+  }
+  if (right.status === "rejected") {
+    throw right.reason;
+  }
+  return [left.value, right.value] as const;
 };
 
 const defaultDiagnostics = async (t: TestContext) => {
@@ -604,9 +627,14 @@ export const unjustified: string = 2;
       }
     )
   );
+  const [acceptedResult, rejectedResult] = await runUltracitePair(
+    directory,
+    Object.keys(accepted),
+    Object.keys(rejected)
+  );
   return {
-    accepted: runUltraciteFixture(directory, Object.keys(accepted)),
-    rejected: runUltraciteFixture(directory, Object.keys(rejected)),
+    accepted: acceptedResult,
+    rejected: rejectedResult,
     matchingFiles,
     nonmatchingFiles
   };
@@ -702,7 +730,7 @@ export { Store as Again };
     path.join(directory, "source.js"),
     "export class JavaScript { read() { return 1; } }\n"
   );
-  const { diagnostics, status } = runUltraciteFixture(directory, [
+  const { diagnostics, status } = await runUltraciteFixture(directory, [
     "source.ts",
     "source.js"
   ]);
@@ -860,13 +888,14 @@ const classDiagnostics = async (t: TestContext) => {
       await writeFile(path.join(directory, filename), source);
     })
   );
-  const { diagnostics, status } = runUltraciteFixture(
+  const [{ diagnostics, status }, documented] = await runUltracitePair(
     directory,
-    Object.keys(classFixtures)
+    Object.keys(classFixtures),
+    ["default-documented.ts"]
   );
   assert.equal(status, 1);
   return {
-    documented: runUltraciteFixture(directory, ["default-documented.ts"]),
+    documented,
     messages: diagnostics.flatMap((entry) => {
       assert.ok(isObject(entry));
       assert.ok(typeof entry.filename === "string");
