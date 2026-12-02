@@ -20,50 +20,24 @@ import { validateIssueFormContent } from "../scripts/issue-forms.ts";
 import { validatePluginVersions } from "../scripts/plugin-version.ts";
 
 const repositoryRoot = new URL("../", import.meta.url);
-const validIssueForm = `name: Bug report
-description: Report a reproducible defect.
-body:
-  - type: textarea
-    id: problem
-    attributes:
-      label: Problem
-      description: Describe the defect and its effect.
-    validations:
-      required: true
-  - type: textarea
-    id: evidence
-    attributes:
-      label: Evidence
-      description: Provide concrete evidence.
-    validations:
-      required: true
-  - type: textarea
-    id: scope
-    attributes:
-      label: Scope
-      description: Identify the affected scope.
-    validations:
-      required: true
-  - type: textarea
-    id: acceptance
-    attributes:
-      label: Acceptance
-      description: State the observable acceptance criteria.
-    validations:
-      required: true
-  - type: textarea
-    id: ownership_next_action
-    attributes:
-      label: Ownership And Next Action
-      description: Name the owner and next action.
-    validations:
-      required: true
-`;
+const fields = [
+  ["problem", "Problem", "Describe the defect and its effect."],
+  ["evidence", "Evidence", "Provide concrete evidence."],
+  ["scope", "Scope", "Identify the affected scope."],
+  ["acceptance", "Acceptance", "State the observable acceptance criteria."],
+  [
+    "ownership_next_action",
+    "Ownership And Next Action",
+    "Name the owner and next action."
+  ]
+];
+const validIssueForm = `name: Bug report\ndescription: Report a reproducible defect.\nbody:\n${fields
+  .map(
+    ([id, label, description]) =>
+      `  - type: textarea\n    id: ${id}\n    attributes:\n      label: ${label}\n      description: ${description}\n    validations:\n      required: true\n`
+  )
+  .join("")}`;
 
-/**
- * @param t Test lifecycle.
- * @returns Root of the relocated validators.
- */
 const copyValidation = (t: TestContext): string => {
   const root = mkdtempSync(path.join(tmpdir(), "workgraph-validation-"));
   t.after(() => {
@@ -79,32 +53,16 @@ const copyValidation = (t: TestContext): string => {
   return root;
 };
 
-/**
- * @param root Plugin root.
- * @param filename Validation entrypoint.
- * @returns Validator exit status and output.
- */
 const runValidation = (
   root: string,
   filename: string
-): SpawnSyncReturns<string> => {
-  const result = spawnSync(
-    process.execPath,
-    [path.join(root, "scripts", filename)],
-    {
-      cwd: tmpdir(),
-      encoding: "utf-8",
-      timeout: 5000
-    }
-  );
-  assert.ifError(result.error);
-  return result;
-};
+): SpawnSyncReturns<string> =>
+  spawnSync(process.execPath, [path.join(root, "scripts", filename)], {
+    cwd: tmpdir(),
+    encoding: "utf-8",
+    timeout: 5000
+  });
 
-/**
- * @param output Workflow check output.
- * @returns Count of R35 diagnostics per input.
- */
 const workflowDiagnosticCounts = (output: string): Map<string, number> => {
   const counts = new Map<string, number>();
   for (const { groups } of output.matchAll(
@@ -115,6 +73,15 @@ const workflowDiagnosticCounts = (output: string): Map<string, number> => {
   }
   return counts;
 };
+
+const githubExpressionStart = "${{";
+const workflowSteps = (steps: string[][]) =>
+  steps
+    .map(
+      ([action, ...inputs]) =>
+        `      - uses: ${action}\n        with:\n${inputs.map((input) => `          ${input}\n`).join("")}`
+    )
+    .join("");
 
 await test("workflow input defaults report equal literals only for approved action references", (t) => {
   const root = copyValidation(t);
@@ -138,37 +105,33 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: pnpm/setup@v3
-        with:
-          install: false
-          save-cache: \${{ true }}
-          dest: ./custom-pnpm
-          cache-dependency-path: pnpm-lock.yaml
-          unrecorded-input: false
-      - uses: pnpm/setup@v2
-        with:
-          cache: false
-      - uses: other/setup@v3
-        with:
-          cache: false
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-          sparse-checkout: "null"
-          github-server-url: https://github.com
-          path: ""
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: "1.0000000000000002"
-      - uses: gradle/actions/setup-gradle@v6
-        with:
-          artifact-retention-days: 90
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "21"
-          gpg-private-key: nondefault
-`;
+${workflowSteps([
+  [
+    "pnpm/setup@v3",
+    "install: false",
+    `save-cache: ${githubExpressionStart} true }}`,
+    "dest: ./custom-pnpm",
+    "cache-dependency-path: pnpm-lock.yaml",
+    "unrecorded-input: false"
+  ],
+  ["pnpm/setup@v2", "cache: false"],
+  ["other/setup@v3", "cache: false"],
+  [
+    "actions/checkout@v7",
+    "fetch-depth: 2",
+    'sparse-checkout: "null"',
+    "github-server-url: https://github.com",
+    'path: ""'
+  ],
+  ["actions/checkout@v7", 'fetch-depth: "1.0000000000000002"'],
+  ["gradle/actions/setup-gradle@v6", "artifact-retention-days: 90"],
+  [
+    "actions/setup-java@v6",
+    "distribution: temurin",
+    'java-version: "21"',
+    "gpg-private-key: nondefault"
+  ]
+])}`;
   const runWorkflowCheck = () =>
     spawnSync("pnpm", ["check:workflows"], {
       cwd: root,
@@ -185,37 +148,36 @@ jobs:
   );
   writeFileSync(
     filename,
-    `${fixture}      - uses: pnpm/setup@v3
-        with:
-          CACHE: false
-          dest: ~/setup-pnpm
-      - uses: pnpm/setup@v3
-        with:
-          cache: false
-      - uses: actions/checkout@v7
-        with:
-          FETCH-DEPTH: 1
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 1.0000000000000002
-          sparse-checkout:
-          filter: ""
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "21"
-          gpg-private-key:
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "21"
-          gpg-private-key: null
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "21"
-          gpg-private-key: ""
-`
+    fixture +
+      workflowSteps([
+        ["pnpm/setup@v3", "CACHE: false", "dest: ~/setup-pnpm"],
+        ["pnpm/setup@v3", "cache: false"],
+        ["actions/checkout@v7", "FETCH-DEPTH: 1"],
+        [
+          "actions/checkout@v7",
+          "fetch-depth: 1.0000000000000002",
+          "sparse-checkout:",
+          'filter: ""'
+        ],
+        [
+          "actions/setup-java@v6",
+          "distribution: temurin",
+          'java-version: "21"',
+          "gpg-private-key:"
+        ],
+        [
+          "actions/setup-java@v6",
+          "distribution: temurin",
+          'java-version: "21"',
+          "gpg-private-key: null"
+        ],
+        [
+          "actions/setup-java@v6",
+          "distribution: temurin",
+          'java-version: "21"',
+          'gpg-private-key: ""'
+        ]
+      ])
   );
   const rejected = runWorkflowCheck();
   assert.ifError(rejected.error);
@@ -286,18 +248,24 @@ const issueFormFixture = (t: TestContext) => {
   return root;
 };
 
+const assertValidationCommand = (
+  result: SpawnSyncReturns<string>,
+  stdout: string,
+  stderr = ""
+) => {
+  assert.ifError(result.error);
+  assert.equal(result.status, stderr ? 1 : 0, result.stderr);
+  assert.equal(result.stdout, stdout);
+  assert.equal(result.stderr, stderr);
+};
+
 const assertIssueFormCases = (root: string, cases: [string, string][]) => {
   for (const [content, diagnostic] of cases) {
     writeFileSync(path.join(root, issueFormPath), content);
-    const result = runValidation(root, "issue-forms.ts");
-    assert.equal(result.status, diagnostic === "" ? 0 : 1, result.stderr);
-    assert.equal(
-      result.stdout,
-      diagnostic === "" ? "Validated 1 GitHub issue forms.\n" : ""
-    );
-    assert.equal(
-      result.stderr,
-      diagnostic === "" ? "" : `${issueFormPath}:${diagnostic}\n`
+    assertValidationCommand(
+      runValidation(root, "issue-forms.ts"),
+      diagnostic ? "" : "Validated 1 GitHub issue forms.\n",
+      diagnostic ? `${issueFormPath}:${diagnostic}\n` : ""
     );
   }
 };
@@ -321,11 +289,9 @@ await test("issue form command reports invalid input and duplicate names from di
     path.join(root, duplicatePath),
     validIssueForm.replace("name: Bug report", "name: BUG REPORT")
   );
-  const duplicate = runValidation(root, "issue-forms.ts");
-  assert.equal(duplicate.status, 1);
-  assert.equal(duplicate.stdout, "");
-  assert.equal(
-    duplicate.stderr,
+  assertValidationCommand(
+    runValidation(root, "issue-forms.ts"),
+    "",
     `${duplicatePath}: top-level name must be unique across issue forms.\n`
   );
 });
@@ -350,10 +316,6 @@ ${value}`,
   ]);
 });
 
-/**
- * @param t Test lifecycle.
- * @returns Root of the relocated plugin.
- */
 const copyPluginPackage = (t: TestContext): string => {
   const root = copyValidation(t);
   for (const filename of [
@@ -381,6 +343,10 @@ const copyPluginPackage = (t: TestContext): string => {
   return root;
 };
 
+const validateAcrossHosts = (version: unknown, claude = version) => {
+  validatePluginVersions(version, claude, version, version);
+};
+
 await test("release versions enforce padded calendar dates and unpadded daily sequences", () => {
   for (const version of [
     "2026.11.27-1",
@@ -392,7 +358,7 @@ await test("release versions enforce padded calendar dates and unpadded daily se
     "2027.01.01-1"
   ]) {
     assert.doesNotThrow(() => {
-      validatePluginVersions(version, version, version, version);
+      validateAcrossHosts(version);
     });
   }
   for (const { versions, message } of [
@@ -433,31 +399,22 @@ await test("release versions enforce padded calendar dates and unpadded daily se
     for (const version of versions) {
       assert.throws(
         () => {
-          validatePluginVersions(version, version, version, version);
+          validateAcrossHosts(version);
         },
         { message }
       );
     }
   }
+  const valid = "2026.10.30-6";
   assert.throws(
     () => {
-      validatePluginVersions(
-        "2026.10.30-6",
-        "2026.10.30-7",
-        "2026.10.30-6",
-        "2026.10.30-6"
-      );
+      validateAcrossHosts(valid, "2026.10.30-7");
     },
     { message: "Native plugin versions must match across all hosts." }
   );
   assert.throws(
     () => {
-      validatePluginVersions(
-        "2026.10.30-6",
-        "2026.1030-5",
-        "2026.10.30-6",
-        "2026.10.30-6"
-      );
+      validateAcrossHosts(valid, "2026.1030-5");
     },
     {
       message:
@@ -467,135 +424,105 @@ await test("release versions enforce padded calendar dates and unpadded daily se
 });
 
 await test("plugin command validates canonical identity, catalogs, and release metadata", async (t) => {
-  const cases: [string, Record<string, unknown>, string][] = [
-    [".codex-plugin/plugin.json", {}, ""],
+  const codex = ".codex-plugin/plugin.json";
+  const claude = ".claude-plugin/plugin.json";
+  const cursor = ".cursor-plugin/plugin.json";
+  const claudeCatalog = ".claude-plugin/marketplace.json";
+  const cursorCatalog = ".cursor-plugin/marketplace.json";
+  const openaiCatalog = ".agents/plugins/marketplace.json";
+  const otherHooks = "./hooks/claude-hooks.json";
+  const openaiGit = { repo: "ririnto/workgraph", source: "github" };
+  const openaiLocal = { path: "./", source: "local" };
+  const required = { authentication: "ON_INSTALL", installation: "REQUIRED" };
+  const plugin = { name: "workgraph", source: "./" };
+  const conventional = "node hooks/inject-context.ts";
+  const shape = "must use a ./-prefixed package path without traversal.";
+  const codexFields: [Record<string, unknown>, string][] = [
     [
-      ".codex-plugin/plugin.json",
       { $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json" },
-      "Codex native manifest must omit the schema field."
+      "native manifest must omit the schema field."
     ],
     [
-      ".codex-plugin/plugin.json",
       { extensions: { "com.openai": { hooks: "./hooks/codex-hooks.json" } } },
-      "Codex manifest must contain only supported native fields."
+      "manifest must contain only supported native fields."
     ],
+    [{ name: "work--graph" }, "manifest must contain a valid plugin name."],
+    [{ author: "ririnto" }, "author must contain valid author metadata."],
+    [{ hooks: "../hooks.json" }, `hooks ${shape}`],
+    [{ hooks: "./skills" }, "hooks must resolve to a file."],
+    [{ hooks: otherHooks }, "hooks must select ./hooks/codex-hooks.json."],
+    [{ skills: "./hooks" }, "skills must select the shared skills directory."]
+  ];
+  const cases: [string, Record<string, unknown>, string][] = [
+    [codex, {}, ""],
+    ...codexFields.map(
+      ([patch, detail]): [string, Record<string, unknown>, string] => [
+        codex,
+        patch,
+        `Codex ${detail}`
+      ]
+    ),
     [
-      ".codex-plugin/plugin.json",
-      { name: "work--graph" },
-      "Codex manifest must contain a valid plugin name."
-    ],
-    [
-      ".codex-plugin/plugin.json",
-      { author: "ririnto" },
-      "Codex author must contain valid author metadata."
-    ],
-    [
-      ".codex-plugin/plugin.json",
-      { hooks: "../hooks.json" },
-      "Codex hooks must use a ./-prefixed package path without traversal."
-    ],
-    [
-      ".codex-plugin/plugin.json",
-      { hooks: "./skills" },
-      "Codex hooks must resolve to a file."
-    ],
-    [
-      ".codex-plugin/plugin.json",
-      { hooks: "./hooks/claude-hooks.json" },
-      "Codex hooks must select ./hooks/codex-hooks.json."
-    ],
-    [
-      ".codex-plugin/plugin.json",
-      { skills: "./hooks" },
-      "Codex skills must select the shared skills directory."
-    ],
-    [
-      ".claude-plugin/plugin.json",
+      claude,
       { name: "different-plugin" },
       "Codex and Claude name metadata must match."
     ],
+    [claude, { skills: "../skills" }, `Claude skills ${shape}`],
     [
-      ".claude-plugin/plugin.json",
-      { skills: "../skills" },
-      "Claude skills must use a ./-prefixed package path without traversal."
-    ],
-    [
-      ".cursor-plugin/plugin.json",
+      cursor,
       { version: "2026.10.31-1" },
       "Native plugin versions must match across all hosts."
     ],
     [
-      ".cursor-plugin/plugin.json",
-      { hooks: "./hooks/claude-hooks.json" },
+      cursor,
+      { hooks: otherHooks },
       "Cursor hooks must select ./hooks/skills-only.json."
     ],
     [
       "hooks/skills-only.json",
-      {
-        hooks: { sessionStart: [{ command: "node hooks/inject-context.ts" }] }
-      },
+      { hooks: { sessionStart: [{ command: conventional }] } },
       "Skills-only hook configuration must contain no handlers."
     ],
     [
-      ".claude-plugin/marketplace.json",
+      claudeCatalog,
       { version: "1.0.0" },
       "Claude marketplace manifest must omit the version field."
     ],
     [
-      ".claude-plugin/marketplace.json",
-      {
-        plugins: [{ name: "workgraph", source: "./", version: "2026.11.27-1" }]
-      },
+      claudeCatalog,
+      { plugins: [{ ...plugin, version: "2026.11.27-1" }] },
       "Claude marketplace plugin version must match the native manifest version."
     ],
     [
-      ".cursor-plugin/marketplace.json",
-      { plugins: [{ name: "workgraph", source: "./" }] },
+      cursorCatalog,
+      { plugins: [plugin] },
       "Cursor marketplace plugin version must match the native manifest version."
     ],
     [
-      ".agents/plugins/marketplace.json",
+      openaiCatalog,
       { metadata: { version: "1.0.0" } },
       "OpenAI marketplace manifest must omit the version field."
     ],
     [
-      ".agents/plugins/marketplace.json",
-      {
-        plugins: [
-          {
-            name: "workgraph",
-            source: { repo: "ririnto/workgraph", source: "github" }
-          }
-        ]
-      },
+      openaiCatalog,
+      { plugins: [{ name: plugin.name, source: openaiGit }] },
       "OpenAI marketplace must use a local plugin source."
     ],
     [
-      ".agents/plugins/marketplace.json",
+      openaiCatalog,
       {
-        plugins: [
-          {
-            name: "workgraph",
-            policy: { authentication: "ON_INSTALL", installation: "REQUIRED" },
-            source: { path: "./", source: "local" }
-          }
-        ]
+        plugins: [{ name: plugin.name, policy: required, source: openaiLocal }]
       },
       "OpenAI marketplace must preserve user-controlled installation policy."
     ],
     [
-      ".cursor-plugin/marketplace.json",
-      { plugins: [{ name: "workgraph", source: "./skills" }] },
+      cursorCatalog,
+      { plugins: [{ ...plugin, source: "./skills" }] },
       "Cursor marketplace source must select the canonical plugin root."
     ],
     [
-      ".cursor-plugin/marketplace.json",
-      {
-        plugins: [
-          { name: "workgraph", source: "./" },
-          { name: "workgraph", source: "./" }
-        ]
-      },
+      cursorCatalog,
+      { plugins: [plugin, plugin] },
       "Cursor marketplace must list Workgraph once under the matching marketplace name."
     ],
     [
@@ -626,17 +553,12 @@ await test("plugin command validates canonical identity, catalogs, and release m
             manifestPath,
             JSON.stringify({ ...manifest, ...patch })
           );
-          const result = runValidation(root, "plugin-version.ts");
-          assert.equal(result.status, diagnostic === "" ? 0 : 1, result.stderr);
-          assert.equal(
-            result.stdout,
-            diagnostic === "" ? pluginPackageSuccess : ""
-          );
-          assert.equal(
-            result.stderr,
-            diagnostic === ""
-              ? ""
-              : `Plugin version validation failed: ${diagnostic}\n`
+          assertValidationCommand(
+            runValidation(root, "plugin-version.ts"),
+            diagnostic ? "" : pluginPackageSuccess,
+            diagnostic
+              ? `Plugin version validation failed: ${diagnostic}\n`
+              : ""
           );
         } finally {
           writeFileSync(manifestPath, original);
@@ -663,10 +585,9 @@ await test("plugin command rejects shadowing manifests and conventional hook dis
   for (const [filename, content] of files) {
     const file = path.join(root, filename);
     writeFileSync(file, JSON.stringify(content));
-    const result = runValidation(root, "plugin-version.ts");
-    assert.equal(result.status, 1);
-    assert.equal(
-      result.stderr,
+    assertValidationCommand(
+      runValidation(root, "plugin-version.ts"),
+      "",
       `Plugin version validation failed: Remove ${filename}; native manifests must select the host-specific hooks.\n`
     );
     rmSync(file);
@@ -684,10 +605,9 @@ await test("plugin command rejects escaping package symlinks", (t) => {
   const bundledHooks = path.join(root, "hooks/codex-hooks.json");
   rmSync(bundledHooks);
   symlinkSync(outsideHooks, bundledHooks);
-  const escaped = runValidation(root, "plugin-version.ts");
-  assert.equal(escaped.status, 1);
-  assert.equal(
-    escaped.stderr,
+  assertValidationCommand(
+    runValidation(root, "plugin-version.ts"),
+    "",
     "Plugin version validation failed: Codex hooks must resolve inside the plugin root.\n"
   );
 });
@@ -706,17 +626,15 @@ await test("validation entrypoints execute from unrelated directories through re
     );
     const alias = path.join(root, filename);
     symlinkSync(source, alias, "file");
-    const results = [source, alias].map((entrypoint) =>
-      spawnSync(process.execPath, [entrypoint], {
-        cwd: root,
-        encoding: "utf-8",
-        timeout: 5000
-      })
-    );
-    for (const result of results) {
-      assert.equal(result.status, 0, result.stderr);
-      assert.equal(result.stderr, "");
-      assert.equal(result.stdout, expected);
+    for (const entrypoint of [source, alias]) {
+      assertValidationCommand(
+        spawnSync(process.execPath, [entrypoint], {
+          cwd: root,
+          encoding: "utf-8",
+          timeout: 5000
+        }),
+        expected
+      );
     }
   }
 });

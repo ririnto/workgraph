@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
-  cpSync,
+  copyFileSync,
   mkdirSync,
   mkdtempSync,
   rmSync,
@@ -12,102 +12,32 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
-import { fileURLToPath } from "node:url";
 
 import { validateSkillContent } from "../scripts/skill-metadata.ts";
 
-const skillContent = (
-  fields = "name: sample-skill\ndescription: Use for the sample task.\ndisable-model-invocation: true",
-  body = "Run the sample task.\n"
-) => `---\n${fields}\n---\n${body}`;
-
-/**
- * @param t Test lifecycle.
- * @returns Relocated validator and plugin root.
- */
-const metadataFixture = (
-  t: TestContext
-): { entrypoint: string; root: string } => {
-  const temporary = mkdtempSync(
-    path.join(tmpdir(), "workgraph-skill-metadata-")
-  );
-  t.after(() => {
-    rmSync(temporary, { force: true, recursive: true });
-  });
-  const root = path.join(temporary, "plugin");
-  const source = fileURLToPath(
-    new URL("../scripts/skill-metadata.ts", import.meta.url)
-  );
-  const entrypoint = path.join(root, "scripts/skill-metadata.ts");
-  mkdirSync(path.dirname(entrypoint), { recursive: true });
-  cpSync(source, entrypoint);
-  symlinkSync(
-    fileURLToPath(new URL("../node_modules", import.meta.url)),
-    path.join(root, "node_modules")
-  );
-  return { entrypoint, root };
-};
-
-/**
- * @param filename Entrypoint.
- * @param diagnostic Expected stderr.
- * @param count Expected skill count.
- */
-const assertMetadataCommand = (
-  filename: string,
-  diagnostic = "",
-  count = 1
-) => {
-  const result = spawnSync(process.execPath, [filename], {
-    cwd: tmpdir(),
-    encoding: "utf-8",
-    timeout: 5000
-  });
-  assert.ifError(result.error);
-  assert.equal(result.status, diagnostic === "" ? 0 : 1, result.stderr);
-  assert.equal(result.stderr, diagnostic);
-  assert.equal(
-    result.stdout,
-    diagnostic === "" ? `Validated ${count} skill metadata files.\n` : ""
-  );
-};
-
-const policyContent = "policy:\n  allow_implicit_invocation: false\n";
-const missingSkill = "skill file must be readable.";
-const wrongName = "name must match its parent directory.";
-const sampleFields = "name: sample-skill\ndescription: Task.";
+const sample = "sample-skill";
 const disabled = "disable-model-invocation: true";
-const namedSkill = (name: string) =>
-  skillContent(
-    `name: ${JSON.stringify(name)}\ndescription: Task.\n${disabled}`
-  );
-
-const writePolicy = (directory: string) => {
-  mkdirSync(path.join(directory, "agents"), { recursive: true });
-  writeFileSync(path.join(directory, "agents/openai.yaml"), policyContent);
-};
-
-const assertMetadataCases = (
-  entrypoint: string,
-  filename: string,
-  source: string,
-  cases: [string | null, string][],
-  count = 1
+const fields = `name: ${sample}\ndescription: Task.`;
+const skill = (
+  yaml = `${fields}\n${disabled}`,
+  body = "Run the sample task.\n"
+) => `---\n${yaml}\n---\n${body}`;
+const nameFields = (name: string) =>
+  `name: ${JSON.stringify(name)}\ndescription: Task.\n${disabled}`;
+const check = (
+  content: string,
+  diagnostic = "",
+  directory = sample,
+  source = "<skill>"
 ) => {
-  for (const [content, diagnostic] of cases) {
-    if (content !== null) {
-      writeFileSync(filename, content);
-    }
-    assertMetadataCommand(
-      entrypoint,
-      diagnostic && `${source}: ${diagnostic}\n`,
-      count
-    );
-  }
+  assert.deepEqual(
+    validateSkillContent(content, directory, source),
+    diagnostic ? [`${source}: ${diagnostic}`] : []
+  );
 };
 
 await test("skill metadata accepts standard fields and host extensions", () => {
-  const content = skillContent(`name: sample-skill
+  const content = skill(`name: sample-skill
 description: >-
   Use for the sample task
   with its supplied inputs.
@@ -118,56 +48,30 @@ metadata:
   author: Sample maintainer
   version: "1.0"
 argument-hint: "[goal]"
-disable-model-invocation: true
+${disabled}
 user-invocable: true`);
-  assert.deepEqual(validateSkillContent(content, "sample-skill"), []);
-  assert.deepEqual(
-    validateSkillContent(
-      `\uFEFF${content.replaceAll("\n", "\r\n")}`,
-      "sample-skill"
-    ),
-    []
-  );
+  check(content);
+  check(`\uFEFF${content.replaceAll("\n", "\r\n")}`);
 });
 
+const wrongName = "name must match its parent directory.";
+
 await test("skill metadata checks required fields and directory identity", () => {
-  for (const [fields, directory, diagnostic] of [
-    ["description: Task.", "sample-skill", "name must be a non-empty string."],
-    [
-      "name: sample-skill",
-      "sample-skill",
-      "description must be a non-empty string."
-    ],
-    [
-      "name: 123\ndescription: Task.",
-      "123",
-      "name must be a non-empty string."
-    ],
-    [
-      "name: sample-skill\ndescription: false",
-      "sample-skill",
-      "description must be a non-empty string."
-    ],
-    [
-      "name: sample-skill\ndescription: '  '",
-      "sample-skill",
-      "description must be a non-empty string."
-    ],
-    [
-      "name: sample-skill\ndescription: Task.",
-      "different",
-      "name must match its parent directory."
-    ],
-    ["name: Sample\ndescription: Task.", "Sample", "name must be lowercase."],
-    ["name: НАВЫК\ndescription: Task.", "НАВЫК", "name must be lowercase."]
-  ]) {
-    assert.deepEqual(
-      validateSkillContent(
-        skillContent(`${fields}\ndisable-model-invocation: true`),
-        directory
-      ),
-      [`<skill>: ${diagnostic}`]
-    );
+  const missingName = "name must be a non-empty string.";
+  const missingDescription = "description must be a non-empty string.";
+  const lowercase = "name must be lowercase.";
+  const cases: [string, string, string][] = [
+    ["description: Task.", sample, missingName],
+    [`name: ${sample}`, sample, missingDescription],
+    ["name: 123\ndescription: Task.", "123", missingName],
+    [`name: ${sample}\ndescription: false`, sample, missingDescription],
+    [`name: ${sample}\ndescription: '  '`, sample, missingDescription],
+    [fields, "different", wrongName],
+    ["name: Sample\ndescription: Task.", "Sample", lowercase],
+    ["name: НАВЫК\ndescription: Task.", "НАВЫК", lowercase]
+  ];
+  for (const [yaml, directory, diagnostic] of cases) {
+    check(skill(`${yaml}\n${disabled}`), diagnostic, directory);
   }
   for (const name of [
     "-sample",
@@ -178,288 +82,259 @@ await test("skill metadata checks required fields and directory identity", () =>
     "sample/skill",
     "sample😀"
   ]) {
-    const errors = validateSkillContent(
-      skillContent(
-        `name: ${JSON.stringify(name)}\ndescription: Task.\ndisable-model-invocation: true`
-      ),
+    check(
+      skill(nameFields(name)),
+      "name must contain letters or numbers separated by single hyphens.",
       name
     );
-    assert.deepEqual(errors, [
-      "<skill>: name must contain letters or numbers separated by single hyphens."
-    ]);
   }
 });
 
 await test("skill metadata counts and normalizes Unicode characters", () => {
+  const longestName = "𐐨".repeat(64);
   for (const [name, directory] of [
     ["技能", "技能"],
     ["мой-навык", "мой-навык"],
     ["cafe\u0301", "café"],
     ["ｓａｍｐｌｅ", "sample"],
-    ["𐐨".repeat(64), "𐐨".repeat(64)]
+    [longestName, longestName]
   ]) {
-    assert.deepEqual(
-      validateSkillContent(
-        skillContent(
-          `name: ${name}\ndescription: Task.\ndisable-model-invocation: true`
-        ),
-        directory
-      ),
-      []
-    );
+    check(skill(nameFields(name)), "", directory);
   }
-  const boundaries: [string, number, string, string][] = [
-    ["name", 64, "𐐨", "𐐨".repeat(64)],
-    ["description", 1024, "😀", "sample-skill"],
-    ["compatibility", 500, "😀", "sample-skill"]
+  const boundaries: [string, number, string][] = [
+    ["name", 64, "𐐨"],
+    ["description", 1024, "😀"],
+    ["compatibility", 500, "😀"]
   ];
-  for (const [key, limit, value, directory] of boundaries) {
-    const defaults = {
-      description: "Use for the sample task.",
-      "disable-model-invocation": true,
-      name: directory
-    };
-    const fields: Record<string, string | boolean> = {
-      ...defaults,
-      [key]: value.repeat(limit)
-    };
-    assert.deepEqual(
-      validateSkillContent(skillContent(JSON.stringify(fields)), directory),
-      []
-    );
-    fields[key] = value.repeat(limit + 1);
-    assert.deepEqual(
-      validateSkillContent(
-        skillContent(JSON.stringify(fields)),
-        key === "name" ? value.repeat(limit + 1) : directory
-      ),
-      [`<skill>: ${key} must contain at most ${limit} characters.`]
-    );
+  for (const [key, limit, value] of boundaries) {
+    for (const extra of [0, 1]) {
+      const field = value.repeat(limit + extra);
+      const directory = key === "name" ? field : sample;
+      const yaml = JSON.stringify({
+        name: sample,
+        description: "Task.",
+        "disable-model-invocation": true,
+        [key]: field
+      });
+      check(
+        skill(yaml),
+        extra ? `${key} must contain at most ${limit} characters.` : "",
+        directory
+      );
+    }
   }
 });
 
 await test("portable skill prompts fit Codex's complete-file byte budget", () => {
-  const source = skillContent();
-  const boundary = source + "x".repeat(8000 - source.length);
-  const unicodeBoundary = `${boundary.slice(0, -2)}é`;
-  for (const content of [boundary, unicodeBoundary]) {
-    assert.deepEqual(validateSkillContent(content, "sample-skill"), []);
-  }
+  const source = skill();
+  const ascii = source + "x".repeat(8000 - source.length);
+  const unicode = `${ascii.slice(0, -2)}é`;
+  check(ascii);
+  check(unicode);
   for (const content of [
-    `${boundary}x`,
-    `${unicodeBoundary}x`,
-    `\uFEFF${boundary}`,
-    boundary.replaceAll("\n", "\r\n")
+    `${ascii}x`,
+    `${unicode}x`,
+    `\uFEFF${ascii}`,
+    ascii.replaceAll("\n", "\r\n")
   ]) {
-    assert.deepEqual(validateSkillContent(content, "sample-skill"), [
-      "<skill>: complete file must fit Codex's 8000-byte portable skill prompt limit."
-    ]);
+    check(
+      content,
+      "complete file must fit Codex's 8000-byte portable skill prompt limit."
+    );
   }
 });
 
 await test("skill metadata rejects invalid optional field types", () => {
-  for (const [extra, diagnostic] of [
-    ["compatibility: false", "compatibility must be a non-empty string."],
-    ["compatibility: ''", "compatibility must be a non-empty string."],
-    ["license: null", "license must be a string."],
-    ["allowed-tools:\n  - Read", "allowed-tools must be a string."],
-    ["metadata: []", "metadata must be a mapping with string values."],
-    ["metadata: 2026-10-30", "metadata must be a mapping with string values."],
+  const cases: [string, string[], string][] = [
+    ["compatibility", ["false", "''"], "a non-empty string"],
+    ["license", ["null"], "a string"],
+    ["allowed-tools", ["\n  - Read"], "a string"],
     [
-      "metadata:\n  version: 1",
-      "metadata must be a mapping with string values."
-    ],
-    [
-      "metadata:\n  nested:\n    value: text",
-      "metadata must be a mapping with string values."
+      "metadata",
+      ["[]", "2026-10-30", "\n  version: 1", "\n  nested:\n    value: text"],
+      "a mapping with string values"
     ]
-  ]) {
-    const content = skillContent(`${sampleFields}\n${disabled}\n${extra}`);
-    assert.deepEqual(validateSkillContent(content, "sample-skill"), [
-      `<skill>: ${diagnostic}`
-    ]);
+  ];
+  for (const [key, values, type] of cases) {
+    for (const value of values) {
+      check(
+        skill(`${fields}\n${disabled}\n${key}: ${value}`),
+        `${key} must be ${type}.`
+      );
+    }
   }
 });
 
 await test("skill metadata blocks model invocation and keeps user invocation on", () => {
-  for (const [key, diagnostic] of [
-    ["disable-model-invocation", "must be true."],
-    ["user-invocable", "must keep the skill user-invocable."]
+  const model = "disable-model-invocation";
+  const user = "user-invocable";
+  for (const [key, yaml, error] of [
+    [model, fields, "must be true."],
+    [user, `${fields}\n${disabled}`, "must keep the skill user-invocable."]
   ]) {
-    const requiredFields =
-      key === "user-invocable" ? `${sampleFields}\n${disabled}` : sampleFields;
-    for (const { values, expected } of [
-      { values: ["true", "YES", "On", "1", '"true"'], expected: [] },
-      {
-        values: ["false", "NO", "Off", "0", "null", "[]"],
-        expected: [`<skill>: ${key} ${diagnostic}`]
-      }
-    ]) {
-      for (const value of values) {
-        assert.deepEqual(
-          validateSkillContent(
-            skillContent(`${requiredFields}\n${key}: ${value}`),
-            "sample-skill"
-          ),
-          expected
-        );
-      }
+    for (const value of ["true", "YES", "On", "1", '"true"']) {
+      check(skill(`${yaml}\n${key}: ${value}`));
+    }
+    for (const value of ["false", "NO", "Off", "0", "null", "[]"]) {
+      check(skill(`${yaml}\n${key}: ${value}`), `${key} ${error}`);
     }
   }
-  assert.deepEqual(
-    validateSkillContent(skillContent(sampleFields), "sample-skill"),
-    ["<skill>: disable-model-invocation must be true."]
-  );
+  check(skill(fields), `${model} must be true.`);
 });
 
 await test("skill metadata rejects malformed frontmatter and empty bodies", () => {
   for (const content of [
-    "name: sample-skill\ndescription: Task.\n",
-    "---\nname: sample-skill\ndescription: Task.\n",
+    `${fields}\n`,
+    `---\n${fields}\n`,
     "\n---\nname: sample-skill\n---\nBody.\n"
   ]) {
-    assert.deepEqual(validateSkillContent(content, "sample-skill"), [
-      "<skill>: skill must start with closed YAML frontmatter."
-    ]);
+    check(content, "skill must start with closed YAML frontmatter.");
   }
-  assert.deepEqual(validateSkillContent(skillContent(""), "sample-skill"), [
-    "<skill>: frontmatter must contain valid YAML."
-  ]);
-  for (const fields of ["[]", "2026-10-30", "- item"]) {
-    assert.deepEqual(
-      validateSkillContent(skillContent(fields), "sample-skill"),
-      ["<skill>: frontmatter must be a YAML mapping."]
-    );
+  const invalidYaml = "frontmatter must contain valid YAML.";
+  check(skill(""), invalidYaml);
+  for (const yaml of ["[]", "2026-10-30", "- item"]) {
+    check(skill(yaml), "frontmatter must be a YAML mapping.");
   }
-  const invalidYaml: [string, number][] = [
+  const cases: [string, number][] = [
     ["name: [", 2],
     ["name: sample-skill\nname: different\ndescription: Task.", 3],
-    [
-      "name: sample-skill\ndescription: Task.\nmetadata:\n  key: one\n  key: two",
-      6
-    ]
+    [`${fields}\nmetadata:\n  key: one\n  key: two`, 6]
   ];
-  for (const [fields, line] of invalidYaml) {
-    const errors = validateSkillContent(
-      skillContent(fields),
-      "sample-skill",
-      "fixture/SKILL.md"
+  for (const [yaml, line] of cases) {
+    assert.deepEqual(
+      validateSkillContent(skill(yaml), sample, "fixture/SKILL.md"),
+      [`fixture/SKILL.md:${line}: ${invalidYaml}`]
     );
-    assert.deepEqual(errors, [
-      `fixture/SKILL.md:${line}: frontmatter must contain valid YAML.`
-    ]);
   }
-  assert.deepEqual(
-    validateSkillContent(skillContent(undefined, " \n\t"), "sample-skill"),
-    ["<skill>: skill body must contain text."]
-  );
+  check(skill(undefined, " \n\t"), "skill body must contain text.");
 });
 
-await test("skill metadata command resolves its own checkout", (t) => {
-  const { entrypoint, root } = metadataFixture(t);
-  const directory = path.join(root, "skills/sample-skill");
-  writePolicy(directory);
-  const alias = path.join(root, "validate.ts");
-  symlinkSync(entrypoint, alias, "file");
-  assertMetadataCases(
-    entrypoint,
-    path.join(directory, "SKILL.md"),
-    "skills/sample-skill/SKILL.md",
-    [
-      [null, missingSkill],
-      [namedSkill("different"), wrongName],
-      ...[" sample-skill", "sample-skill ", " sample-skill "].map(
-        (name): [string, string] => [
-          namedSkill(name),
-          "name must not have leading or trailing whitespace."
-        ]
-      ),
-      [skillContent(), ""]
-    ]
+const policy = "agents/openai.yaml";
+const policyBody = "policy:\n  allow_implicit_invocation: false\n";
+const packageSkill = `skills/${sample}`;
+const missing = "skill file must be readable.";
+const entry = "scripts/skill-metadata.ts";
+
+const write = (root: string, file: string, content: string) => {
+  const name = path.join(root, file);
+  mkdirSync(path.dirname(name), { recursive: true });
+  writeFileSync(name, content);
+};
+
+const fixture = (t: TestContext) => {
+  const temporary = mkdtempSync(
+    path.join(tmpdir(), "workgraph-skill-metadata-")
   );
-  assertMetadataCommand(alias);
+  t.after(() => {
+    rmSync(temporary, { recursive: true, force: true });
+  });
+  const root = path.join(temporary, "plugin");
+  const source = path.join(root, entry);
+  mkdirSync(path.dirname(source), { recursive: true });
+  copyFileSync(new URL(`../${entry}`, import.meta.url), source);
+  symlinkSync(
+    path.resolve(import.meta.dirname, "../node_modules"),
+    path.join(root, "node_modules")
+  );
+  const run = (stderr = "", count = 1, filename = source) => {
+    const result = spawnSync(process.execPath, [filename], {
+      cwd: tmpdir(),
+      encoding: "utf-8",
+      timeout: 5000
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, stderr ? 1 : 0, result.stderr);
+    assert.equal(result.stderr, stderr);
+    assert.equal(
+      result.stdout,
+      stderr ? "" : `Validated ${count} skill metadata files.\n`
+    );
+  };
+  return { root, source, run };
+};
+
+await test("skill metadata command resolves its own checkout", (t) => {
+  const { root, source, run } = fixture(t);
+  const file = `${packageSkill}/SKILL.md`;
+  write(root, `${packageSkill}/${policy}`, policyBody);
+  const alias = path.join(root, "validate.ts");
+  symlinkSync(source, alias);
+  run(`${file}: ${missing}\n`);
+  write(root, file, skill(nameFields("different")));
+  run(`${file}: ${wrongName}\n`);
+  for (const name of [" sample-skill", "sample-skill ", " sample-skill "]) {
+    write(root, file, skill(nameFields(name)));
+    run(`${file}: name must not have leading or trailing whitespace.\n`);
+  }
+  write(root, file, skill());
+  run();
+  run("", 1, alias);
 });
 
 await test("skill metadata command requires a Codex invocation policy", (t) => {
-  const { entrypoint, root } = metadataFixture(t);
-  const directory = path.join(root, "skills/sample-skill");
-  mkdirSync(path.join(directory, "agents"), { recursive: true });
-  writeFileSync(path.join(directory, "SKILL.md"), skillContent());
-  const policy = path.join(directory, "agents/openai.yaml");
-  assertMetadataCases(
-    entrypoint,
-    policy,
-    "skills/sample-skill/agents/openai.yaml",
-    [
-      [null, "policy file must be readable."],
-      ["policy: [", "policy file must contain valid YAML."],
-      ["policy: {}", "policy.allow_implicit_invocation must be false."],
-      [
-        "policy:\n  allow_implicit_invocation: true",
-        "policy.allow_implicit_invocation must be false."
-      ],
-      [policyContent.trimEnd(), ""]
-    ]
-  );
+  const { root, run } = fixture(t);
+  const filename = `${packageSkill}/${policy}`;
+  write(root, `${packageSkill}/SKILL.md`, skill());
+  mkdirSync(path.dirname(path.join(root, filename)), { recursive: true });
+  run(`${filename}: policy file must be readable.\n`);
+  const wrongPolicy = "policy.allow_implicit_invocation must be false.";
+  for (const [content, diagnostic] of [
+    ["policy: [", "policy file must contain valid YAML."],
+    ["policy: {}", wrongPolicy],
+    ["policy:\n  allow_implicit_invocation: true", wrongPolicy],
+    [policyBody.trimEnd(), ""]
+  ]) {
+    write(root, filename, content);
+    run(diagnostic && `${filename}: ${diagnostic}\n`);
+  }
 });
 
 await test("skill metadata command validates internal links by their alias", (t) => {
-  const { entrypoint, root } = metadataFixture(t);
-  const directory = path.join(root, "bundled/reference");
-  const ordinary = path.join(root, "skills/ordinary");
-  writePolicy(directory);
-  writePolicy(ordinary);
-  writeFileSync(path.join(ordinary, "SKILL.md"), namedSkill("ordinary"));
-  symlinkSync("../bundled/reference", path.join(root, "skills/sample-skill"));
-  writeFileSync(path.join(root, "bundled/notes.md"), "Supporting notes.\n");
+  const { root, run } = fixture(t);
+  const bundled = "bundled/reference";
+  const file = `${packageSkill}/SKILL.md`;
+  write(root, `${bundled}/${policy}`, policyBody);
+  write(root, `skills/ordinary/${policy}`, policyBody);
+  write(root, "skills/ordinary/SKILL.md", skill(nameFields("ordinary")));
+  write(root, "bundled/notes.md", "Supporting notes.\n");
+  symlinkSync("../bundled/reference", path.join(root, packageSkill));
   symlinkSync("../bundled/notes.md", path.join(root, "skills/notes.md"));
-  assertMetadataCases(
-    entrypoint,
-    path.join(directory, "SKILL.md"),
-    "skills/sample-skill/SKILL.md",
-    [
-      [null, missingSkill],
-      [skillContent(), ""],
-      [namedSkill("reference"), wrongName]
-    ],
-    2
-  );
+  run(`${file}: ${missing}\n`, 2);
+  write(root, `${bundled}/SKILL.md`, skill());
+  run("", 2);
+  write(root, `${bundled}/SKILL.md`, skill(nameFields("reference")));
+  run(`${file}: ${wrongName}\n`, 2);
 });
 
 await test("skill metadata command rejects paths outside its plugin root", (t) => {
-  for (const source of [
-    "skills",
-    "skills/sample-skill",
-    "skills/sample-skill/SKILL.md"
-  ]) {
-    const { entrypoint, root } = metadataFixture(t);
+  const file = `${packageSkill}/SKILL.md`;
+  const policyFile = `${packageSkill}/${policy}`;
+  const escapes = ": path must resolve inside the plugin root.\n";
+  for (const source of ["skills", packageSkill, file]) {
+    const { root, run } = fixture(t);
     const outside = path.join(root, "../plugin-sibling");
-    const target = path.join(outside, source);
-    const directory = path.join(outside, "skills/sample-skill");
-    writePolicy(directory);
-    writeFileSync(path.join(directory, "SKILL.md"), skillContent());
+    write(outside, file, skill());
+    write(outside, policyFile, policyBody);
     const alias = path.join(root, source);
     mkdirSync(path.dirname(alias), { recursive: true });
-    symlinkSync(target, alias);
-    if (source.endsWith("SKILL.md")) {
-      writePolicy(path.join(root, "skills/sample-skill"));
+    symlinkSync(path.join(outside, source), alias);
+    if (source === file) {
+      write(root, policyFile, policyBody);
     }
-    assertMetadataCommand(
-      entrypoint,
-      `${source}: path must resolve inside the plugin root.\n${source === "skills/sample-skill" ? "skills/sample-skill/agents/openai.yaml: path must resolve inside the plugin root.\n" : ""}`
+    run(
+      source + escapes + (source === packageSkill ? policyFile + escapes : "")
     );
   }
 });
 
 await test("skill metadata command rejects unreadable linked skill files", (t) => {
-  const { entrypoint, root } = metadataFixture(t);
-  const directory = path.join(root, "skills/sample-skill");
-  writePolicy(directory);
-  const filename = path.join(directory, "SKILL.md");
+  const { root, run } = fixture(t);
+  write(root, `${packageSkill}/${policy}`, policyBody);
+  const file = `${packageSkill}/SKILL.md`;
+  const filename = path.join(root, file);
   symlinkSync("missing.md", filename);
-  const diagnostic = `skills/sample-skill/SKILL.md: ${missingSkill}\n`;
-  assertMetadataCommand(entrypoint, diagnostic);
+  run(`${file}: ${missing}\n`);
   rmSync(filename);
   mkdirSync(filename);
-  assertMetadataCommand(entrypoint, diagnostic);
+  run(`${file}: ${missing}\n`);
 });
