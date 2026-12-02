@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import type { SpawnSyncReturns } from "node:child_process";
+import { once } from "node:events";
 import {
   cpSync,
   mkdirSync,
@@ -12,6 +13,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { text } from "node:stream/consumers";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -20,32 +22,33 @@ import { validateIssueFormContent } from "../scripts/issue-forms.ts";
 import { validatePluginVersions } from "../scripts/plugin-version.ts";
 
 const repositoryRoot = new URL("../", import.meta.url);
-const fields = [
-  ["problem", "Problem", "Describe the defect and its effect."],
-  ["evidence", "Evidence", "Provide concrete evidence."],
-  ["scope", "Scope", "Identify the affected scope."],
-  ["acceptance", "Acceptance", "State the observable acceptance criteria."],
-  [
-    "ownership_next_action",
-    "Ownership And Next Action",
-    "Name the owner and next action."
-  ]
-];
-const validIssueForm = `name: Bug report\ndescription: Report a reproducible defect.\nbody:\n${fields
+const fields = {
+  Problem: "Describe the defect and its effect.",
+  Evidence: "Provide concrete evidence.",
+  Scope: "Identify the affected scope.",
+  Acceptance: "State the observable acceptance criteria.",
+  "Ownership And Next Action": "Name the owner and next action."
+};
+const validIssueForm = `name: Bug report\ndescription: Report a reproducible defect.\nbody:\n${Object.entries(
+  fields
+)
   .map(
-    ([id, label, description]) =>
-      `  - type: textarea\n    id: ${id}\n    attributes:\n      label: ${label}\n      description: ${description}\n    validations:\n      required: true\n`
+    ([label, description]) =>
+      `  - type: textarea\n    id: ${label.toLowerCase().replaceAll(" ", "_")}\n    attributes:\n      label: ${label}\n      description: ${description}\n    validations:\n      required: true\n`
   )
   .join("")}`;
 
-const copyValidation = (t: TestContext): string => {
+const validationRoot = (t: TestContext) => {
   const root = mkdtempSync(path.join(tmpdir(), "workgraph-validation-"));
   t.after(() => {
     rmSync(root, { force: true, recursive: true });
   });
-  cpSync(new URL("../scripts/", import.meta.url), path.join(root, "scripts"), {
-    recursive: true
-  });
+  return root;
+};
+const copyValidation = (t: TestContext, script: string): string => {
+  const root = validationRoot(t);
+  mkdirSync(path.join(root, "scripts"));
+  cpSync(new URL(script, repositoryRoot), path.join(root, script));
   symlinkSync(
     fileURLToPath(new URL("../node_modules", import.meta.url)),
     path.join(root, "node_modules")
@@ -75,16 +78,9 @@ const workflowDiagnosticCounts = (output: string): Map<string, number> => {
 };
 
 const githubExpressionStart = "${{";
-const workflowSteps = (steps: string[][]) =>
-  steps
-    .map(
-      ([action, ...inputs]) =>
-        `      - uses: ${action}\n        with:\n${inputs.map((input) => `          ${input}\n`).join("")}`
-    )
-    .join("");
 
 await test("workflow input defaults report equal literals only for approved action references", (t) => {
-  const root = copyValidation(t);
+  const root = copyValidation(t, "scripts/check-workflow-inputs.ts");
   const directory = path.join(root, ".github/workflows");
   mkdirSync(directory, { recursive: true });
   mkdirSync(path.join(root, ".git"));
@@ -105,33 +101,30 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-${workflowSteps([
-  [
-    "pnpm/setup@v3",
-    "install: false",
-    `save-cache: ${githubExpressionStart} true }}`,
-    "dest: ./custom-pnpm",
-    "cache-dependency-path: pnpm-lock.yaml",
-    "unrecorded-input: false"
-  ],
-  ["pnpm/setup@v2", "cache: false"],
-  ["other/setup@v3", "cache: false"],
-  [
-    "actions/checkout@v7",
-    "fetch-depth: 2",
-    'sparse-checkout: "null"',
-    "github-server-url: https://github.com",
-    'path: ""'
-  ],
-  ["actions/checkout@v7", 'fetch-depth: "1.0000000000000002"'],
-  ["gradle/actions/setup-gradle@v6", "artifact-retention-days: 90"],
-  [
-    "actions/setup-java@v6",
-    "distribution: temurin",
-    'java-version: "21"',
-    "gpg-private-key: nondefault"
-  ]
-])}`;
+      - uses: pnpm/setup@v3
+        with:
+          install: false
+          save-cache: ${githubExpressionStart} true }}
+          dest: ./custom-pnpm
+          cache-dependency-path: pnpm-lock.yaml
+          unrecorded-input: false
+      - uses: pnpm/setup@v2
+        with: {cache: false}
+      - uses: other/setup@v3
+        with: {cache: false}
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          sparse-checkout: "null"
+          github-server-url: https://github.com
+          path: ""
+      - uses: actions/checkout@v7
+        with: {fetch-depth: "1.0000000000000002"}
+      - uses: gradle/actions/setup-gradle@v6
+        with: {artifact-retention-days: 90}
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: "21", gpg-private-key: nondefault}
+`;
   const runWorkflowCheck = () =>
     spawnSync("pnpm", ["check:workflows"], {
       cwd: root,
@@ -148,36 +141,21 @@ ${workflowSteps([
   );
   writeFileSync(
     filename,
-    fixture +
-      workflowSteps([
-        ["pnpm/setup@v3", "CACHE: false", "dest: ~/setup-pnpm"],
-        ["pnpm/setup@v3", "cache: false"],
-        ["actions/checkout@v7", "FETCH-DEPTH: 1"],
-        [
-          "actions/checkout@v7",
-          "fetch-depth: 1.0000000000000002",
-          "sparse-checkout:",
-          'filter: ""'
-        ],
-        [
-          "actions/setup-java@v6",
-          "distribution: temurin",
-          'java-version: "21"',
-          "gpg-private-key:"
-        ],
-        [
-          "actions/setup-java@v6",
-          "distribution: temurin",
-          'java-version: "21"',
-          "gpg-private-key: null"
-        ],
-        [
-          "actions/setup-java@v6",
-          "distribution: temurin",
-          'java-version: "21"',
-          'gpg-private-key: ""'
-        ]
-      ])
+    `${fixture}      - uses: pnpm/setup@v3
+        with: {CACHE: false, dest: ~/setup-pnpm}
+      - uses: pnpm/setup@v3
+        with: {cache: false}
+      - uses: actions/checkout@v7
+        with: {FETCH-DEPTH: 1}
+      - uses: actions/checkout@v7
+        with: {fetch-depth: 1.0000000000000002, sparse-checkout: , filter: ""}
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: "21", gpg-private-key: }
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: "21", gpg-private-key: null}
+      - uses: actions/setup-java@v6
+        with: {distribution: temurin, java-version: "21", gpg-private-key: ""}
+`
   );
   const rejected = runWorkflowCheck();
   assert.ifError(rejected.error);
@@ -239,17 +217,14 @@ await test("issue form validation reports malformed input and field violations",
 });
 
 const issueTemplates = ".github/ISSUE_TEMPLATE";
-const issueFormPath = `${issueTemplates}/bug_report.yaml`;
 const pluginPackageSuccess =
   "Validated four native manifests, release versions, bundled paths, and three marketplace catalogs.\n";
-const issueFormFixture = (t: TestContext) => {
-  const root = copyValidation(t);
-  mkdirSync(path.join(root, issueTemplates), { recursive: true });
-  return root;
-};
 
 const assertValidationCommand = (
-  result: SpawnSyncReturns<string>,
+  result: Pick<
+    SpawnSyncReturns<string>,
+    "error" | "status" | "stdout" | "stderr"
+  >,
   stdout: string,
   stderr = ""
 ) => {
@@ -259,65 +234,90 @@ const assertValidationCommand = (
   assert.equal(result.stderr, stderr);
 };
 
-const assertIssueFormCases = (root: string, cases: [string, string][]) => {
-  for (const [content, diagnostic] of cases) {
-    writeFileSync(path.join(root, issueFormPath), content);
-    assertValidationCommand(
-      runValidation(root, "issue-forms.ts"),
-      diagnostic ? "" : "Validated 1 GitHub issue forms.\n",
-      diagnostic ? `${issueFormPath}:${diagnostic}\n` : ""
-    );
+const issueFormCommand = (
+  t: TestContext,
+  forms: [string, string, string][]
+) => {
+  const root = copyValidation(t, "scripts/issue-forms.ts");
+  const directory = path.join(root, issueTemplates);
+  mkdirSync(directory, { recursive: true });
+  for (const [filename, content] of forms) {
+    writeFileSync(path.join(directory, filename), content);
   }
+  const diagnostics = forms
+    .flatMap(([filename, , diagnostic]) =>
+      diagnostic ? [`${issueTemplates}/${filename}:${diagnostic}\n`] : []
+    )
+    .join("");
+  assertValidationCommand(
+    runValidation(root, "issue-forms.ts"),
+    diagnostics ? "" : `Validated ${forms.length} GitHub issue forms.\n`,
+    diagnostics
+  );
 };
 
 await test("issue form command reports invalid input and duplicate names from discovered files", (t) => {
-  const root = issueFormFixture(t);
-  assertIssueFormCases(root, [
-    ["name: [\n", "2: issue form must contain valid YAML."],
-    ...[
-      validIssueForm.replace("type: textarea\n    id: problem", "id: problem"),
-      validIssueForm.replace("type: textarea", "type: text"),
-      validIssueForm.replace("type: textarea", "type: 7")
-    ].map((content): [string, string] => [
-      content,
-      " body[1] type must be one of checkboxes, dropdown, input, markdown, textarea, upload."
-    ]),
-    [validIssueForm, ""]
+  const fieldType =
+    " body[1] type must be one of checkboxes, dropdown, input, markdown, textarea, upload.";
+  issueFormCommand(t, [["bug_report.yaml", validIssueForm, ""]]);
+  issueFormCommand(t, [
+    ["0-broken.yml", "name: [\n", "2: issue form must contain valid YAML."],
+    ...["", "type: text\n    ", "type: 7\n    "].map(
+      (type, index): [string, string, string] => [
+        `${index + 1}-invalid.yaml`,
+        validIssueForm
+          .replace("Bug report", `Bug report ${index}`)
+          .replace("type: textarea\n    ", type),
+        fieldType
+      ]
+    )
   ]);
-  const duplicatePath = `${issueTemplates}/duplicate.yaml`;
-  writeFileSync(
-    path.join(root, duplicatePath),
-    validIssueForm.replace("name: Bug report", "name: BUG REPORT")
-  );
-  assertValidationCommand(
-    runValidation(root, "issue-forms.ts"),
-    "",
-    `${duplicatePath}: top-level name must be unique across issue forms.\n`
-  );
+  issueFormCommand(t, [
+    ["bug_report.yaml", validIssueForm, ""],
+    [
+      "duplicate.yaml",
+      validIssueForm.replace("name: Bug report", "name: BUG REPORT"),
+      " top-level name must be unique across issue forms."
+    ]
+  ]);
 });
 
+const markdown = (name: string, attributes: string, id = "") =>
+  `${validIssueForm.replace("Bug report", name)}  - type: markdown\n${id}    attributes:\n${attributes}`;
+
 await test("issue form command requires string Markdown text alongside textarea fields", (t) => {
-  assertIssueFormCases(issueFormFixture(t), [
+  const diagnostic = " body[6] must have a string attributes.value.";
+  issueFormCommand(t, [
     [
-      `${validIssueForm}  - type: markdown
-    attributes:
-      value: '## Before you begin'
-`,
+      "valid.yaml",
+      markdown("Valid markdown", "      value: '## Before you begin'\n"),
       ""
+    ]
+  ]);
+  issueFormCommand(t, [
+    [
+      "missing.yaml",
+      markdown(
+        "Missing value",
+        "      label: Guidance\n",
+        "    id: guidance\n"
+      ),
+      diagnostic
     ],
-    ...["", "      value: 42\n"].map((value): [string, string] => [
-      `${validIssueForm}  - type: markdown
-    id: guidance
-    attributes:
-      label: Guidance
-${value}`,
-      " body[6] must have a string attributes.value."
-    ])
+    [
+      "number.yaml",
+      markdown(
+        "Numeric value",
+        "      label: Guidance\n      value: 42\n",
+        "    id: guidance\n"
+      ),
+      diagnostic
+    ]
   ]);
 });
 
 const copyPluginPackage = (t: TestContext): string => {
-  const root = copyValidation(t);
+  const root = validationRoot(t);
   for (const filename of [
     ".codex-plugin/plugin.json",
     ".claude-plugin/plugin.json",
@@ -329,7 +329,8 @@ const copyPluginPackage = (t: TestContext): string => {
     "package.json",
     "hooks/codex-hooks.json",
     "hooks/claude-hooks.json",
-    "hooks/skills-only.json"
+    "hooks/skills-only.json",
+    "scripts/plugin-version.ts"
   ]) {
     const destination = path.join(root, filename);
     mkdirSync(path.dirname(destination), { recursive: true });
@@ -423,21 +424,29 @@ await test("release versions enforce padded calendar dates and unpadded daily se
   );
 });
 
-await test("plugin command validates canonical identity, catalogs, and release metadata", async (t) => {
-  const codex = ".codex-plugin/plugin.json";
-  const claude = ".claude-plugin/plugin.json";
-  const cursor = ".cursor-plugin/plugin.json";
-  const claudeCatalog = ".claude-plugin/marketplace.json";
-  const cursorCatalog = ".cursor-plugin/marketplace.json";
-  const openaiCatalog = ".agents/plugins/marketplace.json";
-  const otherHooks = "./hooks/claude-hooks.json";
-  const openaiGit = { repo: "ririnto/workgraph", source: "github" };
-  const openaiLocal = { path: "./", source: "local" };
-  const required = { authentication: "ON_INSTALL", installation: "REQUIRED" };
-  const plugin = { name: "workgraph", source: "./" };
-  const conventional = "node hooks/inject-context.ts";
-  const shape = "must use a ./-prefixed package path without traversal.";
-  const codexFields: [Record<string, unknown>, string][] = [
+const codex = ".codex-plugin/plugin.json";
+const claude = ".claude-plugin/plugin.json";
+const cursor = ".cursor-plugin/plugin.json";
+const claudeCatalog = ".claude-plugin/marketplace.json";
+const cursorCatalog = ".cursor-plugin/marketplace.json";
+const openaiCatalog = ".agents/plugins/marketplace.json";
+const otherHooks = "./hooks/claude-hooks.json";
+const openaiGit = { repo: "ririnto/workgraph", source: "github" };
+const openaiLocal = { path: "./", source: "local" };
+const required = { authentication: "ON_INSTALL", installation: "REQUIRED" };
+const plugin = { name: "workgraph", source: "./" };
+const conventional = "node hooks/inject-context.ts";
+const shape = "must use a ./-prefixed package path without traversal.";
+const withManifest = (
+  file: string,
+  host: string,
+  cases: [Record<string, unknown>, string][]
+): [string, Record<string, unknown>, string][] =>
+  cases.map(([patch, detail]) => [file, patch, `${host} ${detail}`]);
+
+const packageCases: [string, Record<string, unknown>, string][] = [
+  [codex, {}, ""],
+  ...withManifest(codex, "Codex", [
     [
       { $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json" },
       "native manifest must omit the schema field."
@@ -452,121 +461,119 @@ await test("plugin command validates canonical identity, catalogs, and release m
     [{ hooks: "./skills" }, "hooks must resolve to a file."],
     [{ hooks: otherHooks }, "hooks must select ./hooks/codex-hooks.json."],
     [{ skills: "./hooks" }, "skills must select the shared skills directory."]
-  ];
-  const cases: [string, Record<string, unknown>, string][] = [
-    [codex, {}, ""],
-    ...codexFields.map(
-      ([patch, detail]): [string, Record<string, unknown>, string] => [
-        codex,
-        patch,
-        `Codex ${detail}`
-      ]
-    ),
+  ]),
+  [
+    claude,
+    { name: "different-plugin" },
+    "Codex and Claude name metadata must match."
+  ],
+  [claude, { skills: "../skills" }, `Claude skills ${shape}`],
+  [
+    cursor,
+    { version: "2026.10.31-1" },
+    "Native plugin versions must match across all hosts."
+  ],
+  [
+    cursor,
+    { hooks: otherHooks },
+    "Cursor hooks must select ./hooks/skills-only.json."
+  ],
+  [
+    "hooks/skills-only.json",
+    { hooks: { sessionStart: [{ command: conventional }] } },
+    "Skills-only hook configuration must contain no handlers."
+  ],
+  ...(
     [
-      claude,
-      { name: "different-plugin" },
-      "Codex and Claude name metadata must match."
-    ],
-    [claude, { skills: "../skills" }, `Claude skills ${shape}`],
+      [claudeCatalog, "Claude", { version: "1.0.0" }],
+      [openaiCatalog, "OpenAI", { metadata: { version: "1.0.0" } }]
+    ] as const
+  ).map(([file, host, patch]): [string, Record<string, unknown>, string] => [
+    file,
+    patch,
+    `${host} marketplace manifest must omit the version field.`
+  ]),
+  ...(
     [
-      cursor,
-      { version: "2026.10.31-1" },
-      "Native plugin versions must match across all hosts."
-    ],
+      [claudeCatalog, "Claude", { ...plugin, version: "2026.11.27-1" }],
+      [cursorCatalog, "Cursor", plugin]
+    ] as const
+  ).map(([file, host, entry]): [string, Record<string, unknown>, string] => [
+    file,
+    { plugins: [entry] },
+    `${host} marketplace plugin version must match the native manifest version.`
+  ]),
+  ...withManifest(openaiCatalog, "OpenAI marketplace", [
     [
-      cursor,
-      { hooks: otherHooks },
-      "Cursor hooks must select ./hooks/skills-only.json."
-    ],
-    [
-      "hooks/skills-only.json",
-      { hooks: { sessionStart: [{ command: conventional }] } },
-      "Skills-only hook configuration must contain no handlers."
-    ],
-    [
-      claudeCatalog,
-      { version: "1.0.0" },
-      "Claude marketplace manifest must omit the version field."
-    ],
-    [
-      claudeCatalog,
-      { plugins: [{ ...plugin, version: "2026.11.27-1" }] },
-      "Claude marketplace plugin version must match the native manifest version."
-    ],
-    [
-      cursorCatalog,
-      { plugins: [plugin] },
-      "Cursor marketplace plugin version must match the native manifest version."
-    ],
-    [
-      openaiCatalog,
-      { metadata: { version: "1.0.0" } },
-      "OpenAI marketplace manifest must omit the version field."
-    ],
-    [
-      openaiCatalog,
       { plugins: [{ name: plugin.name, source: openaiGit }] },
-      "OpenAI marketplace must use a local plugin source."
+      "must use a local plugin source."
     ],
     [
-      openaiCatalog,
       {
         plugins: [{ name: plugin.name, policy: required, source: openaiLocal }]
       },
-      "OpenAI marketplace must preserve user-controlled installation policy."
-    ],
-    [
-      cursorCatalog,
-      { plugins: [{ ...plugin, source: "./skills" }] },
-      "Cursor marketplace source must select the canonical plugin root."
-    ],
-    [
-      cursorCatalog,
-      { plugins: [plugin, plugin] },
-      "Cursor marketplace must list Workgraph once under the matching marketplace name."
-    ],
-    [
-      "package.json",
-      { name: "different-plugin" },
-      "Private package name must match the native plugin."
-    ],
-    [
-      "package.json",
-      { version: "1.0.0" },
-      "Private package manifest must omit the version field."
+      "must preserve user-controlled installation policy."
     ]
-  ];
+  ]),
+  ...withManifest(cursorCatalog, "Cursor marketplace", [
+    [
+      { plugins: [{ ...plugin, source: "./skills" }] },
+      "source must select the canonical plugin root."
+    ],
+    [
+      { plugins: [plugin, plugin] },
+      "must list Workgraph once under the matching marketplace name."
+    ]
+  ]),
+  ...withManifest("package.json", "Private package", [
+    [{ name: "different-plugin" }, "name must match the native plugin."],
+    [{ version: "1.0.0" }, "manifest must omit the version field."]
+  ])
+];
+
+const runPackageCase = async (
+  t: TestContext,
+  [filename, patch, diagnostic]: (typeof packageCases)[number]
+) => {
   const root = copyPluginPackage(t);
-  await Promise.all(
-    cases.map(async ([filename, patch, diagnostic]) => {
-      await t.test(diagnostic || "valid relocated package", () => {
-        const manifestPath = path.join(root, filename);
-        const original = readFileSync(manifestPath, "utf-8");
-        const manifest: unknown = JSON.parse(original);
-        assert.ok(
-          manifest !== null &&
-            typeof manifest === "object" &&
-            !Array.isArray(manifest)
-        );
-        try {
-          writeFileSync(
-            manifestPath,
-            JSON.stringify({ ...manifest, ...patch })
-          );
-          assertValidationCommand(
-            runValidation(root, "plugin-version.ts"),
-            diagnostic ? "" : pluginPackageSuccess,
-            diagnostic
-              ? `Plugin version validation failed: ${diagnostic}\n`
-              : ""
-          );
-        } finally {
-          writeFileSync(manifestPath, original);
-        }
-      });
-    })
+  const manifestPath = path.join(root, filename);
+  const manifest: unknown = JSON.parse(readFileSync(manifestPath, "utf-8"));
+  assert.ok(
+    manifest !== null &&
+      typeof manifest === "object" &&
+      !Array.isArray(manifest)
   );
-});
+  writeFileSync(manifestPath, JSON.stringify({ ...manifest, ...patch }));
+  const child = spawn(
+    process.execPath,
+    [path.join(root, "scripts/plugin-version.ts")],
+    { cwd: tmpdir(), timeout: 5000 }
+  );
+  const [, stdout, stderr] = await Promise.all([
+    once(child, "close"),
+    text(child.stdout),
+    text(child.stderr)
+  ]);
+  assertValidationCommand(
+    { status: child.exitCode, stdout, stderr },
+    diagnostic ? "" : pluginPackageSuccess,
+    diagnostic ? `Plugin version validation failed: ${diagnostic}\n` : ""
+  );
+};
+
+await test(
+  "plugin command validates canonical identity, catalogs, and release metadata",
+  { concurrency: 3 },
+  async (t) => {
+    await Promise.all(
+      packageCases.map(async (entry) => {
+        await t.test(entry[2] || "valid relocated package", async (subtest) => {
+          await runPackageCase(subtest, entry);
+        });
+      })
+    );
+  }
+);
 
 await test("plugin command rejects shadowing manifests and conventional hook discovery", (t) => {
   const root = copyPluginPackage(t);

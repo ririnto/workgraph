@@ -30,6 +30,8 @@ type Host = (typeof hosts)[number];
 
 const reference = ([, role]: Role, host: Host) =>
   `${role}/references/${host === "claude" ? "claude-code" : "codex"}.md`;
+const skillPath = (root: string, file: string) =>
+  path.join(root, "skills", file);
 const skill = ([, role]: Role) => `${role}/SKILL.md`;
 const instructions = roles.flatMap((role) => [
   skill(role),
@@ -108,10 +110,8 @@ const assertContext = (
 ) => {
   assertResult(result, 0);
   const [event, name] = role;
-  const source = realpathSync(path.join(root, "skills", skill(role)));
-  const hostSource = realpathSync(
-    path.join(root, "skills", reference(role, host))
-  );
+  const source = realpathSync(skillPath(root, skill(role)));
+  const hostSource = realpathSync(skillPath(root, reference(role, host)));
   const content = readFileSync(source, "utf-8");
   const guidance = readFileSync(hostSource, "utf-8");
   const claude = host === "claude";
@@ -203,18 +203,15 @@ const configuredRunner = (root: string, host: Host) => {
 };
 
 const writeSkill = (root: string, file: string, content: string) => {
-  writeFileSync(path.join(root, "skills", file), content);
+  writeFileSync(skillPath(root, file), content);
 };
 
 await test("Claude contexts stay inline with long plugin paths and LF or CRLF", (t) => {
   const root = fixture(t, instructions, true);
   for (const role of roles) {
-    const content = readFileSync(
-      path.join(root, "skills", skill(role)),
-      "utf-8"
-    );
+    const content = readFileSync(skillPath(root, skill(role)), "utf-8");
     const guide = readFileSync(
-      path.join(root, "skills", reference(role, "claude")),
+      skillPath(root, reference(role, "claude")),
       "utf-8"
     );
     for (const newline of newlines) {
@@ -297,7 +294,7 @@ await test("native Skill and Read fragments preserve host-specific BOM, CRLF, an
 await test("source metadata resolves symlinked instructions to their real paths", (t) => {
   const root = fixture(t);
   for (const file of instructions) {
-    const target = path.join(root, "skills", file);
+    const target = skillPath(root, file);
     const source = file.includes("/references/")
       ? path.join(root, "host sources", `${file}.source`)
       : `${target}.source`;
@@ -379,22 +376,17 @@ const assertUnavailable = (
   file: string
 ) => {
   const root = fixture(t);
-  const target = path.join(root, "skills", file);
+  const target = skillPath(root, file);
+  const rejects = (detail: string) => {
+    assertResult(runHook(root, event, host), 1, fileError(file, detail));
+  };
   rmSync(target);
-  assertResult(
-    runHook(root, event, host),
-    1,
-    fileError(file, `ENOENT: no such file or directory, lstat '${target}'`)
-  );
+  rejects(`ENOENT: no such file or directory, lstat '${target}'`);
   writeFileSync(target, " \n\t\n");
-  assertResult(runHook(root, event, host), 1, fileError(file, empty));
+  rejects(empty);
   rmSync(target);
   mkdirSync(target);
-  assertResult(
-    runHook(root, event, host),
-    1,
-    fileError(file, "EISDIR: illegal operation on a directory, read")
-  );
+  rejects("EISDIR: illegal operation on a directory, read");
 };
 
 await Promise.all(

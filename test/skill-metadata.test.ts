@@ -22,8 +22,8 @@ const skill = (
   yaml = `${fields}\n${disabled}`,
   body = "Run the sample task.\n"
 ) => `---\n${yaml}\n---\n${body}`;
-const nameFields = (name: string) =>
-  `name: ${JSON.stringify(name)}\ndescription: Task.\n${disabled}`;
+const namedSkill = (name: string) =>
+  skill(`name: ${JSON.stringify(name)}\ndescription: Task.\n${disabled}`);
 const check = (
   content: string,
   diagnostic = "",
@@ -83,7 +83,7 @@ await test("skill metadata checks required fields and directory identity", () =>
     "sample😀"
   ]) {
     check(
-      skill(nameFields(name)),
+      namedSkill(name),
       "name must contain letters or numbers separated by single hyphens.",
       name
     );
@@ -99,7 +99,7 @@ await test("skill metadata counts and normalizes Unicode characters", () => {
     ["ｓａｍｐｌｅ", "sample"],
     [longestName, longestName]
   ]) {
-    check(skill(nameFields(name)), "", directory);
+    check(namedSkill(name), "", directory);
   }
   const boundaries: [string, number, string][] = [
     ["name", 64, "𐐨"],
@@ -212,6 +212,8 @@ await test("skill metadata rejects malformed frontmatter and empty bodies", () =
 const policy = "agents/openai.yaml";
 const policyBody = "policy:\n  allow_implicit_invocation: false\n";
 const packageSkill = `skills/${sample}`;
+const skillFile = `${packageSkill}/SKILL.md`;
+const policyFile = `${packageSkill}/${policy}`;
 const missing = "skill file must be readable.";
 const entry = "scripts/skill-metadata.ts";
 
@@ -255,26 +257,25 @@ const fixture = (t: TestContext) => {
 
 await test("skill metadata command resolves its own checkout", (t) => {
   const { root, source, run } = fixture(t);
-  const file = `${packageSkill}/SKILL.md`;
-  write(root, `${packageSkill}/${policy}`, policyBody);
+  write(root, policyFile, policyBody);
   const alias = path.join(root, "validate.ts");
   symlinkSync(source, alias);
-  run(`${file}: ${missing}\n`);
-  write(root, file, skill(nameFields("different")));
-  run(`${file}: ${wrongName}\n`);
+  run(`${skillFile}: ${missing}\n`);
+  write(root, skillFile, namedSkill("different"));
+  run(`${skillFile}: ${wrongName}\n`);
   for (const name of [" sample-skill", "sample-skill ", " sample-skill "]) {
-    write(root, file, skill(nameFields(name)));
-    run(`${file}: name must not have leading or trailing whitespace.\n`);
+    write(root, skillFile, namedSkill(name));
+    run(`${skillFile}: name must not have leading or trailing whitespace.\n`);
   }
-  write(root, file, skill());
+  write(root, skillFile, skill());
   run();
   run("", 1, alias);
 });
 
 await test("skill metadata command requires a Codex invocation policy", (t) => {
   const { root, run } = fixture(t);
-  const filename = `${packageSkill}/${policy}`;
-  write(root, `${packageSkill}/SKILL.md`, skill());
+  const filename = policyFile;
+  write(root, skillFile, skill());
   mkdirSync(path.dirname(path.join(root, filename)), { recursive: true });
   run(`${filename}: policy file must be readable.\n`);
   const wrongPolicy = "policy.allow_implicit_invocation must be false.";
@@ -292,33 +293,30 @@ await test("skill metadata command requires a Codex invocation policy", (t) => {
 await test("skill metadata command validates internal links by their alias", (t) => {
   const { root, run } = fixture(t);
   const bundled = "bundled/reference";
-  const file = `${packageSkill}/SKILL.md`;
   write(root, `${bundled}/${policy}`, policyBody);
   write(root, `skills/ordinary/${policy}`, policyBody);
-  write(root, "skills/ordinary/SKILL.md", skill(nameFields("ordinary")));
+  write(root, "skills/ordinary/SKILL.md", namedSkill("ordinary"));
   write(root, "bundled/notes.md", "Supporting notes.\n");
   symlinkSync("../bundled/reference", path.join(root, packageSkill));
   symlinkSync("../bundled/notes.md", path.join(root, "skills/notes.md"));
-  run(`${file}: ${missing}\n`, 2);
+  run(`${skillFile}: ${missing}\n`);
   write(root, `${bundled}/SKILL.md`, skill());
   run("", 2);
-  write(root, `${bundled}/SKILL.md`, skill(nameFields("reference")));
-  run(`${file}: ${wrongName}\n`, 2);
+  write(root, `${bundled}/SKILL.md`, namedSkill("reference"));
+  run(`${skillFile}: ${wrongName}\n`);
 });
 
 await test("skill metadata command rejects paths outside its plugin root", (t) => {
-  const file = `${packageSkill}/SKILL.md`;
-  const policyFile = `${packageSkill}/${policy}`;
   const escapes = ": path must resolve inside the plugin root.\n";
-  for (const source of ["skills", packageSkill, file]) {
+  for (const source of ["skills", packageSkill, skillFile]) {
     const { root, run } = fixture(t);
     const outside = path.join(root, "../plugin-sibling");
-    write(outside, file, skill());
+    write(outside, skillFile, skill());
     write(outside, policyFile, policyBody);
     const alias = path.join(root, source);
     mkdirSync(path.dirname(alias), { recursive: true });
     symlinkSync(path.join(outside, source), alias);
-    if (source === file) {
+    if (source === skillFile) {
       write(root, policyFile, policyBody);
     }
     run(
@@ -329,12 +327,11 @@ await test("skill metadata command rejects paths outside its plugin root", (t) =
 
 await test("skill metadata command rejects unreadable linked skill files", (t) => {
   const { root, run } = fixture(t);
-  write(root, `${packageSkill}/${policy}`, policyBody);
-  const file = `${packageSkill}/SKILL.md`;
-  const filename = path.join(root, file);
+  write(root, policyFile, policyBody);
+  const filename = path.join(root, skillFile);
   symlinkSync("missing.md", filename);
-  run(`${file}: ${missing}\n`);
+  run(`${skillFile}: ${missing}\n`);
   rmSync(filename);
   mkdirSync(filename);
-  run(`${file}: ${missing}\n`);
+  run(`${skillFile}: ${missing}\n`);
 });
