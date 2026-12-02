@@ -1143,11 +1143,6 @@ await test("box drawing rule covers all Markdown with first UTF-16 match and no 
   }
 });
 
-/**
- * @param t Lifecycle that owns the fixture.
- * @param publicApiFiles Files where public API TSDoc is required.
- * @returns Directory with the real Ultracite configuration.
- */
 const createUltraciteFixture = async (
   t: TestContext,
   publicApiFiles: readonly string[] = []
@@ -1494,7 +1489,6 @@ export = value;
 `
 };
 
-/** @param t Test that first needs the shared lint results. */
 const classDiagnostics = async (t: TestContext) => {
   const directory = await createUltraciteFixture(t, ["*.ts"]);
   await Promise.all(

@@ -39,6 +39,7 @@ const passingFixtures = [
   "WithoutBodyComments.kt"
 ];
 let gradleStarted = false;
+let failure: { error: unknown } | undefined;
 
 /** @param status Expected wrapper exit. */
 const run = (status: number) => {
@@ -150,9 +151,22 @@ try {
   process.stdout.write(
     "The copied Gradle sample discovered .editorconfig and its buildSrc ruleset without changing source.\n"
   );
+} catch (error) {
+  failure = { error };
 } finally {
   if (gradleStarted) {
-    execFileSync(wrapper, [daemonRegistry, "--stop"], { cwd: consumer });
+    try {
+      execFileSync(wrapper, [daemonRegistry, "--stop"], { cwd: consumer });
+    } catch (error) {
+      failure ??= { error };
+    }
   }
-  rmSync(consumer, { maxRetries: 5, recursive: true });
+  try {
+    rmSync(consumer, { maxRetries: 5, recursive: true });
+  } catch (error) {
+    failure ??= { error };
+  }
+}
+if (failure !== undefined) {
+  throw failure.error;
 }
