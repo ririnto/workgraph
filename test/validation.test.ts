@@ -121,7 +121,7 @@ await test("workflow input defaults report equal literals only for approved acti
     assert.deepEqual(
       (result.stdout + result.stderr)
         .split("\n")
-        .filter((line) => line.startsWith(`${workflow}:`)),
+        .filter((line) => line.includes("[R35]")),
       failures.flatMap(([action, , inputs], index) =>
         inputs.map(
           (input) =>
@@ -411,7 +411,7 @@ const packageCases: [string, Record<string, unknown>, string][] = [
     ],
     [{ name: "work--graph" }, "manifest must contain a valid plugin name."],
     [
-      { author: "invalid author" },
+      { author: "fixture-author" },
       "author must contain valid author metadata."
     ],
     [{ hooks: "../hooks.json" }, `hooks ${shape}`],
