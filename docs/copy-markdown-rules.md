@@ -38,8 +38,9 @@ In Workgraph, run `pnpm check:markdownlint-cli2` and `pnpm check:test` before re
 ## Box drawing
 
 Copy [the maintained rule](../rules/no-box-drawing.ts) and its [MIT license](../rules/no-box-drawing.LICENSE) into your repository's `rules/` directory.
-Copy the `reports the first box character and accepts an ASCII tree` case from [the Markdown tooling tests](../test/markdown-tooling.test.ts) into `test/no-box-drawing.test.ts`.
-Include its imports for `node:assert/strict`, `node:test`, `markdownlint`, `markdownlint/sync`, and the rule.
+Copy the `box drawing reports the first UTF-16 match per line and has no fix` case from [the Markdown tooling tests](../test/markdown-tooling.test.ts) into `test/no-box-drawing.test.ts`.
+Include the `lintRules`, `position`, and `diagnostics` functions and the `boxRule`, `characters`, `boxInput`, `boxDetail`, and `boxPoints` constants before the case.
+Copy the imports for `assert`, `test`, `applyFixes`, `LintError`, `Rule`, `lint`, and `noBoxDrawing`.
 Add `"rules/no-box-drawing.ts"` to `customRules` and set `"docs/no-box-drawing": true` in `config` in `.markdownlint-cli2.jsonc`.
 Remove the old box-drawing entry from `search-replace`.
 If no other rules use `search-replace`, remove the plugin registration and dependency.
