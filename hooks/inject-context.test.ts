@@ -271,8 +271,12 @@ await test("native Skill and Read fragments preserve host-specific BOM, CRLF, an
   }
 });
 
-await test("source metadata resolves symlinked instructions to their real paths", (t) => {
+await test("configured Codex loads regular files and source metadata resolves symlinked instructions", (t) => {
   const root = fixture(t);
+  const runCodex = configuredRunner(root, "codex");
+  for (const role of roles) {
+    assertContext(runCodex(role), root, role, "codex");
+  }
   for (const file of instructions) {
     const target = skillPath(root, file);
     const source = file.includes("/references/")
@@ -282,7 +286,6 @@ await test("source metadata resolves symlinked instructions to their real paths"
     renameSync(target, source);
     symlinkSync(source, target);
   }
-  const runCodex = configuredRunner(root, "codex");
   for (const role of roles) {
     assertContext(runHook(root, role[0], "claude"), root, role, "claude");
     assertContext(runCodex(role), root, role, "codex");

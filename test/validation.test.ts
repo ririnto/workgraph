@@ -240,15 +240,15 @@ await test("issue form CLI discovers YAML forms and reports exact schema and dup
     path.join(directory, duplicate),
     validIssueForm.replace("Bug report", "BUG REPORT")
   );
-  assertCommand(
-    runValidation(root, "issue-forms.ts"),
-    "",
-    `${issueTemplates}/${duplicate}: top-level name must be unique across issue forms.\n`
-  );
-  rmSync(path.join(directory, duplicate));
-  for (const [filename] of forms) {
+  for (const [filename] of forms.toReversed()) {
+    assertCommand(
+      runValidation(root, "issue-forms.ts"),
+      "",
+      `${issueTemplates}/${duplicate}: top-level name must be unique across issue forms.\n`
+    );
     rmSync(path.join(directory, filename));
   }
+  rmSync(path.join(directory, duplicate));
   for (const cases of [invalidInputs, schemaCases, invalidMarkdown]) {
     for (const [filename, content, diagnostics] of cases) {
       writeFileSync(path.join(directory, filename), content);

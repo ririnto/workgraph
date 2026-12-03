@@ -264,6 +264,8 @@ await test("skill metadata CLI reports exact name and policy diagnostics and res
     run([`${skillFile}: ${diagnostic}`]);
   }
   write(root, skillFile, skill());
+  run([]);
+  run([], 1, alias);
   rmSync(path.join(root, policyFile));
   run([`${policyFile}: policy file must be readable.`]);
   const wrongPolicy = "policy.allow_implicit_invocation must be false.";
