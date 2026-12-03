@@ -244,6 +244,7 @@ await test("configured hooks load exact relocated skills and selected references
           body: body.replaceAll("\n", newline)
         });
       }
+      assertContext(runHook(root, role[0], "codex"), root, role, "codex");
     }
   }
 });
@@ -287,7 +288,9 @@ await test("configured Codex loads regular files and source metadata resolves sy
     symlinkSync(source, target);
   }
   for (const role of roles) {
-    assertContext(runHook(root, role[0], "claude"), root, role, "claude");
+    for (const host of hosts) {
+      assertContext(runHook(root, role[0], host), root, role, host);
+    }
     assertContext(runCodex(role), root, role, "codex");
   }
 });

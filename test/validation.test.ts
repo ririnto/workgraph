@@ -72,10 +72,18 @@ await test("workflow input defaults report equal literals only for approved acti
   const accepted = [
     [
       pnpmSetup,
+      `\n          install: false\n          save-cache: ${expression}\n          dest: ./custom-pnpm\n          cache-dependency-path: pnpm-lock.yaml\n          unrecorded-input: false`
+    ],
+    [
+      pnpmSetup,
       `install: false, save-cache: "${expression}", dest: ./custom-pnpm, cache-dependency-path: pnpm-lock.yaml, unrecorded-input: false`
     ],
     ["pnpm/setup@v2", "cache: false"],
     ["other/setup@v3", "cache: false"],
+    [
+      checkout,
+      '\n          fetch-depth: 2\n          sparse-checkout: "null"\n          github-server-url: https://github.com\n          path: ""'
+    ],
     [
       checkout,
       'fetch-depth: 2, sparse-checkout: "null", github-server-url: https://github.com, path: ""'
@@ -105,7 +113,7 @@ await test("workflow input defaults report equal literals only for approved acti
   for (const failures of [[], rejected] as const) {
     const steps = [...accepted, ...failures].map(
       ([action, inputs]) =>
-        `      - uses: ${action}\n        with: {${inputs}}\n`
+        `      - uses: ${action}\n        with:${inputs.startsWith("\n") ? inputs : ` {${inputs}}`}\n`
     );
     writeFileSync(
       path.join(root, workflow),
@@ -150,8 +158,8 @@ await test("issue form CLI discovers YAML forms and reports exact schema and dup
       "b.yml",
       markdown("Valid markdown", "      value: '## Before you begin'\n")
     ]
-  ];
-  for (const [filename, content] of forms) {
+  ] as const;
+  for (const [filename, content] of [...forms, ["b.yaml", forms[1][1]]]) {
     const file = path.join(directory, filename);
     writeFileSync(file, content);
     assert.deepEqual(validateIssueFormContent(content, filename), []);
