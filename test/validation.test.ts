@@ -399,6 +399,7 @@ const required = { authentication: "ON_INSTALL", installation: "REQUIRED" };
 const plugin = { name: "workgraph", source: "./" };
 const conventional = "node hooks/inject-context.ts";
 const shape = "must use a ./-prefixed package path without traversal.";
+const fixtureOwner = "FixtureAuthor7";
 const withManifest = (
   file: string,
   host: string,
@@ -406,7 +407,7 @@ const withManifest = (
 ): [string, Record<string, unknown>, string][] =>
   cases.map(([patch, detail]) => [file, patch, `${host} ${detail}`]);
 
-const packageCases: [string, Record<string, unknown>, string][] = [
+const packageCases: [string, Record<string, unknown>, string, string?][] = [
   [codex, {}, ""],
   ...withManifest(codex, "Codex", [
     [
@@ -427,6 +428,12 @@ const packageCases: [string, Record<string, unknown>, string][] = [
     [{ hooks: otherHooks }, "hooks must select ./hooks/codex-hooks.json."],
     [{ skills: "./hooks" }, "skills must select the shared skills directory."]
   ]),
+  [
+    codex,
+    { author: fixtureOwner },
+    "Codex author must contain valid author metadata.",
+    fixtureOwner
+  ],
   [
     claude,
     { name: "different-plugin" },
@@ -501,19 +508,35 @@ await test(
   { concurrency: 3 },
   async (t) => {
     await Promise.all(
-      packageCases.map(async ([filename, patch, diagnostic]) => {
+      packageCases.map(async ([filename, patch, diagnostic, catalogOwner]) => {
         await t.test(
-          diagnostic || "valid relocated package",
+          catalogOwner === undefined
+            ? diagnostic || "valid relocated package"
+            : `${diagnostic} (matching catalog owners)`,
           async (subtest) => {
             const root = copyPluginPackage(subtest);
-            const target = path.join(root, filename);
-            const manifest: unknown = JSON.parse(readFileSync(target, "utf-8"));
-            assert.ok(
-              manifest !== null &&
-                typeof manifest === "object" &&
-                !Array.isArray(manifest)
-            );
-            writeFileSync(target, JSON.stringify({ ...manifest, ...patch }));
+            const changes: [string, Record<string, unknown>][] = [
+              [filename, patch]
+            ];
+            if (catalogOwner !== undefined) {
+              const owner = { name: catalogOwner };
+              changes.push(
+                [claudeCatalog, { owner }],
+                [cursorCatalog, { owner }]
+              );
+            }
+            for (const [file, fields] of changes) {
+              const target = path.join(root, file);
+              const manifest: unknown = JSON.parse(
+                readFileSync(target, "utf-8")
+              );
+              assert.ok(
+                manifest !== null &&
+                  typeof manifest === "object" &&
+                  !Array.isArray(manifest)
+              );
+              writeFileSync(target, JSON.stringify({ ...manifest, ...fields }));
+            }
             assertCommand(
               await runNodeAsync([
                 path.join(root, "scripts/plugin-version.ts")
