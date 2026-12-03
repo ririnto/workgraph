@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
@@ -21,15 +21,10 @@ const skill = (
 ) => `---\n${yaml}\n---\n${body}`;
 const namedSkill = (name: string) =>
   skill(`name: ${JSON.stringify(name)}\ndescription: Task.\n${disabled}`);
-const check = (
-  content: string,
-  diagnostic = "",
-  directory = sample,
-  source = "<skill>"
-) => {
+const check = (content: string, diagnostic = "", directory = sample) => {
   assert.deepEqual(
-    validateSkillContent(content, directory, source),
-    diagnostic ? [`${source}: ${diagnostic}`] : []
+    validateSkillContent(content, directory),
+    diagnostic ? [`<skill>: ${diagnostic}`] : []
   );
 };
 
@@ -52,6 +47,11 @@ user-invocable: true`);
 });
 
 const wrongName = "name must match its parent directory.";
+const nameWhitespace = "name must not have leading or trailing whitespace.";
+const byteLimit =
+  "complete file must fit Codex's 8000-byte portable skill prompt limit.";
+const atByteLimit = (content: string) =>
+  content + "x".repeat(8000 - Buffer.byteLength(content));
 
 await test("skill metadata checks required fields and directory identity", () => {
   const missingName = "name must be a non-empty string.";
@@ -123,8 +123,7 @@ await test("skill metadata counts and normalizes Unicode characters", () => {
 });
 
 await test("portable skill prompts fit Codex's complete-file byte budget", () => {
-  const source = skill();
-  const ascii = source + "x".repeat(8000 - source.length);
+  const ascii = atByteLimit(skill());
   const unicode = `${ascii.slice(0, -2)}é`;
   check(ascii);
   check(unicode);
@@ -134,10 +133,7 @@ await test("portable skill prompts fit Codex's complete-file byte budget", () =>
     `\uFEFF${ascii}`,
     ascii.replaceAll("\n", "\r\n")
   ]) {
-    check(
-      content,
-      "complete file must fit Codex's 8000-byte portable skill prompt limit."
-    );
+    check(content, byteLimit);
   }
 });
 
@@ -215,9 +211,9 @@ const missing = "skill file must be readable.";
 const entry = "scripts/skill-metadata.ts";
 
 const write = (root: string, file: string, content: string) => {
-  const name = path.join(root, file);
-  mkdirSync(path.dirname(name), { recursive: true });
-  writeFileSync(name, content);
+  const filename = path.join(root, file);
+  mkdirSync(path.dirname(filename), { recursive: true });
+  writeFileSync(filename, content);
 };
 
 const fixture = (t: TestContext) => {
@@ -225,54 +221,64 @@ const fixture = (t: TestContext) => {
     fixtureDirectory(t, "workgraph-skill-metadata-"),
     "plugin"
   );
-  const source = path.join(root, entry);
   copyRepositoryFiles(root, [entry]);
   symlinkSync(
     path.resolve(import.meta.dirname, "../node_modules"),
     path.join(root, "node_modules")
   );
-  const run = (stderr = "", count = 1, filename = source) => {
+  const source = path.join(root, entry);
+  const run = (
+    diagnostics: readonly string[],
+    count = 1,
+    filename = source
+  ) => {
     assertCommand(
       runNode([filename]),
-      stderr ? "" : `Validated ${count} skill metadata files.\n`,
-      stderr
+      diagnostics.length === 0
+        ? `Validated ${count} skill metadata files.\n`
+        : "",
+      diagnostics.map((diagnostic) => `${diagnostic}\n`).join("")
     );
   };
   return { root, source, run };
 };
 
-await test("skill metadata command resolves its own checkout", (t) => {
+await test("skill metadata CLI reports exact name and policy diagnostics and resolves its own checkout", (t) => {
   const { root, source, run } = fixture(t);
-  write(root, policyFile, policyBody);
   const alias = path.join(root, "validate.ts");
   symlinkSync(source, alias);
-  run(`${skillFile}: ${missing}\n`);
-  write(root, skillFile, namedSkill("different"));
-  run(`${skillFile}: ${wrongName}\n`);
-  for (const name of [" sample-skill", "sample-skill ", " sample-skill "]) {
-    write(root, skillFile, namedSkill(name));
-    run(`${skillFile}: name must not have leading or trailing whitespace.\n`);
-  }
-  write(root, skillFile, skill());
-  run();
-  run("", 1, alias);
-});
-
-await test("skill metadata command requires a Codex invocation policy", (t) => {
-  const { root, run } = fixture(t);
-  write(root, skillFile, skill());
-  mkdirSync(path.dirname(path.join(root, policyFile)), { recursive: true });
-  run(`${policyFile}: policy file must be readable.\n`);
-  const wrongPolicy = "policy.allow_implicit_invocation must be false.";
-  for (const [content, diagnostic] of [
-    ["policy: [", "policy file must contain valid YAML."],
-    ["policy: {}", wrongPolicy],
-    ["policy:\n  allow_implicit_invocation: true", wrongPolicy],
-    [policyBody.trimEnd(), ""]
+  write(root, skillFile, atByteLimit(skill()));
+  write(root, policyFile, policyBody.trimEnd());
+  run([]);
+  run([], 1, alias);
+  const diagnostics = [];
+  for (const [directory, content, diagnostic] of [
+    ["leading", namedSkill(" leading"), nameWhitespace],
+    ["trailing", namedSkill("trailing "), nameWhitespace],
+    ["both", namedSkill(" both "), nameWhitespace],
+    ["mismatch", namedSkill("different"), wrongName],
+    ["overflow", `${atByteLimit(namedSkill("overflow"))}x`, byteLimit]
   ]) {
-    write(root, policyFile, content);
-    run(diagnostic && `${policyFile}: ${diagnostic}\n`);
+    const file = `skills/${directory}/SKILL.md`;
+    write(root, file, content);
+    write(root, `skills/${directory}/${policy}`, policyBody);
+    diagnostics.push(`${file}: ${diagnostic}`);
   }
+  const wrongPolicy = "policy.allow_implicit_invocation must be false.";
+  for (const [directory, content, diagnostic] of [
+    ["missing", null, "policy file must be readable."],
+    ["malformed", "policy: [", "policy file must contain valid YAML."],
+    ["empty", "policy: {}", wrongPolicy],
+    ["implicit", "policy:\n  allow_implicit_invocation: true", wrongPolicy]
+  ] as const) {
+    const file = `skills/${directory}/${policy}`;
+    write(root, `skills/${directory}/SKILL.md`, namedSkill(directory));
+    if (content !== null) {
+      write(root, file, content);
+    }
+    diagnostics.push(`${file}: ${diagnostic}`);
+  }
+  run(diagnostics.toSorted());
 });
 
 await test("skill metadata command validates internal links by their alias", (t) => {
@@ -284,16 +290,20 @@ await test("skill metadata command validates internal links by their alias", (t)
   write(root, "bundled/notes.md", "Supporting notes.\n");
   symlinkSync("../bundled/reference", path.join(root, packageSkill));
   symlinkSync("../bundled/notes.md", path.join(root, "skills/notes.md"));
-  run(`${skillFile}: ${missing}\n`);
+  run([`${skillFile}: ${missing}`]);
   write(root, `${bundled}/SKILL.md`, skill());
-  run("", 2);
+  run([], 2);
   write(root, `${bundled}/SKILL.md`, namedSkill("reference"));
-  run(`${skillFile}: ${wrongName}\n`);
+  run([`${skillFile}: ${wrongName}`]);
 });
 
 await test("skill metadata command rejects paths outside its plugin root", (t) => {
-  const escapes = ": path must resolve inside the plugin root.\n";
-  for (const source of ["skills", packageSkill, skillFile]) {
+  const escapes = ": path must resolve inside the plugin root.";
+  for (const [source, diagnostics] of [
+    ["skills", [`skills${escapes}`]],
+    [packageSkill, [`${packageSkill}${escapes}`, `${policyFile}${escapes}`]],
+    [skillFile, [`${skillFile}${escapes}`]]
+  ] as const) {
     const { root, run } = fixture(t);
     const outside = path.join(root, "../plugin-sibling");
     write(outside, skillFile, skill());
@@ -304,19 +314,15 @@ await test("skill metadata command rejects paths outside its plugin root", (t) =
     if (source === skillFile) {
       write(root, policyFile, policyBody);
     }
-    run(
-      source + escapes + (source === packageSkill ? policyFile + escapes : "")
-    );
+    run(diagnostics);
   }
 });
 
 await test("skill metadata command rejects unreadable linked skill files", (t) => {
   const { root, run } = fixture(t);
   write(root, policyFile, policyBody);
-  const filename = path.join(root, skillFile);
-  symlinkSync("missing.md", filename);
-  run(`${skillFile}: ${missing}\n`);
-  rmSync(filename);
-  mkdirSync(filename);
-  run(`${skillFile}: ${missing}\n`);
+  write(root, `skills/dangling/${policy}`, policyBody);
+  symlinkSync("missing.md", path.join(root, "skills/dangling/SKILL.md"));
+  mkdirSync(path.join(root, skillFile));
+  run([`skills/dangling/SKILL.md: ${missing}`, `${skillFile}: ${missing}`]);
 });
