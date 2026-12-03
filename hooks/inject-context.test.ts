@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
-  copyFileSync,
   mkdirSync,
   readFileSync,
   realpathSync,
+  renameSync,
   rmSync,
   symlinkSync,
   writeFileSync
@@ -15,13 +15,13 @@ import { test } from "node:test";
 import type { TestContext } from "node:test";
 
 import {
+  assertCommand,
   copyRepositoryFiles,
   fixtureDirectory,
   runNode,
   runNodeAsync
 } from "../test/fixtures/cli.ts";
 
-const repo = path.resolve(import.meta.dirname, "..");
 const script = "hooks/inject-context.ts";
 const roles = [
   ["SessionStart", "main-agent-contract"],
@@ -53,12 +53,11 @@ const object = (value: unknown): Record<string, unknown> => {
 
 const fixture = (t: TestContext, files = instructions, longPath = false) => {
   const temporary = realpathSync(fixtureDirectory(t, "workgraph skills "));
-  const rootLength = Math.max(311, temporary.length + 202);
   const root = longPath
     ? path.join(
         temporary,
         "a".repeat(100),
-        "b".repeat(rootLength - temporary.length - 102)
+        "b".repeat(Math.max(100, 209 - temporary.length))
       )
     : temporary;
   copyRepositoryFiles(root, [
@@ -70,7 +69,7 @@ const fixture = (t: TestContext, files = instructions, longPath = false) => {
     ...files.map((file) => `skills/${file}`)
   ]);
   if (longPath) {
-    assert.equal(realpathSync(root).length, rootLength);
+    assert.ok(realpathSync(root).length >= 311);
   }
   return root;
 };
@@ -78,28 +77,16 @@ const fixture = (t: TestContext, files = instructions, longPath = false) => {
 const runHook = (root: string, ...args: string[]) =>
   runNode([path.join(root, script), ...args]);
 
-interface Output {
-  status: number | null;
-  stdout: string;
-  stderr: string;
-}
-
-const assertResult = (result: Output, status: number, stderr = "") => {
-  assert.equal(result.status, status, result.stderr);
-  assert.equal(result.stderr, stderr);
-  if (status !== 0) {
-    assert.equal(result.stdout, "");
-  }
-};
-
 const assertContext = (
-  result: Output,
+  result: ReturnType<typeof runNode>,
   root: string,
   role: Role,
   host: Host,
   expected: { body?: string; guidance?: string } = {}
 ) => {
-  assertResult(result, 0);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, "");
   const [event, name] = role;
   const source = realpathSync(skillPath(root, skill(role)));
   const hostSource = realpathSync(skillPath(root, reference(role, host)));
@@ -134,8 +121,7 @@ const assertContext = (
 
 const one = (entries: unknown) => {
   assert.ok(Array.isArray(entries) && entries.length === 1);
-  const values: unknown[] = entries;
-  return object(values[0]);
+  return object(entries[0]);
 };
 
 const configuredRunner = (root: string, host: Host) => {
@@ -168,12 +154,12 @@ const configuredRunner = (root: string, host: Host) => {
     const entry = one(hooks[event]);
     const hook = one(entry.hooks);
     const variable = host === "claude" ? "CLAUDE_PLUGIN_ROOT" : "PLUGIN_ROOT";
-    assert.equal(entry.matcher, undefined);
-    assert.equal(hook.type, "command");
-    assert.equal(hook.async, undefined);
+    assert.deepEqual(
+      [entry.matcher, hook.type, hook.async],
+      [undefined, "command", undefined]
+    );
     if (host === "codex") {
-      assert.equal(hook.timeout, 30);
-      assert.equal(hook.additionalContextLimit, 0);
+      assert.deepEqual([hook.timeout, hook.additionalContextLimit], [30, 0]);
     }
     assert.equal(
       hook.command,
@@ -233,13 +219,15 @@ await test("Claude contexts stay inline with long plugin paths and LF or CRLF", 
   }
 });
 
-await test("configured Claude hooks load relocated skills and references with LF or CRLF", (t) => {
+await test("configured hooks load exact relocated skills and selected references with LF or CRLF", (t) => {
   const root = fixture(t);
-  const run = configuredRunner(root, "claude");
+  const runners = hosts.map(
+    (host) => [host, configuredRunner(root, host)] as const
+  );
   for (const role of roles) {
+    const body = `\n# Relocated ${role[0]}\n\nUse the copied skill.\n\n---\n\nKeep body separators.\n`;
+    const header = `---\nname: ${role[1]}\ndescription: |\n  Keep --- in metadata.\n  Keep inline dashes ---\n---\n`;
     for (const newline of newlines) {
-      const body = `\n# Relocated ${role[0]}\n\nUse the copied skill.\n\n---\n\nKeep body separators.\n`;
-      const header = `---\nname: ${role[1]}\ndescription: |\n  Keep --- in metadata.\n  Keep inline dashes ---\n---\n`;
       writeSkill(root, skill(role), (header + body).replaceAll("\n", newline));
       for (const host of hosts) {
         writeSkill(
@@ -251,9 +239,11 @@ await test("configured Claude hooks load relocated skills and references with LF
           )
         );
       }
-      assertContext(run(role), root, role, "claude", {
-        body: body.replaceAll("\n", newline)
-      });
+      for (const [host, run] of runners) {
+        assertContext(run(role), root, role, host, {
+          body: body.replaceAll("\n", newline)
+        });
+      }
       assertContext(runHook(root, role[0], "codex"), root, role, "codex");
     }
   }
@@ -282,30 +272,26 @@ await test("native Skill and Read fragments preserve host-specific BOM, CRLF, an
   }
 });
 
-await test("source metadata resolves symlinked instructions to their real paths", (t) => {
+await test("configured Codex loads regular files and source metadata resolves symlinked instructions", (t) => {
   const root = fixture(t);
+  const runCodex = configuredRunner(root, "codex");
+  for (const role of roles) {
+    assertContext(runCodex(role), root, role, "codex");
+  }
   for (const file of instructions) {
     const target = skillPath(root, file);
     const source = file.includes("/references/")
       ? path.join(root, "host sources", `${file}.source`)
       : `${target}.source`;
     mkdirSync(path.dirname(source), { recursive: true });
-    copyFileSync(target, source);
-    rmSync(target);
+    renameSync(target, source);
     symlinkSync(source, target);
   }
   for (const role of roles) {
     for (const host of hosts) {
       assertContext(runHook(root, role[0], host), root, role, host);
     }
-  }
-});
-
-await test("configured Codex hooks load complete relocated skill files without a context limit", (t) => {
-  const root = fixture(t);
-  const run = configuredRunner(root, "codex");
-  for (const role of roles) {
-    assertContext(run(role), root, role, "codex");
+    assertContext(runCodex(role), root, role, "codex");
   }
 });
 
@@ -352,86 +338,91 @@ await test("invalid or legacy arguments produce no context", () => {
     [["SessionStart", "claude", "extra"], arity]
   ];
   for (const [args, message] of cases) {
-    assertResult(runHook(repo, ...args), 2, `inject-context: ${message}\n`);
+    const result = runHook(path.resolve(import.meta.dirname, ".."), ...args);
+    assert.ifError(result.error);
+    assert.equal(result.status, 2, result.stderr);
+    assert.equal(result.stdout, "");
+    assert.equal(result.stderr, `inject-context: ${message}\n`);
   }
 });
 
 const empty = "empty instructions or missing required skill frontmatter";
-const fileError = (file: string, detail: string) =>
-  `inject-context: cannot load instruction file ${file}: ${detail}\n`;
 
-const assertUnavailable = (
-  t: TestContext,
-  [event]: Role,
-  host: Host,
-  file: string
-) => {
+await test("missing, empty, or unreadable role and host files emit exact errors with no partial output", (t) => {
   const root = fixture(t);
-  const target = skillPath(root, file);
-  const rejects = (detail: string) => {
-    assertResult(runHook(root, event, host), 1, fileError(file, detail));
-  };
-  rmSync(target);
-  rejects(`ENOENT: no such file or directory, lstat '${target}'`);
-  writeFileSync(target, " \n\t\n");
-  rejects(empty);
-  rmSync(target);
-  mkdirSync(target);
-  rejects("EISDIR: illegal operation on a directory, read");
-};
-
-await Promise.all(
-  roles.map(async (role) => {
-    await test(`${role[0]} ${skill(role)}: missing, empty, or unreadable instructions produce no partial output`, (t) => {
-      assertUnavailable(t, role, "claude", skill(role));
-    });
-  })
-);
-
-await test("invalid frontmatter or empty prose produces no partial output on either host", async (t) => {
-  const root = fixture(t);
-  const file = skill(roles[0]);
-  const header = "---\nname: main-agent-contract\n";
-  const sources = [
-    "# No frontmatter\n\nRole instructions.",
-    "---\n---\n# Empty frontmatter\n",
-    "---\n \t\n---\n# Whitespace frontmatter\n",
-    header,
-    `${header}--- trailing text\n# Role\n`,
-    `${header}---`,
-    `${header}---\n \t\n`
-  ].values();
-  const checkNext = async (): Promise<void> => {
-    const { done, value: source } = sources.next();
-    if (done === true) {
-      return;
-    }
-    writeSkill(root, file, source);
-    const results = await Promise.allSettled(
-      hosts.map(async (host) => {
-        assertResult(
-          await runNodeAsync([path.join(root, script), "SessionStart", host]),
-          1,
-          fileError(file, empty)
-        );
-      })
-    );
-    for (const result of results) {
-      if (result.status === "rejected") {
-        throw result.reason;
+  const files = roles.flatMap((role) => [
+    [role, "claude", skill(role)] as const,
+    ...hosts.map((host) => [role, host, reference(role, host)] as const)
+  ]);
+  for (const [[event], host, file] of files) {
+    const target = skillPath(root, file);
+    const original = readFileSync(target);
+    rmSync(target);
+    for (const [content, detail] of [
+      [null, `ENOENT: no such file or directory, lstat '${target}'`],
+      [" \n\t\n", empty],
+      ["directory", "EISDIR: illegal operation on a directory, read"]
+    ]) {
+      if (content === "directory") {
+        rmSync(target);
+        mkdirSync(target);
+      } else if (content !== null) {
+        writeFileSync(target, content);
       }
+      assertCommand(
+        runHook(root, event, host),
+        "",
+        `inject-context: cannot load instruction file ${file}: ${detail}\n`
+      );
     }
-    await checkNext();
-  };
-  await checkNext();
+    rmSync(target, { recursive: true });
+    writeFileSync(target, original);
+  }
 });
 
-await Promise.all(
-  roles.flatMap((role) =>
-    hosts.map(async (host) => {
-      await test(`${role[1]} ${host}: missing, empty, or unreadable host reference produces no partial output`, (t) => {
-        assertUnavailable(t, role, host, reference(role, host));
-      });
-    })
-  )
+await test(
+  "invalid frontmatter or empty prose produces no partial output on either host",
+  { concurrency: 2 },
+  async (t) => {
+    const [role] = roles;
+    const [event] = role;
+    const file = skill(role);
+    const header = "---\nname: main-agent-contract\n";
+    const cases = {
+      absent: "# No frontmatter\n\nRole instructions.",
+      empty: "---\n---\n# Empty frontmatter\n",
+      whitespace: "---\n \t\n---\n# Whitespace frontmatter\n",
+      unclosed: header,
+      "malformed closer": `${header}--- trailing text\n# Role\n`,
+      "empty body": `${header}---`,
+      "whitespace body": `${header}---\n \t\n`
+    };
+    await Promise.all(
+      Object.entries(cases).map(async ([name, content]) => {
+        await t.test(name, async (subtest) => {
+          const root = fixture(subtest);
+          writeSkill(root, file, content);
+          const results = await Promise.allSettled(
+            hosts.map(async (host) => {
+              const result = await runNodeAsync([
+                path.join(root, script),
+                event,
+                host
+              ]);
+              assertCommand(
+                { ...result, error: undefined },
+                "",
+                `inject-context: cannot load instruction file ${file}: ${empty}\n`
+              );
+            })
+          );
+          for (const result of results) {
+            if (result.status === "rejected") {
+              throw result.reason;
+            }
+          }
+        });
+      })
+    );
+  }
 );

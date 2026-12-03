@@ -22,7 +22,7 @@ import {
   runNodeAsync
 } from "./fixtures/cli.ts";
 
-const fields = {
+const issueFields = {
   Problem: "Describe the defect and its effect.",
   Evidence: "Provide concrete evidence.",
   Scope: "Identify the affected scope.",
@@ -30,7 +30,7 @@ const fields = {
   "Ownership And Next Action": "Name the owner and next action."
 };
 const validIssueForm = `name: Bug report\ndescription: Report a reproducible defect.\nbody:\n${Object.entries(
-  fields
+  issueFields
 )
   .map(
     ([label, description]) =>
@@ -51,23 +51,10 @@ const copyValidation = (t: TestContext, script: string) => {
 const runValidation = (root: string, filename: string) =>
   runNode([path.join(root, "scripts", filename)]);
 
-const workflowDiagnosticCounts = (output: string): Map<string, number> => {
-  const counts = new Map<string, number>();
-  for (const { groups } of output.matchAll(
-    /\[R35\][^"\n]*"(?<input>[\w-]+)"/gu
-  )) {
-    const input = groups?.input ?? "";
-    counts.set(input, (counts.get(input) ?? 0) + 1);
-  }
-  return counts;
-};
-
-const githubExpressionStart = "${{";
-
 await test("workflow input defaults report equal literals only for approved action references", (t) => {
   const root = copyValidation(t, "scripts/check-workflow-inputs.ts");
-  const directory = path.join(root, ".github/workflows");
-  mkdirSync(directory, { recursive: true });
+  const workflow = ".github/workflows/check.yml";
+  mkdirSync(path.dirname(path.join(root, workflow)), { recursive: true });
   mkdirSync(path.join(root, ".git"));
   copyRepositoryFiles(root, [
     "package.json",
@@ -77,208 +64,222 @@ await test("workflow input defaults report equal literals only for approved acti
     "go.sum",
     ".github/action-inputs.json"
   ]);
-  const filename = path.join(directory, "check.yml");
-  const fixture = `name: Check inputs
-on: push
-jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: pnpm/setup@v3
-        with:
-          install: false
-          save-cache: ${githubExpressionStart} true }}
-          dest: ./custom-pnpm
-          cache-dependency-path: pnpm-lock.yaml
-          unrecorded-input: false
-      - uses: pnpm/setup@v2
-        with: {cache: false}
-      - uses: other/setup@v3
-        with: {cache: false}
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-          sparse-checkout: "null"
-          github-server-url: https://github.com
-          path: ""
-      - uses: actions/checkout@v7
-        with: {fetch-depth: "1.0000000000000002"}
-      - uses: gradle/actions/setup-gradle@v6
-        with: {artifact-retention-days: 90}
-      - uses: actions/setup-java@v6
-        with: {distribution: temurin, java-version: "21", gpg-private-key: nondefault}
-`;
-  const runWorkflowCheck = () =>
-    spawnSync("pnpm", ["check:workflows"], {
+  const pnpmSetup = "pnpm/setup@v3";
+  const checkout = "actions/checkout@v7";
+  const java = "actions/setup-java@v6";
+  const javaInputs = 'distribution: temurin, java-version: "21"';
+  const expression = `\${{ true }}`;
+  const accepted = [
+    [
+      pnpmSetup,
+      `\n          install: false\n          save-cache: ${expression}\n          dest: ./custom-pnpm\n          cache-dependency-path: pnpm-lock.yaml\n          unrecorded-input: false`
+    ],
+    [
+      pnpmSetup,
+      `install: false, save-cache: "${expression}", dest: ./custom-pnpm, cache-dependency-path: pnpm-lock.yaml, unrecorded-input: false`
+    ],
+    ["pnpm/setup@v2", "cache: false"],
+    ["other/setup@v3", "cache: false"],
+    [
+      checkout,
+      '\n          fetch-depth: 2\n          sparse-checkout: "null"\n          github-server-url: https://github.com\n          path: ""'
+    ],
+    [
+      checkout,
+      'fetch-depth: 2, sparse-checkout: "null", github-server-url: https://github.com, path: ""'
+    ],
+    [checkout, 'fetch-depth: "1.0000000000000002"'],
+    ["gradle/actions/setup-gradle@v6", "artifact-retention-days: 90"],
+    [java, `${javaInputs}, gpg-private-key: nondefault`]
+  ];
+  const rejected = [
+    [pnpmSetup, "CACHE: false, dest: ~/setup-pnpm", ["CACHE", "dest"]],
+    [pnpmSetup, "cache: false", ["cache"]],
+    [checkout, "FETCH-DEPTH: 1", ["FETCH-DEPTH"]],
+    [
+      checkout,
+      'fetch-depth: 1.0000000000000002, sparse-checkout: , filter: ""',
+      ["fetch-depth", "sparse-checkout", "filter"]
+    ],
+    ...["", "null", '""'].map(
+      (value) =>
+        [
+          java,
+          `${javaInputs}, gpg-private-key: ${value}`,
+          ["gpg-private-key"]
+        ] as const
+    )
+  ] as const;
+  for (const failures of [[], rejected] as const) {
+    const steps = [...accepted, ...failures].map(
+      ([action, inputs]) =>
+        `      - uses: ${action}\n        with:${inputs.startsWith("\n") ? inputs : ` {${inputs}}`}\n`
+    );
+    writeFileSync(
+      path.join(root, workflow),
+      `name: Check inputs\non: push\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n${steps.join("")}`
+    );
+    const result = spawnSync("pnpm", ["check:workflows"], {
       cwd: root,
       encoding: "utf-8",
       timeout: 30_000
     });
-  writeFileSync(filename, fixture);
-  const accepted = runWorkflowCheck();
-  assert.ifError(accepted.error);
-  assert.equal(accepted.status, 0, accepted.stderr);
-  assert.equal(
-    workflowDiagnosticCounts(accepted.stdout + accepted.stderr).size,
-    0
-  );
-  writeFileSync(
-    filename,
-    `${fixture}      - uses: pnpm/setup@v3
-        with: {CACHE: false, dest: ~/setup-pnpm}
-      - uses: pnpm/setup@v3
-        with: {cache: false}
-      - uses: actions/checkout@v7
-        with: {FETCH-DEPTH: 1}
-      - uses: actions/checkout@v7
-        with: {fetch-depth: 1.0000000000000002, sparse-checkout: , filter: ""}
-      - uses: actions/setup-java@v6
-        with: {distribution: temurin, java-version: "21", gpg-private-key: }
-      - uses: actions/setup-java@v6
-        with: {distribution: temurin, java-version: "21", gpg-private-key: null}
-      - uses: actions/setup-java@v6
-        with: {distribution: temurin, java-version: "21", gpg-private-key: ""}
-`
-  );
-  const rejected = runWorkflowCheck();
-  assert.ifError(rejected.error);
-  assert.equal(rejected.status, 1, rejected.stderr);
-  assert.deepEqual(
-    workflowDiagnosticCounts(rejected.stdout + rejected.stderr),
-    new Map([
-      ["CACHE", 1],
-      ["FETCH-DEPTH", 1],
-      ["cache", 1],
-      ["dest", 1],
-      ["fetch-depth", 1],
-      ["filter", 1],
-      ["gpg-private-key", 3],
-      ["sparse-checkout", 1]
-    ])
-  );
-});
-
-await test("issue form validation reports malformed input and field violations", () => {
-  const cases: [string, string[]][] = [
-    [validIssueForm, []],
-    ["name: [\n", ["bug_report.yaml:2: issue form must contain valid YAML."]],
-    [
-      "name: bug\ndescription: ''\nbody: []\n",
-      [
-        "bug_report.yaml: top-level description must be a non-empty string.",
-        "bug_report.yaml: top-level name must contain more than 3 characters.",
-        "bug_report.yaml: top-level body must be a non-empty array."
-      ]
-    ],
-    [
-      validIssueForm
-        .replace("id: problem", "id: problem!")
-        .replace("    id: evidence\n", "")
-        .replace("      label: Evidence\n", "      label: ''\n"),
-      [
-        "bug_report.yaml: body[1] id may contain only letters, numbers, hyphens, and underscores.",
-        "bug_report.yaml: body[2] must have a non-empty string id.",
-        "bug_report.yaml: body[2] must have a non-empty string label."
-      ]
-    ],
-    [
-      validIssueForm
-        .replace("id: evidence", "id: problem")
-        .replace("label: Evidence", "label: Problem"),
-      [
-        "bug_report.yaml: body[2] repeats field id problem.",
-        "bug_report.yaml: body[2] repeats field label Problem."
-      ]
-    ]
-  ];
-  for (const [content, diagnostics] of cases) {
+    assert.ifError(result.error);
+    assert.equal(result.status, failures.length === 0 ? 0 : 1, result.stderr);
     assert.deepEqual(
-      validateIssueFormContent(content, "bug_report.yaml"),
-      diagnostics
+      (result.stdout + result.stderr)
+        .split("\n")
+        .filter((line) => line.includes("[R35]")),
+      failures.flatMap(([action, , inputs], index) =>
+        inputs.map(
+          (input) =>
+            `${workflow}: job check, step ${accepted.length + index + 1} [R35] Omit input "${input}" equal to the documented default for ${action}.`
+        )
+      )
     );
   }
 });
 
+const issueFormScript = "scripts/issue-forms.ts";
 const issueTemplates = ".github/ISSUE_TEMPLATE";
 const pluginPackageSuccess =
   "Validated four native manifests, release versions, bundled paths, and three marketplace catalogs.\n";
 
-const issueFormCommand = (
-  t: TestContext,
-  forms: [string, string, string][]
-) => {
-  const root = copyValidation(t, "scripts/issue-forms.ts");
-  const directory = path.join(root, issueTemplates);
-  mkdirSync(directory, { recursive: true });
-  for (const [filename, content] of forms) {
-    writeFileSync(path.join(directory, filename), content);
-  }
-  const diagnostics = forms
-    .flatMap(([filename, , diagnostic]) =>
-      diagnostic ? [`${issueTemplates}/${filename}:${diagnostic}\n`] : []
-    )
-    .join("");
-  assertCommand(
-    runValidation(root, "issue-forms.ts"),
-    diagnostics ? "" : `Validated ${forms.length} GitHub issue forms.\n`,
-    diagnostics
-  );
-};
-
-await test("issue form command reports invalid input and duplicate names from discovered files", (t) => {
-  const fieldType =
-    " body[1] type must be one of checkboxes, dropdown, input, markdown, textarea, upload.";
-  issueFormCommand(t, [["bug_report.yaml", validIssueForm, ""]]);
-  issueFormCommand(t, [
-    ["0-broken.yml", "name: [\n", "2: issue form must contain valid YAML."],
-    ...["", "type: text\n    ", "type: 7\n    "].map(
-      (type, index): [string, string, string] => [
-        `${index + 1}-invalid.yaml`,
-        validIssueForm
-          .replace("Bug report", `Bug report ${index}`)
-          .replace("type: textarea\n    ", type),
-        fieldType
-      ]
-    )
-  ]);
-  issueFormCommand(t, [
-    ["bug_report.yaml", validIssueForm, ""],
-    [
-      "duplicate.yaml",
-      validIssueForm.replace("name: Bug report", "name: BUG REPORT"),
-      " top-level name must be unique across issue forms."
-    ]
-  ]);
-});
-
 const markdown = (name: string, attributes: string, guidance = false) =>
   `${validIssueForm.replace("Bug report", name)}  - type: markdown\n${guidance ? "    id: guidance\n" : ""}    attributes:\n${attributes}`;
 
-await test("issue form command requires string Markdown text alongside textarea fields", (t) => {
-  const diagnostic = " body[6] must have a string attributes.value.";
-  issueFormCommand(t, [
+await test("issue form CLI discovers YAML forms and reports exact schema and duplicate-name diagnostics", (t) => {
+  const root = copyValidation(t, issueFormScript);
+  const directory = path.join(root, issueTemplates);
+  mkdirSync(directory, { recursive: true });
+  const forms = [
+    ["a.yaml", validIssueForm],
     [
-      "valid.yaml",
-      markdown("Valid markdown", "      value: '## Before you begin'\n"),
-      ""
+      "b.yml",
+      markdown("Valid markdown", "      value: '## Before you begin'\n")
     ]
-  ]);
-  issueFormCommand(t, [
+  ] as const;
+  for (const [filename, content] of [...forms, ["b.yaml", forms[1][1]]]) {
+    const file = path.join(directory, filename);
+    writeFileSync(file, content);
+    assert.deepEqual(validateIssueFormContent(content, filename), []);
+    assertCommand(
+      runValidation(root, "issue-forms.ts"),
+      "Validated 1 GitHub issue forms.\n"
+    );
+    rmSync(file);
+  }
+  for (const [filename, content] of forms) {
+    writeFileSync(path.join(directory, filename), content);
+  }
+  assertCommand(
+    runValidation(root, "issue-forms.ts"),
+    "Validated 2 GitHub issue forms.\n"
+  );
+  const fieldType =
+    "body[1] type must be one of checkboxes, dropdown, input, markdown, textarea, upload.";
+  const markdownValue = ": body[6] must have a string attributes.value.";
+  const schemaCases = [
     [
-      "missing.yaml",
-      markdown("Missing value", "      label: Guidance\n", true),
-      diagnostic
+      "d-top-level.yaml",
+      "name: bug\ndescription: ''\nbody: []\n",
+      [
+        ": top-level description must be a non-empty string.",
+        ": top-level name must contain more than 3 characters.",
+        ": top-level body must be a non-empty array."
+      ]
     ],
     [
-      "number.yaml",
+      "e-field-id.yaml",
+      validIssueForm
+        .replace("Bug report", "Field IDs")
+        .replace("id: problem", "id: problem!")
+        .replace("    id: evidence\n", "")
+        .replace("      label: Evidence\n", "      label: ''\n"),
+      [
+        ": body[1] id may contain only letters, numbers, hyphens, and underscores.",
+        ": body[2] must have a non-empty string id.",
+        ": body[2] must have a non-empty string label."
+      ]
+    ],
+    [
+      "f-field-duplicate.yaml",
+      validIssueForm
+        .replace("Bug report", "Duplicate fields")
+        .replace("id: evidence", "id: problem")
+        .replace("label: Evidence", "label: Problem"),
+      [
+        ": body[2] repeats field id problem.",
+        ": body[2] repeats field label Problem."
+      ]
+    ]
+  ] as const;
+  const invalidInputs = [
+    ["c-broken.yml", "name: [\n", [":2: issue form must contain valid YAML."]],
+    ...["", "type: text\n    ", "type: 7\n    "].map(
+      (type, index) =>
+        [
+          `g-${index}-invalid.yaml`,
+          validIssueForm
+            .replace("Bug report", `Bug report ${index}`)
+            .replace("type: textarea\n    ", type),
+          [`: ${fieldType}`]
+        ] as const
+    )
+  ] as const;
+  const invalidMarkdown = [
+    [
+      "h-missing.yaml",
+      markdown("Missing value", "      label: Guidance\n", true),
+      [markdownValue]
+    ],
+    [
+      "i-number.yaml",
       markdown(
         "Numeric value",
         "      label: Guidance\n      value: 42\n",
         true
       ),
-      diagnostic
+      [markdownValue]
     ]
-  ]);
+  ] as const;
+  const duplicate = "j-duplicate.yaml";
+  writeFileSync(
+    path.join(directory, duplicate),
+    validIssueForm.replace("Bug report", "BUG REPORT")
+  );
+  for (const [filename] of forms.toReversed()) {
+    assertCommand(
+      runValidation(root, "issue-forms.ts"),
+      "",
+      `${issueTemplates}/${duplicate}: top-level name must be unique across issue forms.\n`
+    );
+    rmSync(path.join(directory, filename));
+  }
+  rmSync(path.join(directory, duplicate));
+  for (const cases of [invalidInputs, schemaCases, invalidMarkdown]) {
+    for (const [filename, content, diagnostics] of cases) {
+      writeFileSync(path.join(directory, filename), content);
+      assert.deepEqual(
+        validateIssueFormContent(content, filename),
+        diagnostics.map((diagnostic) => filename + diagnostic)
+      );
+    }
+    assertCommand(
+      runValidation(root, "issue-forms.ts"),
+      "",
+      cases
+        .flatMap(([filename, , diagnostics]) =>
+          diagnostics.map(
+            (diagnostic) => `${issueTemplates}/${filename}${diagnostic}\n`
+          )
+        )
+        .join("")
+    );
+    for (const [filename] of cases) {
+      rmSync(path.join(directory, filename));
+    }
+  }
 });
 
 const copyPluginPackage = (t: TestContext): string => {
@@ -398,6 +399,7 @@ const required = { authentication: "ON_INSTALL", installation: "REQUIRED" };
 const plugin = { name: "workgraph", source: "./" };
 const conventional = "node hooks/inject-context.ts";
 const shape = "must use a ./-prefixed package path without traversal.";
+const fixtureOwner = "FixtureAuthor7";
 const withManifest = (
   file: string,
   host: string,
@@ -405,7 +407,7 @@ const withManifest = (
 ): [string, Record<string, unknown>, string][] =>
   cases.map(([patch, detail]) => [file, patch, `${host} ${detail}`]);
 
-const packageCases: [string, Record<string, unknown>, string][] = [
+const packageCases: [string, Record<string, unknown>, string, string?][] = [
   [codex, {}, ""],
   ...withManifest(codex, "Codex", [
     [
@@ -417,12 +419,21 @@ const packageCases: [string, Record<string, unknown>, string][] = [
       "manifest must contain only supported native fields."
     ],
     [{ name: "work--graph" }, "manifest must contain a valid plugin name."],
-    [{ author: "ririnto" }, "author must contain valid author metadata."],
+    [
+      { author: "fixture-author" },
+      "author must contain valid author metadata."
+    ],
     [{ hooks: "../hooks.json" }, `hooks ${shape}`],
     [{ hooks: "./skills" }, "hooks must resolve to a file."],
     [{ hooks: otherHooks }, "hooks must select ./hooks/codex-hooks.json."],
     [{ skills: "./hooks" }, "skills must select the shared skills directory."]
   ]),
+  [
+    codex,
+    { author: fixtureOwner },
+    "Codex author must contain valid author metadata.",
+    fixtureOwner
+  ],
   [
     claude,
     { name: "different-plugin" },
@@ -492,35 +503,51 @@ const packageCases: [string, Record<string, unknown>, string][] = [
   ])
 ];
 
-const runPackageCase = async (
-  t: TestContext,
-  [filename, patch, diagnostic]: (typeof packageCases)[number]
-) => {
-  const root = copyPluginPackage(t);
-  const manifestPath = path.join(root, filename);
-  const manifest: unknown = JSON.parse(readFileSync(manifestPath, "utf-8"));
-  assert.ok(
-    manifest !== null &&
-      typeof manifest === "object" &&
-      !Array.isArray(manifest)
-  );
-  writeFileSync(manifestPath, JSON.stringify({ ...manifest, ...patch }));
-  assertCommand(
-    await runNodeAsync([path.join(root, "scripts/plugin-version.ts")]),
-    diagnostic ? "" : pluginPackageSuccess,
-    diagnostic ? `Plugin version validation failed: ${diagnostic}\n` : ""
-  );
-};
-
 await test(
   "plugin command validates canonical identity, catalogs, and release metadata",
   { concurrency: 3 },
   async (t) => {
     await Promise.all(
-      packageCases.map(async (entry) => {
-        await t.test(entry[2] || "valid relocated package", async (subtest) => {
-          await runPackageCase(subtest, entry);
-        });
+      packageCases.map(async ([filename, patch, diagnostic, catalogOwner]) => {
+        await t.test(
+          catalogOwner === undefined
+            ? diagnostic || "valid relocated package"
+            : `${diagnostic} (matching catalog owners)`,
+          async (subtest) => {
+            const root = copyPluginPackage(subtest);
+            const changes: [string, Record<string, unknown>][] = [
+              [filename, patch]
+            ];
+            if (catalogOwner !== undefined) {
+              const owner = { name: catalogOwner };
+              changes.push(
+                [claudeCatalog, { owner }],
+                [cursorCatalog, { owner }]
+              );
+            }
+            for (const [file, fields] of changes) {
+              const target = path.join(root, file);
+              const manifest: unknown = JSON.parse(
+                readFileSync(target, "utf-8")
+              );
+              assert.ok(
+                manifest !== null &&
+                  typeof manifest === "object" &&
+                  !Array.isArray(manifest)
+              );
+              writeFileSync(target, JSON.stringify({ ...manifest, ...fields }));
+            }
+            assertCommand(
+              await runNodeAsync([
+                path.join(root, "scripts/plugin-version.ts")
+              ]),
+              diagnostic ? "" : pluginPackageSuccess,
+              diagnostic
+                ? `Plugin version validation failed: ${diagnostic}\n`
+                : ""
+            );
+          }
+        );
       })
     );
   }
