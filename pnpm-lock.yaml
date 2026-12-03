@@ -213,8 +213,8 @@ catalogs:
       specifier: ^7.0.2
       version: 7.0.2
     ultracite:
-      specifier: ^8.3.1
-      version: 8.3.1
+      specifier: ^8.3.2
+      version: 8.3.2
 
 overrides:
   micromark-extension-math>katex: ^0.19.1
@@ -267,7 +267,7 @@ importers:
         version: 7.0.2
       ultracite:
         specifier: 'catalog:'
-        version: 8.3.1(oxfmt@0.78.0)(oxlint@1.95.0(oxlint-tsgolint@7.0.2009))
+        version: 8.3.2(oxfmt@0.78.0)(oxlint@1.95.0(oxlint-tsgolint@7.0.2009))
 
 packages:
 
@@ -1523,15 +1523,15 @@ packages:
   ufo@1.6.4:
     resolution: {integrity: sha512-JFNbkD1Svwe0KvGi8GOeLcP4kAWQ609twvCdcHxq1oSL8svv39ZuSvajcD8B+5D0eL4+s1Is2D/O6KN3qcTeRA==}
 
-  ultracite@8.3.1:
-    resolution: {integrity: sha512-+jssQlohRRovLzbTl2MPpHIM8L4n4duIdiclrK5XZI7ljtrVgMzaOmrLzkQnu2v8n/He7FwV+St/FCdWjnLbCw==}
+  ultracite@8.3.2:
+    resolution: {integrity: sha512-EoCFjhVhsL+ZvfolH+4WaANWv3FKBdcCRsIBhQXdFYJgPXK5/VHrdon1ai0kFO9kqtbB0QB6SpqQUJo59xeZiw==}
     engines: {node: ^22.22.2 || >=24.15.0}
     hasBin: true
     peerDependencies:
       '@biomejs/biome': ^2.6.7
       eslint: ^10.9.0
       oxfmt: '>=0.71.0 <1'
-      oxlint: ^1.94.0
+      oxlint: ^1.95.0
       prettier: ^3.5.3
       stylelint: ^18.0.0
     peerDependenciesMeta:
@@ -2592,7 +2592,7 @@ snapshots:
 
   ufo@1.6.4: {}
 
-  ultracite@8.3.1(oxfmt@0.78.0)(oxlint@1.95.0(oxlint-tsgolint@7.0.2009)):
+  ultracite@8.3.2(oxfmt@0.78.0)(oxlint@1.95.0(oxlint-tsgolint@7.0.2009)):
     dependencies:
       '@clack/prompts': 1.9.0
       cli-truncate: 6.2.0
