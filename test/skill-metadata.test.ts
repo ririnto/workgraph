@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
@@ -247,38 +247,36 @@ await test("skill metadata CLI reports exact name and policy diagnostics and res
   const { root, source, run } = fixture(t);
   const alias = path.join(root, "validate.ts");
   symlinkSync(source, alias);
+  write(root, policyFile, policyBody);
+  run([`${skillFile}: ${missing}`]);
   write(root, skillFile, atByteLimit(skill()));
-  write(root, policyFile, policyBody.trimEnd());
   run([]);
   run([], 1, alias);
-  const diagnostics = [];
-  for (const [directory, content, diagnostic] of [
-    ["leading", namedSkill(" leading"), nameWhitespace],
-    ["trailing", namedSkill("trailing "), nameWhitespace],
-    ["both", namedSkill(" both "), nameWhitespace],
-    ["mismatch", namedSkill("different"), wrongName],
-    ["overflow", `${atByteLimit(namedSkill("overflow"))}x`, byteLimit]
+  for (const [content, diagnostic] of [
+    [namedSkill("different"), wrongName],
+    ...[` ${sample}`, `${sample} `, ` ${sample} `].map((name) => [
+      namedSkill(name),
+      nameWhitespace
+    ]),
+    [`${atByteLimit(skill())}x`, byteLimit]
   ]) {
-    const file = `skills/${directory}/SKILL.md`;
-    write(root, file, content);
-    write(root, `skills/${directory}/${policy}`, policyBody);
-    diagnostics.push(`${file}: ${diagnostic}`);
+    write(root, skillFile, content);
+    run([`${skillFile}: ${diagnostic}`]);
   }
+  write(root, skillFile, skill());
+  rmSync(path.join(root, policyFile));
+  run([`${policyFile}: policy file must be readable.`]);
   const wrongPolicy = "policy.allow_implicit_invocation must be false.";
-  for (const [directory, content, diagnostic] of [
-    ["missing", null, "policy file must be readable."],
-    ["malformed", "policy: [", "policy file must contain valid YAML."],
-    ["empty", "policy: {}", wrongPolicy],
-    ["implicit", "policy:\n  allow_implicit_invocation: true", wrongPolicy]
-  ] as const) {
-    const file = `skills/${directory}/${policy}`;
-    write(root, `skills/${directory}/SKILL.md`, namedSkill(directory));
-    if (content !== null) {
-      write(root, file, content);
-    }
-    diagnostics.push(`${file}: ${diagnostic}`);
+  for (const [content, diagnostic] of [
+    ["policy: [", "policy file must contain valid YAML."],
+    ["policy: {}", wrongPolicy],
+    ["policy:\n  allow_implicit_invocation: true", wrongPolicy]
+  ]) {
+    write(root, policyFile, content);
+    run([`${policyFile}: ${diagnostic}`]);
   }
-  run(diagnostics.toSorted());
+  write(root, policyFile, policyBody.trimEnd());
+  run([]);
 });
 
 await test("skill metadata command validates internal links by their alias", (t) => {
@@ -321,8 +319,10 @@ await test("skill metadata command rejects paths outside its plugin root", (t) =
 await test("skill metadata command rejects unreadable linked skill files", (t) => {
   const { root, run } = fixture(t);
   write(root, policyFile, policyBody);
-  write(root, `skills/dangling/${policy}`, policyBody);
-  symlinkSync("missing.md", path.join(root, "skills/dangling/SKILL.md"));
-  mkdirSync(path.join(root, skillFile));
-  run([`skills/dangling/SKILL.md: ${missing}`, `${skillFile}: ${missing}`]);
+  const filename = path.join(root, skillFile);
+  symlinkSync("missing.md", filename);
+  run([`${skillFile}: ${missing}`]);
+  rmSync(filename);
+  mkdirSync(filename);
+  run([`${skillFile}: ${missing}`]);
 });

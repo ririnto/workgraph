@@ -22,18 +22,21 @@ import {
   runNodeAsync
 } from "./fixtures/cli.ts";
 
-const validIssueForm = `name: Bug report
-description: Report a reproducible defect.
-body:
-  - type: textarea
-    id: problem
-    attributes:
-      label: Problem
-  - type: textarea
-    id: evidence
-    attributes:
-      label: Evidence
-`;
+const issueFields = {
+  Problem: "Describe the defect and its effect.",
+  Evidence: "Provide concrete evidence.",
+  Scope: "Identify the affected scope.",
+  Acceptance: "State the observable acceptance criteria.",
+  "Ownership And Next Action": "Name the owner and next action."
+};
+const validIssueForm = `name: Bug report\ndescription: Report a reproducible defect.\nbody:\n${Object.entries(
+  issueFields
+)
+  .map(
+    ([label, description]) =>
+      `  - type: textarea\n    id: ${label.toLowerCase().replaceAll(" ", "_")}\n    attributes:\n      label: ${label}\n      description: ${description}\n    validations:\n      required: true\n`
+  )
+  .join("")}`;
 
 const copyValidation = (t: TestContext, script: string) => {
   const root = fixtureDirectory(t, "workgraph-validation-");
@@ -158,9 +161,8 @@ await test("issue form CLI discovers YAML forms and reports exact schema and dup
   );
   const fieldType =
     "body[1] type must be one of checkboxes, dropdown, input, markdown, textarea, upload.";
-  const markdownValue = "body[3] must have a string attributes.value.";
-  const cases: [string, string, string[]][] = [
-    ["c-broken.yml", "name: [\n", [":2: issue form must contain valid YAML."]],
+  const markdownValue = ": body[6] must have a string attributes.value.";
+  const schemaCases = [
     [
       "d-top-level.yaml",
       "name: bug\ndescription: ''\nbody: []\n",
@@ -193,20 +195,26 @@ await test("issue form CLI discovers YAML forms and reports exact schema and dup
         ": body[2] repeats field id problem.",
         ": body[2] repeats field label Problem."
       ]
-    ],
+    ]
+  ] as const;
+  const invalidInputs = [
+    ["c-broken.yml", "name: [\n", [":2: issue form must contain valid YAML."]],
     ...["", "type: text\n    ", "type: 7\n    "].map(
-      (type, index): [string, string, string[]] => [
-        `g-${index}-invalid.yaml`,
-        validIssueForm
-          .replace("Bug report", `Bug report ${index}`)
-          .replace("type: textarea\n    ", type),
-        [`: ${fieldType}`]
-      ]
-    ),
+      (type, index) =>
+        [
+          `g-${index}-invalid.yaml`,
+          validIssueForm
+            .replace("Bug report", `Bug report ${index}`)
+            .replace("type: textarea\n    ", type),
+          [`: ${fieldType}`]
+        ] as const
+    )
+  ] as const;
+  const invalidMarkdown = [
     [
       "h-missing.yaml",
       markdown("Missing value", "      label: Guidance\n", true),
-      [`: ${markdownValue}`]
+      [markdownValue]
     ],
     [
       "i-number.yaml",
@@ -215,29 +223,43 @@ await test("issue form CLI discovers YAML forms and reports exact schema and dup
         "      label: Guidance\n      value: 42\n",
         true
       ),
-      [`: ${markdownValue}`]
-    ],
-    ["j-duplicate.yaml", validIssueForm.replace("Bug report", "BUG REPORT"), []]
-  ];
-  for (const [filename, content, diagnostics] of cases) {
-    writeFileSync(path.join(directory, filename), content);
-    assert.deepEqual(
-      validateIssueFormContent(content, filename),
-      diagnostics.map((diagnostic) => filename + diagnostic)
-    );
-  }
+      [markdownValue]
+    ]
+  ] as const;
+  const duplicate = "j-duplicate.yaml";
+  writeFileSync(
+    path.join(directory, duplicate),
+    validIssueForm.replace("Bug report", "BUG REPORT")
+  );
   assertCommand(
     runValidation(root, "issue-forms.ts"),
     "",
-    [
-      ...cases.flatMap(([filename, , diagnostics]) =>
-        diagnostics.map(
-          (diagnostic) => `${issueTemplates}/${filename}${diagnostic}\n`
-        )
-      ),
-      `${issueTemplates}/j-duplicate.yaml: top-level name must be unique across issue forms.\n`
-    ].join("")
+    `${issueTemplates}/${duplicate}: top-level name must be unique across issue forms.\n`
   );
+  rmSync(path.join(directory, duplicate));
+  for (const cases of [invalidInputs, schemaCases, invalidMarkdown]) {
+    for (const [filename, content, diagnostics] of cases) {
+      writeFileSync(path.join(directory, filename), content);
+      assert.deepEqual(
+        validateIssueFormContent(content, filename),
+        diagnostics.map((diagnostic) => filename + diagnostic)
+      );
+    }
+    assertCommand(
+      runValidation(root, "issue-forms.ts"),
+      "",
+      cases
+        .flatMap(([filename, , diagnostics]) =>
+          diagnostics.map(
+            (diagnostic) => `${issueTemplates}/${filename}${diagnostic}\n`
+          )
+        )
+        .join("")
+    );
+    for (const [filename] of cases) {
+      rmSync(path.join(directory, filename));
+    }
+  }
 });
 
 const copyPluginPackage = (t: TestContext): string => {
