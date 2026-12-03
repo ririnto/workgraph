@@ -152,8 +152,17 @@ await test("issue form CLI discovers YAML forms and reports exact schema and dup
     ]
   ];
   for (const [filename, content] of forms) {
-    writeFileSync(path.join(directory, filename), content);
+    const file = path.join(directory, filename);
+    writeFileSync(file, content);
     assert.deepEqual(validateIssueFormContent(content, filename), []);
+    assertCommand(
+      runValidation(root, "issue-forms.ts"),
+      "Validated 1 GitHub issue forms.\n"
+    );
+    rmSync(file);
+  }
+  for (const [filename, content] of forms) {
+    writeFileSync(path.join(directory, filename), content);
   }
   assertCommand(
     runValidation(root, "issue-forms.ts"),
@@ -237,6 +246,9 @@ await test("issue form CLI discovers YAML forms and reports exact schema and dup
     `${issueTemplates}/${duplicate}: top-level name must be unique across issue forms.\n`
   );
   rmSync(path.join(directory, duplicate));
+  for (const [filename] of forms) {
+    rmSync(path.join(directory, filename));
+  }
   for (const cases of [invalidInputs, schemaCases, invalidMarkdown]) {
     for (const [filename, content, diagnostics] of cases) {
       writeFileSync(path.join(directory, filename), content);
