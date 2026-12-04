@@ -65,7 +65,7 @@ await test("Git hooks run their repository scripts and propagate their status", 
       scripts: Object.fromEntries(
         hooks.map((hook) => [
           hook,
-          `printf '${hook} %s\n' "$HOOK_STATUS" > hook-output; exit "$HOOK_STATUS"`
+          `printf '${hook} %s\\n' "$HOOK_STATUS" > hook-output; exit "$HOOK_STATUS"`
         ])
       )
     })
