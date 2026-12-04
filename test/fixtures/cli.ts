@@ -15,11 +15,18 @@ export const fixtureDirectory = (t: TestContext, prefix: string) => {
   return root;
 };
 
-export const copyRepositoryFiles = (root: string, files: string[]) => {
+export const copyRepositoryFiles = (
+  root: string,
+  files: readonly string[],
+  sourceDirectory = "."
+) => {
   for (const file of files) {
     const target = path.join(root, file);
     mkdirSync(path.dirname(target), { recursive: true });
-    copyFileSync(new URL(`../../${file}`, import.meta.url), target);
+    copyFileSync(
+      new URL(`../../${sourceDirectory}/${file}`, import.meta.url),
+      target
+    );
   }
 };
 
