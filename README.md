@@ -146,7 +146,6 @@ Use the Go version in the [repository module](go.mod), which declares golangci-l
 The [workspace](go.work) lets the repository run its linters from the separate [Go asset module](skills/development/assets/golang/go.mod).
 The Go asset module declares the tools that check its bundled example.
 The root module keeps the YAML parser version required by actionlint 1.7.12 until [actionlint supports the newer parser API](https://github.com/rhysd/actionlint/pull/735).
-Install ShellCheck for tracked shell scripts and workflow commands.
 Use JDK 21 or later and the bundled Gradle wrapper to lint the Kotlin build logic and check a fresh sample with the custom ruleset.
 Linux CI provisions the runtimes and runs the same `pnpm check` command.
 
