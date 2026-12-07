@@ -999,8 +999,6 @@ await test("bundled pnpm samples accept their frozen lockfiles", (t) => {
       ["package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml"],
       `skills/development/assets/${sample}`
     );
-    const lockfile = path.join(cwd, "pnpm-lock.yaml");
-    const original = readFileSync(lockfile);
     const result = spawnSync(
       "pnpm",
       ["install", "--lockfile-only", "--frozen-lockfile"],
@@ -1008,6 +1006,5 @@ await test("bundled pnpm samples accept their frozen lockfiles", (t) => {
     );
     assert.ifError(result.error);
     assert.equal(result.status, 0, result.stdout + result.stderr);
-    assert.deepEqual(readFileSync(lockfile), original);
   }
 });

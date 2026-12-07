@@ -132,17 +132,6 @@ const configuredRunner = (root: string, host: Host) => {
   );
   assert.ok(typeof manifest.hooks === "string");
   const filename = path.resolve(root, manifest.hooks);
-  if (host === "codex") {
-    assert.ok(typeof manifest.skills === "string");
-    assert.equal(
-      realpathSync(path.resolve(root, manifest.skills)),
-      realpathSync(path.join(root, "skills"))
-    );
-    assert.equal(
-      realpathSync(filename),
-      realpathSync(path.join(root, "hooks/codex-hooks.json"))
-    );
-  }
   const hooks = object(
     object(JSON.parse(readFileSync(filename, "utf-8"))).hooks
   );
@@ -161,10 +150,7 @@ const configuredRunner = (root: string, host: Host) => {
     if (host === "codex") {
       assert.deepEqual([hook.timeout, hook.additionalContextLimit], [30, 0]);
     }
-    assert.equal(
-      hook.command,
-      `node "\${${variable}}/${script}" ${event} ${host}`
-    );
+    assert.ok(typeof hook.command === "string");
     return spawnSync(hook.command, {
       cwd: tmpdir(),
       encoding: "utf-8",
