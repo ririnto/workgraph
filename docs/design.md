@@ -324,7 +324,7 @@ Function bodies reject blank lines except where the test spacing rule requires o
 Markdownlint checks relative links, heading fragments, prose, and table separators.
 Its skill rules check bundled frontmatter and require external skills to use names or published URLs.
 Relative paths to bundled skills remain valid.
-ShellCheck and shfmt check the Husky scripts.
+shfmt checks the formatting of the Husky scripts.
 Runtime tests exercise their dispatch and exit status.
 ktlint checks the bundled Kotlin asset.
 golangci-lint and NilAway check the bundled Go asset.

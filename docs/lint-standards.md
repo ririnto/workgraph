@@ -64,7 +64,7 @@ The preset sorts value imports, so applying its fixes can change initialization 
 | | | `docs/no-relative-skill-links` checks that relative skill links target bundled skills. |
 | | | `docs/skill-frontmatter` checks bundled frontmatter structure. |
 | | | `check:skill-metadata` validates invocation policy and host prompt limits. |
-| Keep shell hooks portable and formatted | Stability, consistency | `check:shell` runs ShellCheck and compares shfmt output for the tracked Husky hooks and shell scripts. |
+| Keep shell hooks portable and formatted | Stability, consistency | `check:shell` uses shfmt to check formatting of the tracked Husky hooks and shell scripts. |
 | | | The shell policy checks those files for output redirection to `/dev/null`, portable unary tests, and simple exit guards outside test fixtures. |
 | Validate the bundled Go and Kotlin source | Performance, stability, consistency | `check:go` validates workspace membership, runs the [.golangci.yaml profile](../.golangci.yaml) and NilAway, and checks a fresh Go consumer. |
 | | | `check:kotlin` runs the wrapper's `ktlintCheck` on the build logic and a fresh sample that loads the custom ruleset and accepts both trailing-comma styles. |
