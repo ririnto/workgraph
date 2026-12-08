@@ -136,9 +136,7 @@ Remove redundant checks within scope while preserving security, external-input, 
 Use repeatable inputs for stateful failures.
 Consider model checking when consequential transitions or interleavings remain untested by examples.
 Stop when evidence covers required checks and changed risks.
-Wait in blocking mode.
-Use `gh run watch --exit-status`, `gh pr checks --watch`, or the tool's wait flag when available.
-Do not poll snapshots such as `gh run view` or `glab ci status`.
+For pending CI checks, use `gh run watch --exit-status`, `gh pr checks --watch`, or the CI tool's wait flag rather than polling status snapshots.
 Record commands, setup, exit codes, failures, and raw results apart from analysis.
 Measure slow checks before optimization and report timing, conditions, and preserved coverage.
 Require direct evidence for execution, formal proof, native activation, and model adherence.

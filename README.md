@@ -50,8 +50,8 @@ All selected files load before context emission, so the injected role and host g
 
 Hooks do not inject contributor instructions, research, task skills, or playbooks.
 Main and Worker keep their role contracts self-contained because they can load in separate sessions.
-Main host references add orchestration and model selection guidance for each host.
-Worker references own execution timing.
+Host references supply Workgraph guidance missing from the selected host's defaults.
+Native tools govern execution timing and mechanics.
 Parent history can still carry Main context into a forked Worker.
 
 The [delivery design](docs/design.md#deliver-context) explains native loading formats, message-envelope differences, and Claude's inline-context limit.

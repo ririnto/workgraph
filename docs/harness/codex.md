@@ -46,7 +46,7 @@ The host still delivers a hook message, so matching the skill text does not crea
 
 Main receives its [Codex reference](../../skills/main-agent-contract/references/codex.md).
 Worker receives its [Codex reference](../../skills/subagent-context/references/codex.md).
-Those references own host-specific execution and delegation.
+Those references supplement the active host's execution and delegation instructions.
 
 ## Confirm hook activation
 

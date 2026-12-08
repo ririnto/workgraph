@@ -9,7 +9,7 @@ Explicit user requirements take priority over project defaults within host and s
 - Link longer procedures where the relevant work first needs them.
 - Put consumer procedures in `skills/` and user-facing host setup, invocation, and updates in `docs/harness/`.
 - Keep each role body self-contained and host-neutral.
-- Put native mechanics and execution timing in the selected role's host reference.
+- Leave native tool usage to the host and put needed host-specific rules in the selected role's reference.
 - Main's references own orchestration and model guidance.
 - Keep required procedures in each skill body and link conditional resources inside the plugin where their read conditions apply.
 - When both sources load together, link to the source that owns the rule.
@@ -51,8 +51,6 @@ Exclude generated and vendored material from mechanical prose edits.
 - Match the existing lint configuration.
 - Use `const` for bindings that do not change.
 - Follow [Development's code comment guidance](skills/development/references/code-comments.md) before adding or moving a comment.
-- Leave no blank lines inside function bodies.
-- Use no trailing commas in TypeScript.
 - Use `.yaml` for maintained YAML files unless the consumer requires another exact filename.
 - Use block sequences except for an explicit empty sequence.
 - Keep repository shell scripts in POSIX `sh` with the `.editorconfig` two-space indentation and format them with `shfmt`.

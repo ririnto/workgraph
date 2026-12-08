@@ -375,7 +375,7 @@ Its runtime delivers context through Claude Code hooks, and its instructions use
 The following tier and effort starting points combine workload evidence with design judgments.
 They depend on host support and assignment settings.
 The `terra` tier names a model family, not a native Codex model ID.
-The [Codex model selection contract](../skills/main-agent-contract/references/codex.md#model-selection) owns host-confirmed model IDs and supported controls.
+The [Codex model selection guidance](../skills/main-agent-contract/references/codex.md#model-selection) supplements the model IDs and controls exposed by the host.
 [OpenAI reports](https://openai.com/index/introducing-gpt-6-1-terra/) GPT-6.1 Terra results on Terminal-Bench 4.0 at maximum effort.
 That provider-reported result does not establish Workgraph performance or validate the medium or high starting points below.
 
@@ -472,8 +472,8 @@ Commands, tool calls, edits, and messages are items within that turn.
 The [V2 control descriptions](https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/handlers/multi_agents_spec.rs) distinguish a follow-up assignment, a message without a new turn, and waiting for an update.
 These interfaces do not establish a recommended numeric worker quota or unlimited execution.
 
-Main's [Codex reference](../skills/main-agent-contract/references/codex.md) selects history from the required context and sizes assignments around coherent outcomes.
-It preserves earlier requirements in focused briefs, existing settings and budgets, and incomplete acceptance when a real limit prevents continuation.
+The current [Codex reference](../skills/main-agent-contract/references/codex.md) leaves these version-dependent mechanics to the active tool schema.
+It retains the requirement to carry earlier decisions and corrections into a brief when a fresh-context worker needs them for acceptance.
 
 ### Skill structure
 
@@ -509,30 +509,22 @@ These structural choices remain unverified for model adherence until a behaviora
 
 ### Host instruction comparison
 
-We compared the local Codex checkout with instructions bundled in Claude Code 2.1.287.
-The following sources establish overlapping instructions.
-GitHub references use branches or tags so maintainers can inspect the current implementation.
+The current comparison inspected instructions bundled in Claude Code 2.1.337 and Codex CLI 0.174.0.
+An offline `codex debug prompt-input` run in an empty working directory rendered the base instructions and the V2 collaboration tools, both without feature overrides and with `--enable multi_agent_v2`.
+The installed Claude binary supplied tool descriptions and prompt fragments, not a rendered authenticated session.
 
-| Supplied instruction | Source | Workgraph change |
+| Native coverage | Observed evidence | Workgraph placement |
 | --- | --- | --- |
-| Authorization, completion, corrections, general writing, and scoped checks. | Codex's [model catalog](https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json) contains these instructions for Sol, Astra, and Luna. | Remove general reminders from each skill. |
-| Model catalog controls, supported overrides, fork inheritance, and native result delivery. | Codex's [agent tool definitions](https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/handlers/multi_agents_spec.rs) and [agent prompt assembly](https://github.com/openai/codex/blob/main/codex-rs/prompts/src/multi_agent_instructions.rs) supply these contracts. | Remove host-control and notification recipes. |
-| Notifications, no polling, fresh-context briefing, and checking delegated changes. | Installed Claude Code Agent tool descriptions provide these instructions in their foreground and background variants. | Retain resource ownership and acceptance criteria instead of repeating Agent usage. |
-| Reading an existing file before writing it. | Installed Claude Code Write tool descriptions require the read in both regular and lean variants. | Remove the repeated read-before-edit rule. |
-| Native Codex delegation. | Codex's [tool registration](https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/spec_plan.rs) registers agent lifecycle and messaging tools. | Keep host-specific delegation guidance in Main's selected host reference. |
-| Peer messages cannot grant permission or bypass denied actions. | Installed Claude Code SendMessage descriptions and peer-message reminders define these restrictions. | Remove repeated permission-laundering warnings. |
+| Native collaboration, model controls, and worktree tools. | Claude ships Agent, lifecycle, and worktree descriptions, while Codex renders its native collaboration schema, context controls, and model choices. | Follow the available tool descriptions rather than restating tool names, settings, or call sequences. |
+| Waiting and notifications. | Claude ships callback guidance that can allow an empty reply, and Codex's rendered agent wait covers a mailbox rather than a specified Worker. | Remove mandatory short replies and per-target wait rules, and accept results only on evidence. |
+| Reversible assumptions and independent authorized progress. | Codex's rendered instructions specify both while preserving approval boundaries. | Keep the complementary guidance in Claude's role references. |
+| Peer requests do not confer user authority. | Claude ships peer-message guidance distinguishing user consent from other agents' requests. | Keep the complementary guidance in Codex's role references. |
 
-Codex [renders captured model instructions](https://github.com/openai/codex/blob/main/codex-rs/prompts/src/model_instructions.rs).
-Configured base instructions and refreshed remote catalogs can replace the bundled defaults.
-Codex's older agent-tool descriptions contain more delegation guidance than its newer descriptions.
-We did not treat an older tool variant as proof of current Sol instructions.
-Claude's installed binary also contains model-gated and style-gated prompt variants.
-Their presence does not prove that every session receives them.
-The comparison establishes source overlap, not universal deployment behavior or model adherence.
+The earlier comparison used Claude Code 2.1.287 and a local Codex checkout.
+It also identified the Claude Write tool's pre-read requirement and fuller delegation descriptions in older Codex tool variants.
 
-Luna's bundled prompt also restricts tests unless the user requests testing or verification.
-Sol and Astra instead direct appropriate checks.
-Workgraph does not reproduce those changing host rules.
+Model, mode, surface, managed configuration, and remote catalogs can change which instructions and tools a session receives.
+The comparison establishes overlap in the observed sources, not universal deployment or model adherence.
 
 The skills retain role ownership while honoring user communication and model-selection requirements.
 Runtime references resolve supported models and effort settings through the active host.
