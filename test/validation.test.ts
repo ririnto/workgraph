@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import {
   mkdirSync,
   readFileSync,
@@ -56,19 +56,7 @@ await test("workflow input defaults report equal literals only for approved acti
   const workflow = ".github/workflows/check.yml";
   mkdirSync(path.dirname(path.join(root, workflow)), { recursive: true });
   mkdirSync(path.join(root, ".git"));
-  copyRepositoryFiles(root, [
-    "package.json",
-    "pnpm-workspace.yaml",
-    "pnpm-lock.yaml",
-    "go.mod",
-    "go.sum",
-    ".github/action-inputs.json"
-  ]);
-  execFileSync("go", ["tool", "actionlint", "-version"], {
-    cwd: root,
-    env: { ...process.env, GOWORK: "off" },
-    stdio: "inherit"
-  });
+  copyRepositoryFiles(root, ["go.mod", "go.sum", ".github/action-inputs.json"]);
   const pnpmSetup = "pnpm/setup@v3";
   const checkout = "actions/checkout@v7";
   const java = "actions/setup-java@v6";
@@ -124,25 +112,24 @@ await test("workflow input defaults report equal literals only for approved acti
       path.join(root, workflow),
       `name: Check inputs\non: push\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n${steps.join("")}`
     );
-    const result = spawnSync("pnpm", ["check:workflows"], {
-      cwd: root,
-      encoding: "utf-8",
-      timeout: 30_000
-    });
-    assert.ifError(result.error);
-    assert.equal(result.status, failures.length === 0 ? 0 : 1, result.stderr);
-    assert.deepEqual(
-      (result.stdout + result.stderr)
-        .split("\n")
-        .filter((line) => line.includes("[R35]")),
-      failures.flatMap(([action, , inputs], index) =>
-        inputs.map(
-          (input) =>
-            `${workflow}: job check, step ${accepted.length + index + 1} [R35] Omit input "${input}" equal to the documented default for ${action}.`
+    assertCommand(
+      runValidation(root, "check-workflow-inputs.ts"),
+      "",
+      failures
+        .flatMap(([action, , inputs], index) =>
+          inputs.map(
+            (input) =>
+              `${workflow}: job check, step ${accepted.length + index + 1} [R35] Omit input "${input}" equal to the documented default for ${action}.\n`
+          )
         )
-      )
+        .join("")
     );
   }
+  execFileSync("go", ["tool", "actionlint", "-shellcheck="], {
+    cwd: root,
+    env: { ...process.env, GOWORK: "off" },
+    timeout: 30_000
+  });
 });
 
 const issueFormScript = "scripts/issue-forms.ts";

@@ -7,14 +7,15 @@ The owner-host measurements below verify case preservation and leave the standal
 
 ## Method
 
-Run `pnpm check:kotlin:consumer` from the repository root after a frozen dependency install.
-The [consumer runner](../scripts/check-ktlint-consumer.ts) copies the Gradle sample, executes the bundled wrapper three times, checks the ktlint reports and source bytes, and cleans up the sample.
+Current checkouts use `pnpm check:kotlin` after a frozen dependency install.
+The current [consumer runner](../scripts/check-ktlint-consumer.ts) checks the build logic and clean sample together, then checks all failing source fixtures in a second build.
+The measurements below describe the former three-build `pnpm check:kotlin:consumer` procedure.
 The [ktlint Gradle plugin documentation](https://github.com/JLLeitschuh/ktlint-gradle/tree/v14.2.0#tasks) identifies `ktlintCheck` as the task that checks every source set and the Kotlin build scripts.
 The [Gradle 9.9.1 daemon guide](https://docs.gradle.org/9.9.1/userguide/gradle_daemon.html) explains daemon compatibility, single-use daemons, and the stop command.
 
-I used the current runner for both modes and temporarily changed its single `--daemon` flag to `--no-daemon` for the baseline.
+I used the former runner for both modes and temporarily changed its `--daemon` flag to `--no-daemon` for the baseline.
 Both modes ran the same assertions in a fresh sample and included cleanup in the timing.
-The baseline isolates the daemon flag on the current workload and retains the current cleanup call.
+The baseline isolates the daemon flag and retains the same cleanup call.
 I ran both commands on December 7, 2026, on the same arm64 macOS host using Node 24.22.3, pnpm 12.21.0, JDK 25, and the bundled Gradle 9.9.1 wrapper.
 I alternated baseline and candidate five times per command and measured wall-clock seconds.
 The runs reused dependency caches and the stand-alone series followed a successful warm-up run.
@@ -32,7 +33,7 @@ Each timed invocation completed the following assertions and exited 0 in both mo
 | Restored EditorConfig with `Matching.kt` and a source file missing its final newline | 1 | ktlint reported two body-comment diagnostics at the asserted locations and a final-newline violation. |
 
 The runner confirmed that lint left the checked source bytes intact in each completed invocation.
-Both expected ktlint failures remain part of the executable check.
+The current check preserves the same diagnostics and source checks, with both invalid source cases in one failing build.
 
 ## Owner-host results
 

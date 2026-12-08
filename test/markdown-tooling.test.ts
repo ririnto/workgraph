@@ -339,7 +339,6 @@ await test("copied CLI rules preserve exact diagnostics and bytes", (t) => {
   const suppressed =
     "<!-- markdownlint-disable docs/prose-format -->\n# First. Second.\n";
   write("suppressed.md", suppressed);
-  verify(["valid.md", "suppressed.md"], "valid.md suppressed.md", 2);
   const message =
     "error docs/prose-format Prose sentences must be separated by source lines";
   const sentence = "Put each sentence on its own source line.";
@@ -348,7 +347,12 @@ await test("copied CLI rules preserve exact diagnostics and bytes", (t) => {
     (n) =>
       `invalid.md:${n} ${message} [${n === 7 || n === 16 ? clause : sentence}]\n`
   );
-  verify(["--fix", "invalid.md"], "invalid.md", 1, details.join(""));
+  verify(
+    ["--fix", "valid.md", "suppressed.md", "invalid.md"],
+    "valid.md suppressed.md invalid.md",
+    3,
+    details.join("")
+  );
   assert.deepEqual(readFileSync(file("invalid.md")), readFileSync(invalid));
   copyRepositoryFiles(cwd, [config]);
   const boxLines = boxInput.split("\n");
@@ -361,10 +365,8 @@ await test("copied CLI rules preserve exact diagnostics and bytes", (t) => {
     )
     .join("");
   write("fixture.md", boxInput);
-  for (const options of [[], ["--fix"]]) {
-    verify(["--no-globs", "fixture.md", ...options], "fixture.md", 1, errors);
-    assert.deepEqual(readFileSync(file("fixture.md")), Buffer.from(boxInput));
-  }
+  verify(["--no-globs", "fixture.md", "--fix"], "fixture.md", 1, errors);
+  assert.deepEqual(readFileSync(file("fixture.md")), Buffer.from(boxInput));
 });
 
 await test("copied comments config preserves discovery and ignored dependencies", (t) => {

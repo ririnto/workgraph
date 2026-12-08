@@ -6,8 +6,8 @@ import {
   mkdtempSync,
   readFileSync,
   realpathSync,
+  renameSync,
   rmSync,
-  unlinkSync,
   writeFileSync
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -44,11 +44,6 @@ const passingFixtures = [
 let gradleStarted = false;
 let failure: { error: unknown } | undefined;
 
-const run = (status: number) => {
-  gradleStarted = true;
-  gradle([...gradleArgs, "ktlintCheck"], status);
-};
-
 try {
   for (const entry of [
     ".editorconfig",
@@ -84,34 +79,32 @@ try {
 }
 `;
   writeFileSync(withCommas, commaStyle);
-  run(0);
+  gradleStarted = true;
+  gradle([...gradleArgs, ":buildSrc:ktlintCheck", "ktlintCheck"]);
   assert.deepEqual(JSON.parse(readFileSync(report, "utf-8")), []);
-  unlinkSync(path.join(consumer, ".editorconfig"));
-  run(1);
-  assert.partialDeepStrictEqual(JSON.parse(readFileSync(report, "utf-8")), [
-    {
-      file: path.join(sources, "TrailingComma.kt"),
-      errors: [
-        { rule: "standard:trailing-comma-on-declaration-site" },
-        { rule: "standard:trailing-comma-on-call-site" }
-      ]
-    }
-  ]);
-  cpSync(
-    path.join(kotlin, ".editorconfig"),
-    path.join(consumer, ".editorconfig")
-  );
+  const defaults = path.join(sources, "defaults");
+  mkdirSync(defaults);
+  writeFileSync(path.join(defaults, ".editorconfig"), "root = true\n");
+  const trailingComma = path.join(defaults, "TrailingComma.kt");
+  renameSync(path.join(sources, "TrailingComma.kt"), trailingComma);
   cpSync(path.join(fixtures, "Matching.kt"), path.join(sources, "Matching.kt"));
   const noNewline = path.join(sources, "MissingFinalNewline.kt");
   writeFileSync(noNewline, "object MissingFinalNewline");
-  run(1);
+  gradle([...gradleArgs, checkTask], 1);
   const message =
     "Delete comments that restate code. Remove dead code and fix workarounds. Use declaration docs for contracts the code cannot express.";
   const violations: unknown = JSON.parse(readFileSync(report, "utf-8"));
   assert.ok(Array.isArray(violations));
   const reports: unknown[] = violations;
-  const [comments, newline, ...unexpected] = reports;
+  const [comments, newline, commas, ...unexpected] = reports;
   assert.deepEqual(unexpected, []);
+  assert.partialDeepStrictEqual(commas, {
+    file: trailingComma,
+    errors: [
+      { rule: "standard:trailing-comma-on-declaration-site" },
+      { rule: "standard:trailing-comma-on-call-site" }
+    ]
+  });
   assert.partialDeepStrictEqual(newline, {
     file: noNewline,
     errors: [{ rule: "standard:final-newline" }]
@@ -137,7 +130,7 @@ try {
   assertSource(noNewline, "object MissingFinalNewline");
   for (const file of [...passingFixtures, "Matching.kt"]) {
     assertSource(
-      path.join(sources, file),
+      file === "TrailingComma.kt" ? trailingComma : path.join(sources, file),
       readFileSync(path.join(fixtures, file))
     );
   }

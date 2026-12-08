@@ -148,6 +148,7 @@ The Go asset module declares the tools that check its bundled example.
 The root module keeps the YAML parser version required by actionlint 1.7.12 until [actionlint supports the newer parser API](https://github.com/rhysd/actionlint/pull/735).
 Use JDK 21 or later and the bundled Gradle wrapper to lint the Kotlin build logic and check a fresh sample with the custom ruleset.
 Linux CI provisions the runtimes and runs the same `pnpm check` command.
+Use `pnpm check:test` for the Node tests without native consumer checks or dependency installation.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -160,7 +161,7 @@ It uses the pinned CLI version when the binary is absent.
 
 Installation runs Husky through `prepare` and installs Git dispatchers in `.husky/_/`.
 The pre-commit hook checks the staged diff for whitespace errors and conflict markers.
-It runs the repository's Markdown, TypeScript, lint, and metadata validators, then selects native linters and tests based on staged paths.
+It runs the repository's Markdown, TypeScript, lint, and metadata validators, then runs only the native linters and test suites affected by staged paths.
 The pre-push hook runs the full repository check before publication.
 Run `pnpm check:shfmt` to check tracked shell scripts and Husky hooks or `pnpm fix:shfmt` to format them.
 `pnpm check:ultracite` checks formatting and runs lint rules, including type-aware rules on JavaScript and TypeScript files.

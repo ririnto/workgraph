@@ -67,7 +67,7 @@ The preset sorts value imports, so applying its fixes can change initialization 
 | Keep shell hooks portable and formatted | Stability, consistency | `check:shell` uses shfmt to check formatting of the tracked Husky hooks and shell scripts. |
 | | | The shell policy checks those files for output redirection to `/dev/null`, portable unary tests, and simple exit guards outside test fixtures. |
 | Validate the bundled Go and Kotlin source | Performance, stability, consistency | `check:go` validates workspace membership, runs the [.golangci.yaml profile](../.golangci.yaml) and NilAway, and checks a fresh Go consumer. |
-| | | `check:kotlin` runs the wrapper's `ktlintCheck` on the build logic and a fresh sample that loads the custom ruleset and accepts both trailing-comma styles. |
+| | | `check:kotlin` checks the build logic and a fresh sample together, then checks the sample's failing source fixtures. |
 | Validate workflows, issue forms, and plugin metadata | Stability, maintainability | `check:workflows` runs actionlint and reports literal inputs that equal approved defaults. |
 | | | `check:issue-forms` validates the supported issue-form subset. |
 | | | `check:plugin-version` checks release parity, package paths, and host metadata. |
