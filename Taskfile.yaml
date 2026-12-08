@@ -1,0 +1,20 @@
+version: "3"
+
+tasks:
+  check:shfmt:
+    cmds:
+      - task: shfmt
+        vars:
+          MODE: -d
+
+  fix:shfmt:
+    cmds:
+      - task: shfmt
+        vars:
+          MODE: -w
+
+  shfmt:
+    internal: true
+    cmds:
+      - >-
+        bash -eo pipefail -c 'git ls-files -z -- .husky/pre-commit .husky/pre-push "*.sh" | xargs -0 env GOWORK=off go tool shfmt -i 2 {{.MODE}} --'

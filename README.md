@@ -142,7 +142,7 @@ Use pnpm and the Node version range in `package.json` for development.
 The managed development runtime uses the exact Node.js version in `devEngines.runtime`.
 The supported Node.js range remains in `engines.node`.
 Install the pnpm version declared in `package.json` before installing the pinned development tools.
-Use the Go version in the [repository module](go.mod), which declares golangci-lint, NilAway, actionlint, and shfmt.
+Use the Go version in the [repository module](go.mod), which declares golangci-lint, NilAway, actionlint, shfmt, and Task.
 The [workspace](go.work) lets the repository run its linters from the separate [Go asset module](skills/development/assets/golang/go.mod).
 The Go asset module declares the tools that check its bundled example.
 The root module keeps the YAML parser version required by actionlint 1.7.12 until [actionlint supports the newer parser API](https://github.com/rhysd/actionlint/pull/735).
@@ -162,6 +162,7 @@ Installation runs Husky through `prepare` and installs Git dispatchers in `.husk
 The pre-commit hook checks the staged diff for whitespace errors and conflict markers.
 It runs the repository's Markdown, TypeScript, lint, and metadata validators, then selects native linters and tests based on staged paths.
 The pre-push hook runs the full repository check before publication.
+Run `pnpm check:shfmt` to check tracked shell scripts and Husky hooks or `pnpm fix:shfmt` to format them.
 `pnpm check:ultracite` checks formatting and runs lint rules, including type-aware rules on JavaScript and TypeScript files.
 `pnpm check:typescript` checks the configured JavaScript and TypeScript files with TypeScript and JSDoc.
 TypeScript uses the includes and exclusions in `tsconfig.json`, while Ultracite also applies its preset and Git ignores.
