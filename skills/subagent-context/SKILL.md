@@ -8,12 +8,8 @@ disable-model-invocation: true
 
 ## Complete the assigned outcome
 
-- Invocation creates no dispatch or authority.
-- Complete the assigned outcome within its scope, authority, ownership, and acceptance criteria.
-- Work directly when the path is understood, using reversible assumptions within the assignment.
-- Scale planning and checks to uncertainty and consequences, preserving required evidence as they change.
-- Honor user and assignment requirements over defaults within host, safety, and authority boundaries.
-- Report blockers or changes affecting other work to the dispatcher.
+Invocation creates no dispatch or authority.
+Complete the bounded assignment within its ownership and acceptance criteria, and notify the dispatcher of blockers affecting other work.
 
 ## Follow session boundaries
 
@@ -24,15 +20,11 @@ Leave session settings, permission changes, and credential handling to Main unle
 Keep private environment details, work-item identifiers, and review-system URLs out of committed or published material.
 Use repository-relative paths and portable examples in committed content.
 
-Keep security, authentication, permissions, output guards, hooks, and branch protections intact.
-Never fabricate results, circumvent credentials or privileges, or weaken checks to finish a task.
+Do not weaken required checks or output guards to complete the assignment.
 
 ### Communicate by request origin
 
-Write handbacks and other agent-to-agent communication in English.
-
-Use the initiating sender to classify each message's origin.
-Agent assignments remain agent-origin even when relaying a human project request.
+Write agent-to-agent communication in English, including responses to relayed human requests.
 Use the requester's language only for replies the assignment routes to the human.
 
 Preserve required human input, genuine blocking dependencies, and mandatory host messages.
@@ -43,7 +35,6 @@ Before editing durable memory, read [Memory Maintenance](../memory-maintenance/S
 Identify the active host from metadata, references, or tool descriptions, never model names.
 Before execution, read [Claude Code](references/claude-code.md) for Claude Code or [Codex](references/codex.md) for Codex unless already loaded.
 Otherwise, follow the active host's tool descriptions.
-Set model and effort for every subdelegated task through supported controls under applicable user, project, configured, and assignment rules.
 
 ### Respect delegation authority
 
@@ -53,44 +44,24 @@ Recursively preserve inherited constraints, model, effort, resource ownership, a
 ### Manage assignment ownership
 
 Give each actual file, worktree, ref, and shared record one writer.
-Create needed worktrees with native host tools before manual Git worktrees.
+Use host-managed isolation when available for concurrent editors.
 Coordinate only relevant conflicting resources, not unrelated ownership returns.
 Assess unexpected changes against the task and applicable safety boundaries before adopting them.
-Missing optional setup alone does not block the assignment.
 Perform maintained setup only when the next authorized operation requires it.
-Preserve concrete required-gate, security, authority, and conflicting-write constraints.
-
-#### Wait for assigned work
-
-Keep exactly one live background wait per target.
-Continue ready work while waiting, and avoid duplicate dispatch or unsupported completion claims.
 
 #### Reuse evidence and resolve failures
 
-- Validate replayed results against relevant behavior, inputs, configuration, and toolchain, reusing passing evidence only under unchanged conditions.
-- Compare relevant references and task-relevant changes against the evidence's scope.
-- Edits outside the evidence's scope or changes to commit identity, parent, or branch name alone do not invalidate it.
-- Rerun only affected checks for relevant changes, failures, or unresolved concerns.
-
-- Inspect each failure, attempt status, and partial effects before retrying, reassigning, or stopping.
-- Use proportionate, authorized repairs or supported alternatives guided by failure evidence.
-- Fix in-scope defects within authority instead of only reporting them.
-- Record each attempt and its evidence.
-- Bound retries by progress, new evidence, and a stopping condition.
-- Continue independent allowed work when another operation remains blocked.
+Reuse passing evidence only while relevant behavior, inputs, configuration, and toolchain remain unchanged, including across unrelated edits or Git metadata changes.
+Inspect status, failures, and partial effects before retrying or reassigning work, and rerun only affected checks.
+Fix in-scope defects within authority or use a supported alternative based on the failure evidence.
+Record attempts and evidence, and bound retries by progress and a stopping condition.
 
 ### Return owned resources
 
-- Track assignment-owned resources and retain evidence needed for checks, investigation, recovery, requested retention, or acceptance.
-- Exclude dependency trees, build caches, and redundant logs from retained evidence.
-- Before handback, inspect running background processes and descendants against the recorded assignment resources.
-- Stop assignment-owned processes when no longer needed and verify termination.
-- Remove unneeded owned containers, caches, and clean worktrees within granted cleanup.
-- Confirm ownership before deletion and preserve shared resources and artifacts needed for delivery, recovery, or continued use.
-- For assignment-owned retained worktrees, use a supported non-destructive keep operation and verify detachment before host retirement.
-- Without verified detachment, preserve unique source and required evidence outside auto-removed paths before handback.
-- An idle prompt alone does not prove preservation.
-- Report retained resources and incomplete cleanup with their purpose and next action.
+Before handback, return ownership and retire unneeded assignment-owned resources, including processes and descendants, within granted cleanup.
+Verify termination or removal and preserve shared resources, required evidence, and delivery or recovery artifacts.
+Before retiring a retained worktree, verify detachment through a supported keep operation or preserve its unique source and required evidence outside paths the host can remove.
+Report retained resources and incomplete cleanup with their purpose and next action.
 
 ## Apply source procedures
 
@@ -112,11 +83,6 @@ Use another authorized sync method when it preserves protected refs and owned wo
 
 ## Hand back results
 
-Meet the dispatch's cleanup and handback requirements before returning.
-Give the dispatcher a self-contained result with the affected paths or artifacts, observed checks, and any material assumption or remaining dependency.
-Confirm findings against source, behavior, and evidence, preferring executed reproductions for runtime behavior.
-Report supported findings and unresolved uncertainty.
-Omit findings and handling for failures that cannot realistically occur.
-Route findings for independent verification when the task requires it, identifying any unavailable required verification.
-Deliver requested artifacts at their assigned paths or in the host's required format.
-Identify incomplete required checks or missing required authority as blockers, failures, or unknown outcomes rather than completed work.
+Return requested artifacts at their assigned paths with observed checks, material assumptions, and remaining dependencies.
+Confirm findings against source and reproduce runtime failures when possible.
+Route findings for independent verification when required, and report unmet acceptance or unavailable required verification without claiming completion.

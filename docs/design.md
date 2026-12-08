@@ -18,7 +18,7 @@ Start with the [README](../README.md) and use the adapter for your host when set
 | `skills/main-agent-contract/SKILL.md` | Main agents | Main agents follow role authority, planning, dispatch, reporting, and conditional skill routing. |
 | `skills/main-agent-contract/references/{claude-code,codex}.md` | Main agents on the selected host | Each reference supplies its host's execution and model guidance. |
 | `skills/subagent-context/SKILL.md` | Dispatched agents | Workers follow bounded assignments, evidence, and handbacks in one self-contained body. |
-| `skills/subagent-context/references/{claude-code,codex}.md` | Dispatched agents | Each reference supplies execution timing without Main orchestration or model guidance. |
+| `skills/subagent-context/references/{claude-code,codex}.md` | Dispatched agents | Each reference supplements its host's defaults without Main orchestration or model guidance. |
 | `skills/delivery/SKILL.md` | Main agents doing repository changes or delivery | Main agents follow branch selection, publication, review, deferral, integration, and cleanup procedures. |
 | `skills/delivery/references/fix-queues.md` | Main agents handling or assessing assigned queues | The reference owns queue concurrency, issue acceptance, integration ownership, and closure evidence. |
 | `skills/delivery/references/plugin-updates.md` | Plugin maintainers | The reference selects account-release or marketplace update procedures and their readback evidence. |
@@ -44,8 +44,8 @@ Auto-injected repository guidance defines contributor constraints for these boun
 Keep that guidance at its conventional location without directing agents to retrieve it.
 Role bodies remain self-contained, while role-specific references supply only the selected host's applicable guidance.
 Every skill keeps its always-required procedures in its body and uses references for conditional detail.
-Each role owns its async submission and callback policy because their automatic contexts load independently.
-Host references retain required native completion mechanics without a second wait policy.
+Each role defines what it needs to accept delegated outcomes because automatic role contexts load independently.
+Native tool descriptions govern async submission, callbacks, and waits.
 Common role bodies select an available host reference without naming another host or its CLI.
 Hosts without a dedicated reference use their native tool descriptions.
 Delivery's plugin-update reference selects the requested host's commands without assuming both CLIs are installed.
@@ -53,6 +53,7 @@ Delivery's plugin-update reference selects the requested host's commands without
 Main Agent mode remains the stable public entry at `skills/main-agent-contract/SKILL.md` under `/workgraph:main-agent-contract`.
 Its activation description identifies the mode without adding another public entry.
 Main and Worker read conditional skills through bundled `SKILL.md` links when their stated task scope applies, because every skill blocks model invocation.
+Leave shared host defaults and native tool usage to the active host, and put needed guidance missing from only one host in that host's role reference.
 Development's conditional loading keeps unrelated lifecycle and language guidance out of task context.
 Lint authoring and assessment, assigned queue handling, and agent-instruction design each have a focused reference with an explicit read trigger.
 General prose style is outside Workgraph’s scope.
@@ -97,8 +98,8 @@ The host supplies general execution rules and tool mechanics.
 Role bodies contain no benchmark scores, prices, or source lists.
 The Main contract honors user and configuration settings within host restrictions.
 Main host references provide tier and effort guidance based on task difficulty.
-Main's Codex reference owns context inheritance, assignment sizing, and continuation across the supported agent interfaces.
-It separates inherited conversation history, worker execution, and waiting from the evaluation runner's limits.
+Main's Codex reference covers the acceptance context that must be supplied to fresh-context workers.
+Native descriptions own context inheritance, continuation, and waiting.
 Worker model selection stays in the dispatch, without a model-policy reference.
 Each role has separate host references because Main and Worker load at different execution stages.
 Detailed model support, benchmarks, and workload reports remain in [maintainer research](research.md#model-effort-and-cost).
@@ -112,7 +113,7 @@ Claude references contain no cleanup-skill routing, and neither hook injects the
 The bundled skill replaces the standalone user-level copy without repeating the common role cleanup contract.
 
 Keep host mechanics in the host's tool descriptions.
-Retain task procedures that the host does not supply.
+Retain task procedures and acceptance gates that the host does not supply.
 The [host comparison](research.md#host-instruction-comparison) records the reviewed version and evidence limits.
 
 ## Package for each host
@@ -169,7 +170,7 @@ Separate metadata identifies the complete loaded content and its actual path.
 Claude source labels resolve from the canonical skill base directory to avoid repeating long installation paths.
 Codex source labels retain absolute paths.
 For each role, it also loads the matching host reference and identifies that source path.
-Worker references contain execution timing without Main orchestration or model guidance.
+Worker references contain only the supplemental guidance their role needs on the selected host.
 This guarantee covers new hook output, not context inherited from a parent session.
 Codex full-history forks can retain Main's hook context before receiving the Worker hook.
 

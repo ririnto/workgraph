@@ -51,9 +51,9 @@ The [cost and usage guide](https://code.claude.com/docs/en/plugins/measure) expl
 
 SessionStart loads [Main Agent mode](../../skills/main-agent-contract/SKILL.md) with its [Claude reference](../../skills/main-agent-contract/references/claude-code.md).
 SubagentStart loads the [Worker contract](../../skills/subagent-context/SKILL.md) with its [Claude reference](../../skills/subagent-context/references/claude-code.md).
-Both references own execution timing.
+The native tool descriptions govern execution timing.
 The Claude manifest selects `hooks/claude-hooks.json` explicitly.
-The Main reference also provides host-specific orchestration and model selection guidance.
+The role references supply guidance specific to Workgraph that the native descriptions do not cover.
 This user adapter does not replace them.
 
 The hook context starts with the native base-directory line and the skill body without YAML frontmatter.
@@ -85,7 +85,7 @@ Locate a file by a search ending in `skills/<name>/SKILL.md` when no path is kno
 Manual role invocation reads its Claude reference unless that complete content is already present.
 Invoking a skill does not create a dispatch, change the session's role, or grant permissions.
 The [skill map](../../README.md#skill-invocation) identifies each procedure's owner and trigger.
-Main's [Claude reference](../../skills/main-agent-contract/references/claude-code.md) owns tool selection.
+Use the active host's tool descriptions for tool selection and supported options.
 Codex Scoped Cleanup does not authorize Codex resource operations when invoked in Claude Code.
 
 ## Evaluate discovery and outcomes
