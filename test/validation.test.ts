@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   mkdirSync,
   readFileSync,
@@ -64,6 +64,11 @@ await test("workflow input defaults report equal literals only for approved acti
     "go.sum",
     ".github/action-inputs.json"
   ]);
+  execFileSync("go", ["tool", "actionlint", "-version"], {
+    cwd: root,
+    env: { ...process.env, GOWORK: "off" },
+    stdio: "inherit"
+  });
   const pnpmSetup = "pnpm/setup@v3";
   const checkout = "actions/checkout@v7";
   const java = "actions/setup-java@v6";
