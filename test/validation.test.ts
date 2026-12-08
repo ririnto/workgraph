@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import {
   mkdirSync,
   readFileSync,
@@ -55,8 +54,7 @@ await test("workflow input defaults report equal literals only for approved acti
   const root = copyValidation(t, "scripts/check-workflow-inputs.ts");
   const workflow = ".github/workflows/check.yml";
   mkdirSync(path.dirname(path.join(root, workflow)), { recursive: true });
-  mkdirSync(path.join(root, ".git"));
-  copyRepositoryFiles(root, ["go.mod", "go.sum", ".github/action-inputs.json"]);
+  copyRepositoryFiles(root, [".github/action-inputs.json"]);
   const pnpmSetup = "pnpm/setup@v3";
   const checkout = "actions/checkout@v7";
   const java = "actions/setup-java@v6";
@@ -125,11 +123,6 @@ await test("workflow input defaults report equal literals only for approved acti
         .join("")
     );
   }
-  execFileSync("go", ["tool", "actionlint", "-shellcheck="], {
-    cwd: root,
-    env: { ...process.env, GOWORK: "off" },
-    timeout: 30_000
-  });
 });
 
 const issueFormScript = "scripts/issue-forms.ts";

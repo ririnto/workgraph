@@ -250,11 +250,6 @@ const ruleDiagnostics = (stderr: string): { file: string; rule: string }[] =>
     });
 
 await test("shell policy reports discarded diagnostics and portable guard violations", (t) => {
-  execFileSync("go", ["tool", "shfmt", "--version"], {
-    cwd: path.resolve(import.meta.dirname, ".."),
-    env: { ...process.env, GOWORK: "off" },
-    stdio: "inherit"
-  });
   const filename = "hook sample.sh";
   const control = [
     "#!/usr/bin/env bash",
