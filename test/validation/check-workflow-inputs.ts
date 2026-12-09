@@ -121,7 +121,10 @@ const checkWorkflow = (workflow: unknown, source: string) => {
             const { uses, with: inputs } = step;
             if (typeof uses === "string") {
               const defaults = actions.get(uses);
-              if (defaults === undefined && /^[\w-]+/[\w./-]+@[^@]+$/u.test(uses)) {
+              if (
+                defaults === undefined &&
+                /^[\w-]+\/[\w./-]+@[^@]+$/u.test(uses)
+              ) {
                 process.stderr.write(
                   `${source}: job ${job}, step ${index + 1} [R35] Record the action inputs for ${uses}.\n`
                 );

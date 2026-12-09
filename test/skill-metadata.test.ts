@@ -69,6 +69,10 @@ await test("skill metadata checks required fields and directory identity", () =>
   for (const [yaml, directory, diagnostic] of cases) {
     check(skill(`${yaml}\n${disabled}`), diagnostic, directory);
   }
+  check(
+    namedSkill(` ${sample} `),
+    "name must not have leading or trailing whitespace."
+  );
   for (const name of [
     "-sample",
     "sample-",
