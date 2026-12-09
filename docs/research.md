@@ -9,6 +9,7 @@ Use Workgraph evaluations to measure Workgraph performance or model adherence.
 
 Maintainers can use these sources when changing context boundaries, task dependencies, verification, or writing rules.
 See [the design](design.md) for delivery mechanics and [third-party notices](../THIRD_PARTY_NOTICES.md) for attribution.
+Use the [host adapters](../README.md#install) for current installation and verification steps.
 
 ## Plugin standards and distribution
 
@@ -29,16 +30,8 @@ Markdown endpoints were used when available, with extensionless official pages a
 | [Cursor plugins](https://cursor.com/docs/plugins) and [plugin reference](https://cursor.com/docs/reference/plugins) | Use the native Cursor manifest for shared skills and the documented catalog for repository discovery. |
 | [Stop Slop](https://github.com/hardikpandya/stop-slop/blob/main/SKILL.md) | Keep human-facing prose style outside Workgraph. |
 
-Workgraph uses native Codex, Claude, Cursor, and OpenPlugin descriptors because the reviewed Codex portable loader omits hooks.
-They select one shared skills tree and explicit host-specific hook configurations.
-The package gate checks shared metadata, versions, catalog destinations, and contained paths across these consumers.
-Workgraph records each `yyyy.MM.dd-seq` release in the native descriptors and marketplace plugin entries.
-The [release instructions](../README.md#version-updates) define the format.
-
 Portable packaging standardizes shared skills and MCP configuration, not every host's execution tools or hooks.
-Workgraph's native Codex manifest explicitly selects Codex hooks.
-Hosts without matching native adapters use the shared role contracts and their own tool descriptions.
-The user adapters document installation, trust, invocation, and host-specific availability.
+The [packaging design](design.md#package-for-each-host) records the decision to use native descriptors because the reviewed Codex portable loader omits hooks.
 
 The metadata gate uses the existing YAML parser rather than adding a runtime dependency or interpreting frontmatter during hook startup.
 It checks required fields, documented optional types, directory identity, character limits, and invocation policy.

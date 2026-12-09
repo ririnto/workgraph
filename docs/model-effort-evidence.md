@@ -3,6 +3,7 @@
 ## Scope
 
 This record compares public effort evidence for seven benchmarked models.
+It records observations from specific releases rather than current host setup or a model-selection policy.
 No local test establishes model quality.
 The multi-task effort comparisons provide the main evidence.
 The smaller workload studies add supporting evidence and describe its limits.
