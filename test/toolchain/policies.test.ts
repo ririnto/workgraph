@@ -77,6 +77,10 @@ await test("shell policy reports discarded diagnostics and portable guard violat
     "test/fixtures/excluded.sh": "#!/bin/sh\necho fixture > /dev/null\n"
   });
   const args = [path.join(root, "validation/check-shell-policy.ts")];
+  execFileSync("go", ["tool", "shfmt", "--version"], {
+    cwd: path.dirname(root),
+    env: { ...process.env, GOWORK: "off" }
+  });
   const clean = spawnSync(process.execPath, args, fixture);
   assert.ifError(clean.error);
   assert.equal(clean.status, 0, clean.stderr);

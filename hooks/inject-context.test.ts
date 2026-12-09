@@ -159,7 +159,7 @@ const configuredRunner = (root: string, host: Host) => {
       hook.command,
       hook.args.map((arg: unknown) => {
         assert.ok(typeof arg === "string");
-        return arg.replaceAll("${CLAUDE_PLUGIN_ROOT}", () => root);
+        return arg.replaceAll(`\${CLAUDE_PLUGIN_ROOT}`, () => root);
       }),
       options
     );
@@ -188,13 +188,13 @@ await test("Claude contexts stay inline with long plugin paths and LF or CRLF", 
       const body = content
         .slice(content.indexOf("\n---\n") + 5)
         .replaceAll("\n", newline);
-      const length = assertContext(
+      const { length } = assertContext(
         runHook(root, role[0], "claude"),
         root,
         role,
         "claude",
         { body }
-      ).length;
+      );
       t.diagnostic(
         `${role[0]} ${newline === "\n" ? "LF" : "CRLF"}: ${length} characters at canonical root length ${root.length}`
       );
