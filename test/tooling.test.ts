@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
+import type { ChildProcessByStdio } from "node:child_process";
+import { once } from "node:events";
 import {
   copyFileSync,
   cpSync,
@@ -11,6 +13,8 @@ import {
   writeFileSync
 } from "node:fs";
 import path from "node:path";
+import type { Readable } from "node:stream";
+import { text } from "node:stream/consumers";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
 
@@ -68,7 +72,10 @@ await test("pre-commit rejects staged whitespace but ignores unstaged edits", (t
   const result = spawnSync("git", ["hook", "run", "pre-commit"], fixture);
   assert.ifError(result.error);
   assert.equal(result.status, 2, result.stderr);
-  assert.equal(result.stdout, "notes.txt:1: trailing whitespace.\n+trailing \n");
+  assert.equal(
+    result.stdout,
+    "notes.txt:1: trailing whitespace.\n+trailing \n"
+  );
 });
 
 await test("the script suffix check reports indexed and untracked JavaScript in scripts", (t) => {
@@ -110,6 +117,25 @@ await test("the script suffix check reports indexed and untracked JavaScript in 
     )
   );
 });
+
+const childOutput = async (
+  child: ChildProcessByStdio<null, Readable, Readable>
+) => {
+  const closed = Promise.withResolvers<undefined>();
+  child.once("close", () => {
+    closed.resolve(undefined);
+  });
+  try {
+    const [, stdout, stderr] = await Promise.all([
+      once(child, "close"),
+      text(child.stdout),
+      text(child.stderr)
+    ]);
+    return { stdout, stderr, status: child.exitCode };
+  } finally {
+    await closed.promise;
+  }
+};
 
 const createTrackedFixture = (
   t: TestContext,
