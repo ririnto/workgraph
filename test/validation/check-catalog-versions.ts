@@ -27,19 +27,16 @@ export const validateCatalogVersions = (manifest: unknown): string[] => {
   const errors: string[] = [];
   for (const section of sections) {
     const dependencies = manifest[section];
-    if (dependencies === undefined) {
-      continue;
-    }
-    if (!isMapping(dependencies)) {
-      errors.push(`package.json ${section} must contain an object.`);
-      continue;
-    }
-    for (const [name, value] of Object.entries(dependencies)) {
-      if (value !== "catalog:") {
-        errors.push(
-          `package.json ${section}.${name} must use "catalog:" so versions stay in pnpm-workspace.yaml.`
-        );
+    if (dependencies !== undefined && isMapping(dependencies)) {
+      for (const [name, value] of Object.entries(dependencies)) {
+        if (value !== "catalog:") {
+          errors.push(
+            `package.json ${section}.${name} must use "catalog:" so versions stay in pnpm-workspace.yaml.`
+          );
+        }
       }
+    } else if (dependencies !== undefined) {
+      errors.push(`package.json ${section} must contain an object.`);
     }
   }
   return errors;

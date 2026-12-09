@@ -24,34 +24,33 @@ export default {
       "skills/*/references/claude-code.md"
     );
     const isCodex = path.matchesGlob(file, "skills/*/references/codex.md");
-    if (!isRole && !isClaude && !isCodex) {
-      return;
-    }
-    for (const [index, line] of lines.entries()) {
-      const lineNumber = index + 1;
-      if (isRole && hostCommand.test(line)) {
-        onError({
-          detail: "Keep host commands in the selected host reference.",
-          lineNumber
-        });
-      }
-      if (isRole && tierGuidance.test(line)) {
-        onError({
-          detail: "Keep model tier selection in the active host's guidance.",
-          lineNumber
-        });
-      }
-      if (isClaude && /\bCodex\b/u.test(line)) {
-        onError({
-          detail: "Claude guidance must not mention Codex.",
-          lineNumber
-        });
-      }
-      if (isCodex && /\bClaude\b/u.test(line)) {
-        onError({
-          detail: "Codex guidance must not mention Claude.",
-          lineNumber
-        });
+    if (isRole || isClaude || isCodex) {
+      for (const [index, line] of lines.entries()) {
+        const lineNumber = index + 1;
+        if (isRole && hostCommand.test(line)) {
+          onError({
+            detail: "Keep host commands in the selected host reference.",
+            lineNumber
+          });
+        }
+        if (isRole && tierGuidance.test(line)) {
+          onError({
+            detail: "Keep model tier selection in the active host's guidance.",
+            lineNumber
+          });
+        }
+        if (isClaude && /\bCodex\b/u.test(line)) {
+          onError({
+            detail: "Claude guidance must not mention Codex.",
+            lineNumber
+          });
+        }
+        if (isCodex && /\bClaude\b/u.test(line)) {
+          onError({
+            detail: "Codex guidance must not mention Claude.",
+            lineNumber
+          });
+        }
       }
     }
   },
