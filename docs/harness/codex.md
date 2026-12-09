@@ -40,6 +40,7 @@ See the [source review](../research.md#codex-native-hook-discovery-and-trust) fo
 
 Hook execution requires Node.js 24.23.0 or later within major version 24.
 The commands use `PLUGIN_ROOT` and keep complete context inline through `additionalContextLimit: 0`.
+Following the [large hook output guidance](https://learn.chatgpt.com/docs/hooks.md#large-hook-output), the injector rejects assembled context over 12 KiB of UTF-8 with a role-specific error and no partial output.
 Each context starts with the native `<skill>` fragment containing the qualified name, source path, and complete skill file with frontmatter.
 Source labels and the selected host reference follow it.
 The host still delivers a hook message, so matching the skill text does not create a user invocation or grant its permissions.

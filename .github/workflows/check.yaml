@@ -40,8 +40,11 @@ jobs:
         with:
           go-version-file: go.mod
           cache-dependency-path: |-
+            go.mod
             go.sum
+            go.work
             go.work.sum
+            skills/development/assets/golang/go.mod
             skills/development/assets/golang/go.sum
       - uses: actions/setup-java@v6
         if: matrix.suite == 'kotlin' || matrix.suite == 'all'

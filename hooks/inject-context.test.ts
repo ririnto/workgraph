@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
 import { spawnSync } from "node:child_process";
 import {
   mkdirSync,
@@ -52,7 +53,9 @@ const object = (value: unknown): Record<string, unknown> => {
 };
 
 const fixture = (t: TestContext, files = instructions, longPath = false) => {
-  const temporary = realpathSync(fixtureDirectory(t, "workgraph skills "));
+  const temporary = realpathSync(
+    fixtureDirectory(t, "workgraph skills $value's ")
+  );
   const root = longPath
     ? path.join(
         temporary,
@@ -116,7 +119,7 @@ const assertContext = (
   assert.deepEqual(JSON.parse(result.stdout), {
     hookSpecificOutput: { additionalContext: context, hookEventName: event }
   });
-  return context.length;
+  return context;
 };
 
 const first = (entries: unknown) => {
@@ -137,19 +140,29 @@ const configuredRunner = (root: string, host: Host) => {
   );
   return ([event]: Role) => {
     const hook = first(first(hooks[event]).hooks);
-    const variable = host === "claude" ? "CLAUDE_PLUGIN_ROOT" : "PLUGIN_ROOT";
     assert.ok(typeof hook.command === "string");
-    return spawnSync(hook.command, {
+    const options = {
       cwd: tmpdir(),
       encoding: "utf-8",
       timeout: 5000,
-      shell: true,
-      env: {
-        ...process.env,
-        PATH: path.dirname(process.execPath),
-        [variable]: root
-      }
-    });
+      env: { ...process.env, PATH: path.dirname(process.execPath) }
+    } as const;
+    if (host === "codex") {
+      return spawnSync(hook.command, {
+        ...options,
+        shell: true,
+        env: { ...options.env, PLUGIN_ROOT: root }
+      });
+    }
+    assert.ok(Array.isArray(hook.args));
+    return spawnSync(
+      hook.command,
+      hook.args.map((arg: unknown) => {
+        assert.ok(typeof arg === "string");
+        return arg.replaceAll(`\${CLAUDE_PLUGIN_ROOT}`, () => root);
+      }),
+      options
+    );
   };
 };
 
@@ -175,7 +188,7 @@ await test("Claude contexts stay inline with long plugin paths and LF or CRLF", 
       const body = content
         .slice(content.indexOf("\n---\n") + 5)
         .replaceAll("\n", newline);
-      const length = assertContext(
+      const { length } = assertContext(
         runHook(root, role[0], "claude"),
         root,
         role,
@@ -218,9 +231,28 @@ await test("configured hooks load exact relocated skills and selected references
           body: body.replaceAll("\n", newline)
         });
       }
-      assertContext(runHook(root, role[0], "codex"), root, role, "codex");
     }
   }
+});
+
+await test("Codex emits the complete context at the byte limit and nothing above it", (t) => {
+  const root = fixture(t);
+  const [role] = roles;
+  const run = configuredRunner(root, "codex");
+  const file = reference(role, "codex");
+  const guidance = "한".repeat(1000);
+  writeSkill(root, file, guidance);
+  const remaining =
+    12_288 - Buffer.byteLength(assertContext(run(role), root, role, "codex"));
+  const atLimit = guidance + "a".repeat(remaining);
+  writeSkill(root, file, atLimit);
+  assertContext(run(role), root, role, "codex");
+  writeSkill(root, file, `${atLimit}!`);
+  assertCommand(
+    run(role),
+    "",
+    "inject-context: Codex main-agent-contract context exceeds 12288 UTF-8 bytes\n"
+  );
 });
 
 await test("native Skill and Read fragments preserve host-specific BOM, CRLF, and terminal whitespace", (t) => {
@@ -246,12 +278,8 @@ await test("native Skill and Read fragments preserve host-specific BOM, CRLF, an
   }
 });
 
-await test("configured Codex loads regular files and source metadata resolves symlinked instructions", (t) => {
+await test("configured hooks resolve symlinked instruction sources", (t) => {
   const root = fixture(t);
-  const runCodex = configuredRunner(root, "codex");
-  for (const role of roles) {
-    assertContext(runCodex(role), root, role, "codex");
-  }
   for (const file of instructions) {
     const target = skillPath(root, file);
     const source = file.includes("/references/")
@@ -263,9 +291,8 @@ await test("configured Codex loads regular files and source metadata resolves sy
   }
   for (const role of roles) {
     for (const host of hosts) {
-      assertContext(runHook(root, role[0], host), root, role, host);
+      assertContext(configuredRunner(root, host)(role), root, role, host);
     }
-    assertContext(runCodex(role), root, role, "codex");
   }
 });
 
@@ -295,7 +322,7 @@ await test("each role and host loads without other skills or the unselected host
   for (const role of roles) {
     for (const host of hosts) {
       const root = fixture(t, [skill(role), reference(role, host)]);
-      assertContext(runHook(root, role[0], host), root, role, host);
+      assertContext(configuredRunner(root, host)(role), root, role, host);
     }
   }
 });
