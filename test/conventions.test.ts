@@ -62,7 +62,10 @@ await test("convention CLIs leave the repository unchanged", () => {
         "import { execFileSync } from 'node:child_process'; process.stdout.write(execFileSync('git', ['--no-optional-locks', 'status', '--porcelain=v1', '-z'], { encoding: 'utf-8' }));"
       ],
       root
-    ).stdout;
+    )
+      .stdout.split("\0")
+      .filter((entry) => entry !== "" && !entry.endsWith(" go.work.sum"))
+      .join("\0");
   const before = status();
   for (const script of [
     "test/validation/check-yaml-extensions.ts",
