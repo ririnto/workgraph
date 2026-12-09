@@ -25,7 +25,7 @@
     "fix:shfmt": "go tool task fix:shfmt",
     "fix:ultracite": "ultracite fix",
     "prepare": "husky",
-    "version:sync": "node scripts/sync-plugin-version.ts",
+    "version:sync": "node release/sync-plugin-version.ts",
     "check:go": "CGO_ENABLED=0 run-p check:go:workspace check:go:nilaway check:go:golangci check:go:consumer",
     "check:go:workspace": "node test/validation/check-go-workspace.ts",
     "check:go:golangci": "GOWORK=\"$PWD/go.work\" go -C skills/development/assets/golang tool github.com/golangci/golangci-lint/v2/cmd/golangci-lint run --allow-parallel-runners --config ../../../../.golangci.yaml ./...",

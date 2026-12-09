@@ -264,7 +264,7 @@ const copyPluginPackage = (t: TestContext): string => {
     "hooks/claude-hooks.json",
     "hooks/skills-only.json",
     "test/validation/plugin-version.ts",
-    "scripts/plugin-release.ts"
+    "release/plugin-release.ts"
   ]);
   mkdirSync(path.join(root, "skills/example"), { recursive: true });
   writeFileSync(
@@ -276,7 +276,7 @@ const copyPluginPackage = (t: TestContext): string => {
 
 await test("release sync updates only plugin versions and rejects invalid dates", (t) => {
   const root = copyPluginPackage(t);
-  const command = "scripts/sync-plugin-version.ts";
+  const command = "release/sync-plugin-version.ts";
   copyRepositoryFiles(root, [command]);
   const files = [
     ".codex-plugin/plugin.json",

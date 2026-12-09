@@ -17,6 +17,7 @@ Use JDK 21 or later for the Kotlin checks.
 | `skills/` | Bundled skills, host references, playbooks, and consumer assets. |
 | `hooks/` | Context injector and per-host hook configuration. |
 | `test/validation/` | Repository checks and their allowlists. |
+| `release/` | Version synchronization and its shared release metadata. |
 | `test/consumer/` | Isolated checks of the shipped Go, Kotlin, and Node samples. |
 | `test/` | Node tests and their fixtures. |
 | `test/toolchain/` | Tests that require the Go toolchain. |

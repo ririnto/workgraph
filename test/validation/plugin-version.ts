@@ -14,7 +14,7 @@ import {
   marketplacePaths,
   nativeManifestPaths,
   validateReleaseVersion
-} from "../../scripts/plugin-release.ts";
+} from "../../release/plugin-release.ts";
 
 const namePattern = /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/u;
 const metadataFields = [
