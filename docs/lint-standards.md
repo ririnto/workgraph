@@ -11,7 +11,15 @@ This page records decisions those files do not explain.
 | Comments | `comments/no-body-comments` runs with its module-scope option to check loose comments across source files, while comment usefulness remains a review decision. |
 | Test spacing | `test-style/no-blank-lines-in-functions` and `test-style-spacing/sibling-test-spacing` recognize `node:test` imports and registrations. |
 | Trailing commas | Oxfmt sets `trailingComma` to `none` for this repository. |
-| Production audit | `check:production-audit` remains as a forward-looking gate because the manifest currently declares no production dependencies. |
+| Type checks | `tsc` owns compiler diagnostics. |
+| | Oxlint uses type information for lint rules without repeating compiler diagnostics. |
+
+## Dependency audit
+
+The root `check:production-audit` contacts the pnpm registry and checks only production dependencies.
+The root manifest currently declares none, so the check guards future additions rather than auditing the development toolchain.
+The configured Dependabot npm update target is the root package.
+The Node and Markdown sample lockfiles are separate and the frozen consumer checks verify consistency, not the absence of advisories.
 
 ## Differences from upstream Sinon
 
@@ -36,4 +44,4 @@ Record literal defaults as runner-coerced strings, including the empty string fo
 Record a default as context-dependent only when the action metadata ties it to another input, the repository, or the runner.
 Use an object with `contextDependent: true` and the documented condition for those defaults.
 Use `null` for other inputs without a declared default.
-The offline check uses the recorded snapshots, so refresh a moving tag's metadata when reviewing changes to its defaults.
+The offline check requires a snapshot for every remote action step, so refresh a moving tag's metadata when reviewing changes to its defaults.

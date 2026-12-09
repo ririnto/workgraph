@@ -59,7 +59,6 @@ codex plugin list --json
 
 Check the installed version, enabled state, and marketplace identity, such as `workgraph@sinon` or `workgraph@workgraph`.
 A catalog entry listed as available is not an installed plugin.
-Release `2026.10.31.06` restores native Codex hook registration.
 An older cached portable package can expose skills while contributing no hooks.
 
 In a supported local Codex session, open `/hooks` and check that the Workgraph source lists SessionStart and SubagentStart.
@@ -69,11 +68,17 @@ Codex also checks plugin contents, so skill, documentation, or version changes c
 The error `plugin contents changed; hook approval required` occurs before the command runs.
 Preserve deliberately disabled hooks and managed policy.
 
-After approval, start a fresh supported session and inspect the actual hook event result for failures or timeouts.
-Main context should identify `workgraph:main-agent-contract` and `The active execution host is Codex.`.
-Check SubagentStart separately when verifying Worker delivery.
-A listed handler establishes registration, while a successful event and delivered context establish execution and injection for that event.
+A listed handler establishes registration, not execution or delivery.
 Directly running the Node script checks its payload but does not establish any installed-host lifecycle result.
+
+For a reproducible smoke check, record the Codex version, plugin version or source revision, and each observation separately:
+
+1. In a fresh session, observe a successful SessionStart and its `workgraph:main-agent-contract` context identifying Codex.
+2. Start one native subagent with a read-only task and observe a successful SubagentStart and its `workgraph:subagent-context` context.
+3. Explicitly select Development using the invocation below and observe that Codex loads the installed skill.
+
+Record unavailable events, required trust approval, and failures instead of inferring them from the other observations.
+Do not change account settings or bypass hook trust to obtain a result.
 
 If Workgraph is missing from `/hooks`, verify the installed native manifest and refreshed files first.
 If a registered command fails, inspect its error and confirm the supported Node executable is available in the host's environment.

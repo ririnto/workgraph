@@ -119,9 +119,17 @@ const checkWorkflow = (workflow: unknown, source: string) => {
         for (const [index, step] of definition.steps.entries()) {
           if (isMapping(step)) {
             const { uses, with: inputs } = step;
-            if (typeof uses === "string" && isMapping(inputs)) {
+            if (typeof uses === "string") {
               const defaults = actions.get(uses);
-              if (defaults !== undefined) {
+              if (
+                defaults === undefined &&
+                /^[\w-]+\/[\w./-]+@[^@]+$/u.test(uses)
+              ) {
+                process.stderr.write(
+                  `${source}: job ${job}, step ${index + 1} [R35] Record the action inputs for ${uses}.\n`
+                );
+                process.exitCode = 1;
+              } else if (defaults !== undefined && isMapping(inputs)) {
                 for (const [input, value] of Object.entries(inputs)) {
                   const fallback = defaults.get(input.toLowerCase());
                   if (

@@ -53,5 +53,5 @@ Run `pnpm exec markdownlint-cli2` and `node --test test/no-box-drawing.test.ts` 
 ## Other Markdown checks
 
 Keep `markdownlint-rule-relative-links` for local path and heading checks.
-Keep skill-link and frontmatter checks tied to your repository's package layout.
+Keep skill-link checks tied to your repository's package layout.
 See [Workgraph lint decisions](lint-standards.md) for the choices those files do not show.

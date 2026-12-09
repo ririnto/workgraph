@@ -32,8 +32,7 @@ All host manifests declare the same release version through [Version Updates](#v
 ## Automatic instructions
 
 The following events apply to the bundled Claude Code and Codex hook adapters.
-Enable and trust plugin hooks through the host's supported controls before relying on automatic loading.
-Use manual skill loading when the active host does not run these hooks.
+Use the matching [host adapter](#install) to confirm native activation or load a role manually.
 
 | Event | Recipient | Loaded sources |
 | --- | --- | --- |
@@ -82,7 +81,7 @@ Claude Code reads the plugin manifest version before an optional marketplace ent
 Set the catalog's version only on the Workgraph plugin entry and omit it from the private development package.
 Root `plugin.json` is intentionally absent because the reviewed Codex loader prioritizes that portable manifest and skips its hooks.
 
-1. Set the same new release number in all four host manifests and three marketplace entries.
+1. Run `pnpm version:sync <version>` to update all four host manifests and three marketplace entries.
 2. Verify the package with the [contributor checks](AGENTS.md#build-and-checks).
 3. Commit the changes and versions together.
 
