@@ -80,7 +80,9 @@ try {
   writeFileSync(noNewline, "object MissingFinalNewline");
   const output = gradle(
     [
-      "--no-daemon",
+      "-Dorg.gradle.daemon.idletimeout=60000",
+      "-Pkotlin.compiler.execution.strategy=in-process",
+      "--daemon",
       "--console=plain",
       "--continue",
       ":buildSrc:ktlintCheck",
