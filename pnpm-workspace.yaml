@@ -2,7 +2,7 @@ allowBuilds:
   pnpm: true
 
 catalog:
-  "@oxlint/plugins": ^1.96.0
+  "@oxlint/plugins": ^1.97.0
   "@tsconfig/node-lts": ^24.0.1
   "@types/node": ^24.19.4
   husky: ^9.1.7
@@ -10,8 +10,8 @@ catalog:
   markdownlint-cli2: ^0.24.2
   markdownlint-rule-relative-links: ^5.1.4
   npm-run-all2: ^9.1.0
-  oxfmt: ^0.78.0
-  oxlint: ^1.96.0
+  oxfmt: ^0.82.0
+  oxlint: ^1.97.0
   oxlint-tsgolint: ^7.0.2009
   pnpm: ^12.26.0
   typescript: ^7.0.2

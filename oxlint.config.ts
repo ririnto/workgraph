@@ -13,7 +13,7 @@ export default defineConfig({
     "./plugins/spacing.ts",
     "./skills/development/assets/nodejs/plugins/comments.ts"
   ],
-  options: { typeAware: true },
+  options: { typeAware: true, typeCheck: true },
   overrides: [
     {
       files: ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
@@ -43,6 +43,7 @@ export default defineConfig({
       "error",
       { fixStyle: "separate-type-imports", prefer: "type-imports" }
     ],
-    "typescript/no-floating-promises": ["error", { ignoreVoid: false }]
+    "typescript/no-floating-promises": ["error", { ignoreVoid: false }],
+    "typescript/no-unsafe-assignment": "warn"
   }
 });
