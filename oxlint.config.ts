@@ -10,7 +10,8 @@ export default defineConfig({
   ignorePatterns: core.ignorePatterns ?? [],
   jsPlugins: [
     "./plugins/tsdoc-plugin.ts",
-    "./plugins/spacing.ts",
+    "./plugins/test-style/no-blank-lines-in-functions.ts",
+    "./plugins/test-style/sibling-test-spacing.ts",
     "./skills/development/assets/nodejs/plugins/comments.ts"
   ],
   options: { typeAware: true, typeCheck: true },
@@ -37,13 +38,12 @@ export default defineConfig({
     "jsdoc/require-yields-type": "off",
     "oxc/no-accumulating-spread": "deny",
     "test-style/no-blank-lines-in-functions": "deny",
-    "test-style/sibling-test-spacing": "deny",
+    "test-style-spacing/sibling-test-spacing": "deny",
     "tsdoc/require-export-tsdoc": ["error", "format-only"],
     "typescript/consistent-type-imports": [
       "error",
       { fixStyle: "separate-type-imports", prefer: "type-imports" }
     ],
-    "typescript/no-floating-promises": ["error", { ignoreVoid: false }],
-    "typescript/no-unsafe-assignment": "warn"
+    "typescript/no-floating-promises": ["error", { ignoreVoid: false }]
   }
 });

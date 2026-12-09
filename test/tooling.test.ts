@@ -623,7 +623,7 @@ await test("Ultracite checks function spacing and adjacent node:test registratio
   const { rejected } = await (defaultResults ??= defaultDiagnostics(t));
   const rules = [
     "test-style(no-blank-lines-in-functions)",
-    "test-style(sibling-test-spacing)"
+    "test-style-spacing(sibling-test-spacing)"
   ];
   for (const [file, expected] of [
     ["matching.test.mjs", rules],

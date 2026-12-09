@@ -18,8 +18,8 @@ Use JDK 21 or later for the Kotlin checks.
 | `hooks/` | Context injector and per-host hook configuration. |
 | `test/validation/` | Validation gates and their allowlists. |
 | `test/` | Node tests for hooks, tooling, metadata, and validation. |
-| `rules/` | Markdownlint custom rules and fixtures. |
-| `plugins/` | Oxlint plugins for TSDoc and test spacing. |
+| `rules/` | Markdownlint custom rules and fixtures, one rule per file. |
+| `plugins/` | Oxlint plugins, one rule per file. |
 | `docs/` | Design, verification map, host adapters, research, and review policy. |
 | `evals/` | Native behavioral evaluation cases. |
 | `.github/` | Issue forms, workflow, and action-input registry. |
@@ -69,5 +69,6 @@ Keep the plugin runtime on Node built-ins and resolve bundled files from the exe
 Keep hook commands portable through the host's plugin-root variable.
 Bump the plugin version in the four manifests and three marketplace entries in every plugin-source pull request.
 Keep root `plugin.json` absent.
+Keep one rule per markdownlint `customRules` file and oxlint `jsPlugins` file.
 Use `docs/reviews.md` for contributor pull-request reviews.
 Use repository-relative paths and keep private environment details out of committed content.

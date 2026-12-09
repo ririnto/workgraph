@@ -9,7 +9,7 @@ This page records decisions those files do not explain.
 | --- | --- |
 | TSDoc | `tsdoc/require-export-tsdoc` runs in `format-only` mode so existing TSDoc is checked without requiring new documentation on every export. |
 | Comments | `comments/no-body-comments` runs with its module-scope option to check loose comments across source files, while comment usefulness remains a review decision. |
-| Test spacing | `test-style/no-blank-lines-in-functions` and `test-style/sibling-test-spacing` recognize `node:test` imports and registrations. |
+| Test spacing | `test-style/no-blank-lines-in-functions` and `test-style-spacing/sibling-test-spacing` recognize `node:test` imports and registrations. |
 | Trailing commas | Oxfmt sets `trailingComma` to `none` for this repository. |
 | Production audit | `check:production-audit` remains as a forward-looking gate because the manifest currently declares no production dependencies. |
 
