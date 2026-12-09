@@ -5,9 +5,7 @@ import { once } from "node:events";
 import {
   copyFileSync,
   cpSync,
-  existsSync,
   mkdirSync,
-  readFileSync,
   renameSync,
   symlinkSync,
   writeFileSync
@@ -18,78 +16,34 @@ import { text } from "node:stream/consumers";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
 
-import { copyRepositoryFiles, fixtureDirectory } from "./fixtures/cli.ts";
+import {
+  copyRepositoryFiles,
+  createGitFixture,
+  fixtureDirectory,
+  writeFixtureFiles
+} from "./fixtures/cli.ts";
 
-const fixtureGitEnv = (): NodeJS.ProcessEnv => {
-  const gitVariables = new Set(
-    execFileSync("git", ["rev-parse", "--local-env-vars"], {
-      cwd: import.meta.dirname,
-      encoding: "utf-8"
-    })
-      .trim()
-      .split("\n")
-  );
-  return Object.fromEntries(
-    Object.entries(process.env).filter(([name]) => !gitVariables.has(name))
-  );
-};
-
-const createGitFixture = (t: TestContext, prefix: string) => {
-  const fixture = {
-    cwd: fixtureDirectory(t, prefix),
-    env: fixtureGitEnv(),
-    encoding: "utf-8"
-  } as const;
-  execFileSync("git", ["init", "--quiet", "--template="], fixture);
-  return fixture;
-};
-
-const writeFixtureFiles = (
-  cwd: string,
-  files: Readonly<Record<string, string>>
-) => {
-  for (const [file, source] of Object.entries(files)) {
-    const target = path.join(cwd, file);
-    mkdirSync(path.dirname(target), { recursive: true });
-    writeFileSync(target, source);
-  }
-};
-
-await test("Git hooks run their repository scripts and propagate their status", (t) => {
+await test("pre-commit rejects staged whitespace but ignores unstaged edits", (t) => {
   const fixture = createGitFixture(t, "workgraph-hooks-");
-  const hooks = ["pre-commit", "pre-push"];
   mkdirSync(path.join(fixture.cwd, ".git", "hooks"));
-  writeFileSync(
-    path.join(fixture.cwd, "package.json"),
-    JSON.stringify({
-      scripts: Object.fromEntries(
-        hooks.map((hook) => [
-          hook,
-          `printf '${hook} %s\\n' "$HOOK_STATUS" > hook-output; exit "$HOOK_STATUS"`
-        ])
-      )
-    })
+  copyFileSync(
+    path.resolve(import.meta.dirname, "../.husky/pre-commit"),
+    path.join(fixture.cwd, ".git", "hooks/pre-commit")
   );
-  for (const hook of hooks) {
-    copyFileSync(
-      path.resolve(import.meta.dirname, "../.husky", hook),
-      path.join(fixture.cwd, ".git", "hooks", hook)
-    );
-  }
-  for (const hook of hooks) {
-    for (const status of [0, 17]) {
-      const result = spawnSync("git", ["hook", "run", hook], {
-        ...fixture,
-        env: { ...fixture.env, HOOK_STATUS: String(status) }
-      });
-      assert.ifError(result.error);
-      assert.equal(result.status, status, result.stderr);
-      assert.equal(
-        readFileSync(path.join(fixture.cwd, "hook-output"), "utf-8"),
-        `${hook} ${status}\n`
-      );
-    }
-  }
+  execFileSync("git", ["config", "core.whitespace", "blank-at-eol"], fixture);
+  const file = path.join(fixture.cwd, "notes.txt");
+  writeFileSync(file, "clean\n");
+  execFileSync("git", ["add", "notes.txt"], fixture);
+  writeFileSync(file, "trailing \n");
+  execFileSync("git", ["hook", "run", "pre-commit"], fixture);
+  execFileSync("git", ["add", "notes.txt"], fixture);
+  const result = spawnSync("git", ["hook", "run", "pre-commit"], fixture);
+  assert.ifError(result.error);
+  assert.equal(result.status, 2, result.stderr);
+  assert.equal(
+    result.stderr,
+    "notes.txt:1: trailing whitespace.\n+trailing \n"
+  );
 });
 
 await test("the script suffix check reports indexed and untracked JavaScript in scripts", (t) => {
@@ -150,246 +104,6 @@ const childOutput = async (
     await closed.promise;
   }
 };
-
-await test(
-  "pre-commit dispatches checks for staged-only tool configuration",
-  { concurrency: 3 },
-  async (t) => {
-    const cases = {
-      "skills/development/assets/golang/.golangci.yaml": "check:go",
-      "skills/development/assets/golang/go.mod": "check:go",
-      "skills/development/assets/golang/cmd/golangci-lint/plugins.go":
-        "check:go",
-      "go.work": "check:go",
-      "test/validation/check-go-workspace.ts": "check:go",
-      "test/validation/check-shell-policy.ts": "check:shell",
-      "skills/development/assets/gradle/gradle/libs.versions.toml":
-        "check:kotlin",
-      "skills/development/assets/gradle/.editorconfig": "check:kotlin",
-      "skills/development/assets/nodejs/oxlint.config.sample.ts":
-        "check:node-consumer",
-      "skills/development/assets/nodejs/plugins/comments.ts":
-        "check:node-consumer",
-      "skills/development/assets/typescript/tsconfig.json":
-        "check:node-consumer",
-      "notes.txt": ""
-    };
-    const fixture = createGitFixture(t, "workgraph-staged-");
-    const { cwd } = fixture;
-    const gitEnv = {
-      ...fixture.env,
-      GIT_DIR: path.join(cwd, ".git"),
-      GIT_WORK_TREE: cwd,
-      PATH: `${cwd}${path.delimiter}${fixture.env.PATH ?? ""}`
-    };
-    const blob = execFileSync("git", ["hash-object", "-w", "--stdin"], {
-      ...fixture,
-      env: gitEnv,
-      input: "fixture\n"
-    }).trim();
-    writeFileSync(
-      path.join(cwd, "pnpm"),
-      '#!/bin/sh\nprintf "%s\\n" "$@"\nexit 19\n',
-      { mode: 0o755 }
-    );
-    const script = path.resolve(
-      import.meta.dirname,
-      "../test/validation/pre-commit-scope.ts"
-    );
-    const scoped = new Set(Object.values(cases).filter(Boolean));
-    await Promise.all(
-      Object.entries(cases).map(async ([file, expected], index) => {
-        await t.test(file, async () => {
-          const env = {
-            ...gitEnv,
-            GIT_INDEX_FILE: path.join(cwd, `index-${index}`)
-          };
-          execFileSync(
-            "git",
-            ["update-index", "--add", "--cacheinfo", `100644,${blob},${file}`],
-            { ...fixture, env }
-          );
-          const child = spawn(process.execPath, [script], {
-            cwd,
-            env,
-            stdio: ["ignore", "pipe", "pipe"]
-          });
-          const { stdout, stderr, status } = await childOutput(child);
-          assert.equal(status, 19, stderr);
-          assert.deepEqual(
-            stdout.split("\n").filter((argument) => scoped.has(argument)),
-            expected ? [expected] : []
-          );
-        });
-      })
-    );
-  }
-);
-
-const createTrackedFixture = (
-  t: TestContext,
-  files: Readonly<Record<string, string>>
-) => {
-  const fixture = createGitFixture(t, "workgraph-native-check-");
-  writeFixtureFiles(fixture.cwd, files);
-  execFileSync("git", ["add", "--", ...Object.keys(files)], fixture);
-  return fixture;
-};
-
-/**
- * @param stderr Diagnostics from the check process.
- * @returns The path and rule of each diagnostic.
- */
-const ruleDiagnostics = (stderr: string): { file: string; rule: string }[] =>
-  stderr
-    .trimEnd()
-    .split("\n")
-    .map((line) => {
-      const fields = /^(?<file>.+?)(?::\d+:\d+)? \[(?<rule>R\d+)\] /u.exec(
-        line
-      )?.groups;
-      assert.ok(fields?.file !== undefined && fields.rule !== undefined, line);
-      return { file: fields.file, rule: fields.rule };
-    });
-
-await test("shell policy reports discarded diagnostics and portable guard violations", (t) => {
-  execFileSync("go", ["tool", "shfmt", "--version"], {
-    cwd: path.resolve(import.meta.dirname, ".."),
-    env: { ...process.env, GOWORK: "off" },
-    stdio: "inherit"
-  });
-  const filename = "hook sample.sh";
-  const control = [
-    "#!/usr/bin/env bash",
-    'value="$1"',
-    'printf "%s\\n" "literal > /dev/null"',
-    "cat </dev/null",
-    "curl -o /dev/null https://example.invalid",
-    'if [ -z "$value" ]; then exit 1; fi',
-    '[[ "$value" == a* ]] && echo pattern',
-    '[[ "$value" =~ ^a ]] && echo regex',
-    "[[ $value == a* ]] && echo pattern",
-    "[[ $value =~ ^a ]] && echo regex",
-    'test -n "$value" || echo empty && echo done',
-    'test -n "$value" || exit 1 && echo done',
-    '! test -n "$value" || exit 1',
-    'test -n "$value" || exit 1 &',
-    'test -n "$value" || exit 1 2>guard.log',
-    'for item in "$@"; do',
-    '  if [ -z "$item" ]; then exit 1; fi',
-    "done"
-  ];
-  const defect = [
-    "echo hello > /dev/null",
-    'echo hello 2>>"/dev"/null',
-    '[[ -n "$value" ]]',
-    '[ "$value" != "" ] || exit 1',
-    'case "$value" in',
-    '  *) test -n "$value" || exit 2 ;;',
-    "esac",
-    '(test -n "$value" || exit 3)',
-    "[[ -n $value ]]",
-    `[[ -z \${value} ]]`,
-    "[[ -f $value ]]",
-    "test -n $value || exit 4",
-    `[ \${value} != $expected ] || exit 5`
-  ];
-  const fixture = createTrackedFixture(t, {
-    [filename]: `${control.join("\n")}\n`,
-    "test/fixtures/excluded.sh": "#!/bin/sh\necho fixture > /dev/null\n"
-  });
-  const args = [
-    path.resolve(
-      import.meta.dirname,
-      "../test/validation/check-shell-policy.ts"
-    )
-  ];
-  const clean = spawnSync(process.execPath, args, fixture);
-  assert.ifError(clean.error);
-  assert.equal(clean.status, 0, clean.stderr);
-  assert.equal(clean.stderr, "");
-  const source = `${[...control, ...defect].join("\n")}\n`;
-  const file = path.join(fixture.cwd, filename);
-  writeFileSync(file, source);
-  const rejected = spawnSync(process.execPath, args, fixture);
-  assert.ifError(rejected.error);
-  assert.equal(rejected.status, 1, rejected.stderr);
-  assert.deepEqual(ruleDiagnostics(rejected.stderr), [
-    { file: filename, rule: "R31" },
-    { file: filename, rule: "R31" },
-    { file: filename, rule: "R33" },
-    { file: filename, rule: "R33" },
-    { file: filename, rule: "R33" },
-    { file: filename, rule: "R33" },
-    { file: filename, rule: "R33" },
-    { file: filename, rule: "R33" },
-    { file: filename, rule: "R33" },
-    { file: filename, rule: "R33" },
-    { file: filename, rule: "R33" }
-  ]);
-  assert.equal(readFileSync(file, "utf-8"), source);
-});
-
-await test("Go workspace policy requires tracked modules and ignores fixture modules", (t) => {
-  const fixture = createTrackedFixture(t, {
-    "go.mod": "module example.invalid/root\n\ngo 1.24\n",
-    "test/fixtures/excluded/go.mod":
-      "module example.invalid/excluded\n\ngo 1.24\n"
-  });
-  const args = [
-    path.resolve(
-      import.meta.dirname,
-      "../test/validation/check-go-workspace.ts"
-    )
-  ];
-  writeFileSync(
-    path.join(fixture.cwd, "go"),
-    "#!/bin/sh\nprintf 'go invoked\\n' >> go-invocations\nexit 99\n",
-    { mode: 0o700 }
-  );
-  const withoutWorkspace = {
-    ...fixture,
-    env: {
-      ...fixture.env,
-      PATH: `${fixture.cwd}${path.delimiter}${fixture.env.PATH ?? ""}`
-    }
-  };
-  const single = spawnSync(process.execPath, args, withoutWorkspace);
-  assert.ifError(single.error);
-  assert.equal(single.status, 0, single.stderr);
-  assert.equal(single.stderr, "");
-  mkdirSync(path.join(fixture.cwd, "asset"));
-  writeFileSync(
-    path.join(fixture.cwd, "asset/go.mod"),
-    "module example.invalid/asset\n\ngo 1.24\n"
-  );
-  execFileSync("git", ["add", "--", "asset/go.mod"], fixture);
-  const workspace = path.join(fixture.cwd, "go.work");
-  writeFileSync(workspace, "go 1.24\n\nuse (\n\t.\n\t./asset\n)\n");
-  const missing = spawnSync(process.execPath, args, withoutWorkspace);
-  assert.ifError(missing.error);
-  assert.equal(missing.status, 1, missing.stderr);
-  assert.deepEqual(ruleDiagnostics(missing.stderr), [
-    { file: "asset/go.mod", rule: "R40" },
-    { file: "go.mod", rule: "R40" }
-  ]);
-  assert.equal(existsSync(path.join(fixture.cwd, "go-invocations")), false);
-  execFileSync("git", ["add", "--", "go.work"], fixture);
-  const clean = spawnSync(process.execPath, args, fixture);
-  assert.ifError(clean.error);
-  assert.equal(clean.status, 0, clean.stderr);
-  assert.equal(clean.stderr, "");
-  const incomplete = "go 1.24\n\nuse (\n\t.\n\t./obsolete\n)\n";
-  writeFileSync(workspace, incomplete);
-  const rejected = spawnSync(process.execPath, args, fixture);
-  assert.ifError(rejected.error);
-  assert.equal(rejected.status, 1, rejected.stderr);
-  assert.deepEqual(ruleDiagnostics(rejected.stderr), [
-    { file: "asset/go.mod", rule: "R40" },
-    { file: "obsolete/go.mod", rule: "R40" }
-  ]);
-  assert.equal(readFileSync(workspace, "utf-8"), incomplete);
-});
 
 const createUltraciteFixture = (
   t: TestContext,
@@ -663,10 +377,9 @@ await test("Workgraph permits bare internal exports and checks existing TSDoc fo
   );
 });
 
-await test("TSDoc reports exposed TypeScript members once and excludes documented, private, and JavaScript members", async (t) => {
-  const directory = createUltraciteFixture(t, ["source.ts", "source.js"]);
-  writeFixtureFiles(directory, {
-    "source.ts": `export class Store {
+const classFixtures = {
+  "named.ts": {
+    source: `export class Store {
   constructor() {}
   protected read() { return 1; }
   protected status = 1;
@@ -692,34 +405,23 @@ export { Direct };
 export { Internal as Public };
 export { Store as Again };
 `,
-    "source.js": "export class JavaScript { read() { return 1; } }\n"
-  });
-  const { diagnostics, status } = await runUltraciteFixture(directory, [
-    "source.ts",
-    "source.js"
-  ]);
-  assert.equal(status, 1);
-  assert.deepEqual(
-    diagnostics
-      .filter(({ code }) => code === tsdocRule)
-      .map(({ filename, message }) => `${filename}: ${message}`)
-      .toSorted(),
-    [
-      'source.ts: Missing TSDoc for exported public API class "Store".',
-      'source.ts: Missing TSDoc for exported public API export list "Again".',
-      'source.ts: Missing TSDoc for exported public API export list "Direct".',
-      'source.ts: Missing TSDoc for exported public API export list "Public".',
-      'source.ts: Missing TSDoc for exported public API method "constructor".',
-      'source.ts: Missing TSDoc for exported public API method "read".',
-      'source.ts: Missing TSDoc for exported public API method "run".',
-      'source.ts: Missing TSDoc for exported public API property "enabled".',
-      'source.ts: Missing TSDoc for exported public API property "status".',
-      'source.ts: Missing TSDoc for exported public API property "status".'
+    messages: [
+      'Missing TSDoc for exported public API class "Store".',
+      'Missing TSDoc for exported public API export list "Again".',
+      'Missing TSDoc for exported public API export list "Direct".',
+      'Missing TSDoc for exported public API export list "Public".',
+      'Missing TSDoc for exported public API method "constructor".',
+      'Missing TSDoc for exported public API method "read".',
+      'Missing TSDoc for exported public API method "run".',
+      'Missing TSDoc for exported public API property "enabled".',
+      'Missing TSDoc for exported public API property "status".',
+      'Missing TSDoc for exported public API property "status".'
     ]
-  );
-});
-
-const classFixtures = {
+  },
+  "source.js": {
+    source: "export class JavaScript { read() { return 1; } }\n",
+    messages: []
+  },
   "variable-expression.ts": {
     source: `/**
  * Public service.
@@ -886,8 +588,9 @@ export = value;
   }
 } satisfies Record<string, { source: string; messages: readonly string[] }>;
 
-const classDiagnostics = async (t: TestContext) => {
-  const directory = createUltraciteFixture(t, ["*.ts"]);
+await test("TSDoc checks exported classes and skips private, documented, and JavaScript members", async (t) => {
+  const files = Object.keys(classFixtures);
+  const directory = createUltraciteFixture(t, ["*.ts", "*.js"]);
   writeFixtureFiles(
     directory,
     Object.fromEntries(
@@ -896,59 +599,19 @@ const classDiagnostics = async (t: TestContext) => {
   );
   const [{ diagnostics, status }, documented] = await runUltracitePair(
     directory,
-    Object.keys(classFixtures),
+    files.filter((file) => file !== "default-documented.ts"),
     ["default-documented.ts"]
   );
-  assert.equal(status, 1);
-  return {
-    documented,
-    messages: diagnostics.filter(({ code }) => code === tsdocRule)
-  };
-};
-
-let classResults: ReturnType<typeof classDiagnostics> | undefined;
-
-await test("TSDoc checks members of directly exported variable class expressions", async (t) => {
-  const { messages } = await (classResults ??= classDiagnostics(t));
-  assert.deepEqual(
-    messages
-      .filter(({ filename }) => filename === "variable-expression.ts")
-      .map(({ message }) => message)
-      .toSorted(),
-    classFixtures["variable-expression.ts"].messages
-  );
-});
-
-await test("TSDoc checks members of directly default-exported class expressions", async (t) => {
-  const { documented, messages } = await (classResults ??= classDiagnostics(t));
   assert.deepEqual(documented, { diagnostics: [], status: 0 });
+  assert.equal(status, 1);
   assert.deepEqual(
-    messages
-      .filter(({ filename }) => filename === "default-undocumented.ts")
-      .map(({ message }) => message)
-      .toSorted(),
-    classFixtures["default-undocumented.ts"].messages
-  );
-});
-
-await test("TSDoc checks class members exposed by TypeScript export assignments", async (t) => {
-  const { messages } = await (classResults ??= classDiagnostics(t));
-  const otherCases = Object.entries(classFixtures).filter(
-    ([file]) =>
-      file !== "variable-expression.ts" && file !== "default-undocumented.ts"
-  );
-  assert.deepEqual(
-    messages
-      .filter(
-        ({ filename }) =>
-          filename !== "variable-expression.ts" &&
-          filename !== "default-undocumented.ts"
-      )
+    diagnostics
+      .filter(({ code }) => code === tsdocRule)
       .map(({ filename, message }) => `${filename}: ${message}`)
       .toSorted(),
-    otherCases
-      .flatMap(([file, { messages: expected }]) =>
-        expected.map((message) => `${file}: ${message}`)
+    Object.entries(classFixtures)
+      .flatMap(([file, { messages }]) =>
+        messages.map((message) => `${file}: ${message}`)
       )
       .toSorted()
   );

@@ -1,10 +1,7 @@
 # Verification map
 
 Use this map to find the implementation and verification evidence for a Workgraph behavior.
-Use `pnpm check` when a change spans multiple validation areas.
-Run a focused command when only one listed area changes.
-
-For native observations, choose a case below and use the [evaluation command](../README.md#development).
+See [contributor checks](../AGENTS.md#build-and-checks) for setup and gate selection.
 
 | User-visible behavior | Owning path | Check | Evidence and limits |
 | --- | --- | --- | --- |
@@ -24,17 +21,43 @@ For native observations, choose a case below and use the [evaluation command](..
 | Dependency versions stay in the pnpm catalog. | `package.json`, `pnpm-workspace.yaml`, and `test/validation/check-catalog-versions.ts`. | `pnpm check:catalog` and `pnpm check:test` | Tests cover inline versions and invalid dependency sections. |
 | Adopted lint rules preserve table separator diagnostics, deep traversal, class reuse, and filename selection. | `rules/table-separators.ts`, `plugins/tsdoc-plugin.ts`, `test/tooling.test.ts`, and `test/markdown-tooling.test.ts`. | `pnpm check:test` | Tests check Markdownlint parser diagnostics, structured token depth, and TSDoc visitor effects, including lazy reads. |
 | The [shared Oxlint configuration](../skills/development/assets/nodejs/oxlint.config.sample.ts) checks JavaScript and TypeScript placement and recognized exceptions. | `test/tooling.test.ts` | `pnpm check:test` | CLI fixtures exercise loose and attached comments and directives. |
+| The Kotlin sample finds its bundled ruleset and EditorConfig. | `test/consumer/kotlin.ts` | `pnpm check:kotlin` | [Gradle continues](https://docs.gradle.org/9.9.1/userguide/command_line_interface.html#sec:continue_build_on_failure) after the expected test-source failure so the same run checks clean main sources and build logic. |
+| | | | The check reads both source reports, verifies the failing task and exact diagnostics, and compares fixture bytes. |
 | The [Markdown configuration](../skills/development/assets/markdown/.markdownlint-cli2.jsonc) checks hidden notes and unused link definitions. | `test/markdown-tooling.test.ts` | `pnpm check:test` | The copied config checks both mechanisms and preserves literals and markers. |
 
 These checks exercise repository source and registered commands, not native host activation.
 Installed-host activation, interactive invocation menus, and model adherence require direct host-session evidence.
 Do not report those outcomes as verified from passing repository checks.
 
+## CI timing
+
+The Check workflow runs Core, Go toolchain, and Kotlin gates on separate Linux runners.
+The Go toolchain gate also runs the shell and workflow checks that use Go commands.
+It reports each gate’s first-run wall time, excluding setup, dependency installation, and the separate Claude package check.
+Use the workflow's `measure` input to run the combined `pnpm check` gate five times after an initial run on one Linux runner.
+Each sample runs the complete gate and reports its wall time.
+The Kotlin check uses the normal Gradle daemon registry and sets a one-minute idle timeout for a new daemon.
+The Kotlin compiler runs in the same JVM, and each sample still uses a fresh temporary copy of the Gradle sample.
+The prepared budget is a median of at most 30 seconds and no sample above 60 seconds.
+Compare runner image, cache state, sample range, and pass results before claiming an improvement.
+The first-run goal for each parallel gate is 30 seconds.
+The prepared budget is evaluated separately.
+
 ## Native evaluation cases
 
-Select the scenario affected by the change.
-Each case defaults to one run.
-Repeat a selected case when comparing behavior across runs.
+For a change that needs native behavioral evidence, select the case that exercises the affected decision and enable the tools it uses.
+Run it from a trusted checkout and inspect actual tool results before claiming completion.
+Evaluation relocates `HOME` into its sandbox, which can break home-dependent Node version-manager shims.
+Prepend the resolved Node binary directory to `PATH` for the evaluator and its isolated runs.
+
+```sh
+PATH="$(dirname "$(node -p process.execPath)"):$PATH" claude plugin eval ./ --case development-natural-trigger --runs 1 --ablation none --keep-temp --no-publish --output-dir ../workgraph-eval-results
+```
+
+One run checks invocation and the observed outcome.
+Use `--runs 2` or more on the selected case when assessing repeatability or comparing instruction changes.
+Report individual outcomes, including failures and incomplete runs.
+Keep source-check results separate from measured behavioral evidence.
 
 | Host path | Case | Evidence |
 | --- | --- | --- |

@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import {
   cpSync,
   mkdirSync,
@@ -7,7 +6,6 @@ import {
   readFileSync,
   realpathSync,
   rmSync,
-  unlinkSync,
   writeFileSync
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -22,32 +20,18 @@ const consumer = realpathSync(
 );
 const wrapper = path.join(consumer, "gradlew");
 const gradle = consumerCommand(wrapper, { cwd: consumer });
-const daemonRegistry = `-Dorg.gradle.daemon.registry.base=${path.join(consumer, "daemon")}`;
-const gradleArgs = [
-  daemonRegistry,
-  "-Dorg.gradle.daemon.idletimeout=60000",
-  "--daemon",
-  "--console=plain"
-];
-const checkTask = "ktlintMainSourceSetCheck";
-const report = path.join(
-  consumer,
-  "build/reports/ktlint",
-  checkTask,
-  `${checkTask}.json`
-);
+const readReport = (task: string): unknown =>
+  JSON.parse(
+    readFileSync(
+      path.join(consumer, "build/reports/ktlint", task, `${task}.json`),
+      "utf-8"
+    )
+  );
 const passingFixtures = [
   "Preserved.kt",
   "TrailingComma.kt",
   "WithoutBodyComments.kt"
 ];
-let gradleStarted = false;
-let failure: { error: unknown } | undefined;
-
-const run = (status: number) => {
-  gradleStarted = true;
-  gradle([...gradleArgs, "ktlintCheck"], status);
-};
 
 try {
   for (const entry of [
@@ -84,40 +68,56 @@ try {
 }
 `;
   writeFileSync(withCommas, commaStyle);
-  run(0);
-  assert.deepEqual(JSON.parse(readFileSync(report, "utf-8")), []);
-  unlinkSync(path.join(consumer, ".editorconfig"));
-  run(1);
-  assert.partialDeepStrictEqual(JSON.parse(readFileSync(report, "utf-8")), [
-    {
-      file: path.join(sources, "TrailingComma.kt"),
-      errors: [
-        { rule: "standard:trailing-comma-on-declaration-site" },
-        { rule: "standard:trailing-comma-on-call-site" }
-      ]
-    }
-  ]);
-  cpSync(
-    path.join(kotlin, ".editorconfig"),
-    path.join(consumer, ".editorconfig")
-  );
-  cpSync(path.join(fixtures, "Matching.kt"), path.join(sources, "Matching.kt"));
-  const noNewline = path.join(sources, "MissingFinalNewline.kt");
+  const rejectedSources = path.join(consumer, "src/test/kotlin");
+  const defaults = path.join(rejectedSources, "defaults");
+  mkdirSync(defaults, { recursive: true });
+  writeFileSync(path.join(defaults, ".editorconfig"), "root = true\n");
+  const trailingComma = path.join(defaults, "TrailingComma.kt");
+  cpSync(path.join(fixtures, "TrailingComma.kt"), trailingComma);
+  const matching = path.join(rejectedSources, "Matching.kt");
+  cpSync(path.join(fixtures, "Matching.kt"), matching);
+  const noNewline = path.join(rejectedSources, "MissingFinalNewline.kt");
   writeFileSync(noNewline, "object MissingFinalNewline");
-  run(1);
+  const output = gradle(
+    [
+      "-Dorg.gradle.daemon.idletimeout=60000",
+      "-Pkotlin.compiler.execution.strategy=in-process",
+      "--daemon",
+      "--console=plain",
+      "--continue",
+      ":buildSrc:ktlintCheck",
+      "ktlintCheck"
+    ],
+    1
+  );
+  assert.deepEqual(
+    output
+      .split(/\r?\n/u)
+      .filter((line) => line.startsWith("> Task ") && line.endsWith(" FAILED")),
+    ["> Task :ktlintTestSourceSetCheck FAILED"],
+    output
+  );
+  assert.deepEqual(readReport("ktlintMainSourceSetCheck"), []);
   const message =
     "Delete comments that restate code. Remove dead code and fix workarounds. Use declaration docs for contracts the code cannot express.";
-  const violations: unknown = JSON.parse(readFileSync(report, "utf-8"));
+  const violations = readReport("ktlintTestSourceSetCheck");
   assert.ok(Array.isArray(violations));
   const reports: unknown[] = violations;
-  const [comments, newline, ...unexpected] = reports;
+  const [comments, newline, commas, ...unexpected] = reports;
   assert.deepEqual(unexpected, []);
+  assert.partialDeepStrictEqual(commas, {
+    file: trailingComma,
+    errors: [
+      { rule: "standard:trailing-comma-on-declaration-site" },
+      { rule: "standard:trailing-comma-on-call-site" }
+    ]
+  });
   assert.partialDeepStrictEqual(newline, {
     file: noNewline,
     errors: [{ rule: "standard:final-newline" }]
   });
   assert.deepEqual(comments, {
-    file: path.join(sources, "Matching.kt"),
+    file: matching,
     errors: [
       {
         line: 2,
@@ -135,12 +135,17 @@ try {
   });
   assertSource(withCommas, commaStyle);
   assertSource(noNewline, "object MissingFinalNewline");
-  for (const file of [...passingFixtures, "Matching.kt"]) {
+  for (const file of passingFixtures) {
     assertSource(
       path.join(sources, file),
       readFileSync(path.join(fixtures, file))
     );
   }
+  assertSource(matching, readFileSync(path.join(fixtures, "Matching.kt")));
+  assertSource(
+    trailingComma,
+    readFileSync(path.join(fixtures, "TrailingComma.kt"))
+  );
   assertSource(
     path.join(sources, "example/Labels.kt"),
     readFileSync(path.join(kotlin, "src/main/kotlin/example/Labels.kt"))
@@ -148,22 +153,6 @@ try {
   process.stdout.write(
     "The copied Gradle sample discovered .editorconfig and its buildSrc ruleset without changing source.\n"
   );
-} catch (error) {
-  failure = { error };
 } finally {
-  if (gradleStarted) {
-    try {
-      execFileSync(wrapper, [daemonRegistry, "--stop"], { cwd: consumer });
-    } catch (error) {
-      failure ??= { error };
-    }
-  }
-  try {
-    rmSync(consumer, { maxRetries: 5, recursive: true });
-  } catch (error) {
-    failure ??= { error };
-  }
-}
-if (failure !== undefined) {
-  throw failure.error;
+  rmSync(consumer, { maxRetries: 5, recursive: true });
 }

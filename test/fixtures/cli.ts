@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { text } from "node:stream/consumers";
@@ -13,6 +19,41 @@ export const fixtureDirectory = (t: TestContext, prefix: string) => {
     rmSync(root, { force: true, recursive: true });
   });
   return root;
+};
+
+const fixtureGitEnv = (): NodeJS.ProcessEnv => {
+  const gitVariables = new Set(
+    execFileSync("git", ["rev-parse", "--local-env-vars"], {
+      cwd: import.meta.dirname,
+      encoding: "utf-8"
+    })
+      .trim()
+      .split("\n")
+  );
+  return Object.fromEntries(
+    Object.entries(process.env).filter(([name]) => !gitVariables.has(name))
+  );
+};
+
+export const createGitFixture = (t: TestContext, prefix: string) => {
+  const fixture = {
+    cwd: fixtureDirectory(t, prefix),
+    env: fixtureGitEnv(),
+    encoding: "utf-8"
+  } as const;
+  execFileSync("git", ["init", "--quiet", "--template="], fixture);
+  return fixture;
+};
+
+export const writeFixtureFiles = (
+  cwd: string,
+  files: Readonly<Record<string, string>>
+) => {
+  for (const [file, source] of Object.entries(files)) {
+    const target = path.join(cwd, file);
+    mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSync(target, source);
+  }
 };
 
 export const copyRepositoryFiles = (

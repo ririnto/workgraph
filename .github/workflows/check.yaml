@@ -8,14 +8,22 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      measure:
+        description: Measure five prepared runs after the normal check
+        type: boolean
 
 permissions:
   contents: read
 
 jobs:
   linux:
-    name: Linux checks
+    name: Linux checks (${{ matrix.suite }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ inputs.measure && fromJSON('["all"]') || fromJSON('["core", "toolchain", "kotlin"]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/setup@v3
@@ -24,6 +32,7 @@ jobs:
           cache: true
           cache-dependency-path: pnpm-lock.yaml
       - uses: actions/setup-go@v7
+        if: matrix.suite == 'toolchain' || matrix.suite == 'all'
         with:
           go-version-file: go.mod
           cache-dependency-path: |-
@@ -31,16 +40,41 @@ jobs:
             go.work.sum
             skills/development/assets/golang/go.sum
       - uses: actions/setup-java@v6
+        if: matrix.suite == 'kotlin' || matrix.suite == 'all'
         with:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v6
+        if: matrix.suite == 'kotlin' || matrix.suite == 'all'
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check
+      - name: Run validation
+        env:
+          CHECK_SCRIPT: ${{ matrix.suite == 'all' && 'check' || format('check:{0}', matrix.suite) }}
+        run: |
+          started=$(date +%s%3N)
+          status=0
+          pnpm "$CHECK_SCRIPT" || status=$?
+          elapsed=$(($(date +%s%3N) - started))
+          printf 'Initial `pnpm %s`: **%s ms**, exit **%s**.\n\n' "$CHECK_SCRIPT" "$elapsed" "$status" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$status"
       - name: Validate Claude plugin package and manifest
+        if: matrix.suite == 'core' || matrix.suite == 'all'
         run: pnpm check:claude
+      - name: Measure prepared validation
+        if: inputs.measure
+        run: |
+          samples=()
+          for _ in {1..5}; do
+            started=$(date +%s%3N)
+            pnpm check
+            samples+=("$(($(date +%s%3N) - started))")
+          done
+          mapfile -t sorted < <(printf '%s\n' "${samples[@]}" | sort -n)
+          printf 'Prepared `pnpm check` samples (ms): %s. Median: **%s ms** (budget: **30000 ms**). Maximum: **%s ms** (limit: **60000 ms**).\n' "${samples[*]}" "${sorted[2]}" "${sorted[4]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "${sorted[2]}" -le 30000 && test "${sorted[4]}" -le 60000
   macos:
     name: macOS hooks
+    if: ${{ !inputs.measure }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7

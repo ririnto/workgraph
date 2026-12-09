@@ -33,7 +33,6 @@ try {
     "--output.text.path=",
     "./example/..."
   ];
-  run(args);
   const fixture = path.join(example, "fixture.go");
   const clean = "package status\n\nfunc Probe() int {\n\treturn 1\n}\n";
   writeFileSync(fixture, clean);

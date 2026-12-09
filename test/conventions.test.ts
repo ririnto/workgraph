@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { validateCatalogVersions } from "../test/validation/check-catalog-versions.ts";
-import { validateYamlExtensions } from "../test/validation/check-yaml-extensions.ts";
 import { runNode } from "./fixtures/cli.ts";
+import { validateCatalogVersions } from "./validation/check-catalog-versions.ts";
+import { validateYamlExtensions } from "./validation/check-yaml-extensions.ts";
 
 await test("maintained YAML uses .yaml except allowlisted .yml consumers", () => {
   assert.deepEqual(validateYamlExtensions(["config.yaml"], {}), []);
@@ -41,18 +41,7 @@ await test("dependency entries stay in the pnpm catalog", () => {
   ]);
 });
 
-await test("convention CLIs accept the repository", () => {
-  const root = fileURLToPath(new URL("..", import.meta.url));
-  for (const script of [
-    "test/validation/check-yaml-extensions.ts",
-    "test/validation/check-catalog-versions.ts"
-  ]) {
-    const result = runNode([script], root);
-    assert.equal(result.status, 0, result.stderr);
-  }
-});
-
-await test("convention CLIs leave the repository unchanged", () => {
+await test("convention CLIs accept the checkout without changing it", () => {
   const root = fileURLToPath(new URL("..", import.meta.url));
   const status = () =>
     runNode(
