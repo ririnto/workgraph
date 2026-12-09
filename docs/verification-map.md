@@ -34,7 +34,7 @@ Do not report those outcomes as verified from passing repository checks.
 The Check workflow reports the wall time of `pnpm check`, excluding runner setup, dependency installation, and the separate Claude package check.
 Use the workflow's `measure` input to run five prepared samples after the normal gate on the same Linux runner.
 Each sample runs the complete gate and reports its wall time.
-The prepared budget is a median of 30 seconds.
+The prepared budget is a median of at most 30 seconds and no sample above 60 seconds.
 Compare runner image, cache state, sample range, and pass results before claiming an improvement.
 Cold execution time remains visible in the first result and is not judged against the prepared budget.
 

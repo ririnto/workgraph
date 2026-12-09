@@ -48,6 +48,8 @@ jobs:
           elapsed=$(($(date +%s%3N) - started))
           printf 'Initial `pnpm check`: **%s ms**, exit **%s**.\n\n' "$elapsed" "$status" | tee -a "$GITHUB_STEP_SUMMARY"
           exit "$status"
+      - name: Validate Claude plugin package and manifest
+        run: pnpm check:claude
       - name: Measure prepared validation
         if: inputs.measure
         run: |
@@ -59,11 +61,10 @@ jobs:
           done
           mapfile -t sorted < <(printf '%s\n' "${samples[@]}" | sort -n)
           printf 'Prepared `pnpm check` samples (ms): %s. Median: **%s ms** (budget: **30000 ms**).\n' "${samples[*]}" "${sorted[2]}" | tee -a "$GITHUB_STEP_SUMMARY"
-          test "${sorted[2]}" -le 30000
-      - name: Validate Claude plugin package and manifest
-        run: pnpm check:claude
+          test "${sorted[2]}" -le 30000 && test "${sorted[4]}" -le 60000
   macos:
     name: macOS hooks
+    if: '!inputs.measure'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
