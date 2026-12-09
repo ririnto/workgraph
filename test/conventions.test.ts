@@ -21,23 +21,27 @@ await test("maintained YAML uses .yaml except allowlisted .yml consumers", () =>
 });
 
 await test("dependency entries stay in the pnpm catalog", () => {
+  const source = "skills/development/assets/nodejs/package.json";
   assert.deepEqual(
-    validateCatalogVersions({ devDependencies: { pnpm: "catalog:" } }),
+    validateCatalogVersions({ devDependencies: { pnpm: "catalog:" } }, source),
     []
   );
-  assert.deepEqual(validateCatalogVersions({ devDependencies: {} }), []);
-  assert.deepEqual(validateCatalogVersions({}), []);
   assert.deepEqual(
-    validateCatalogVersions({ devDependencies: { pnpm: "^12.0.0" } }),
+    validateCatalogVersions({ devDependencies: {} }, source),
+    []
+  );
+  assert.deepEqual(validateCatalogVersions({}, source), []);
+  assert.deepEqual(
+    validateCatalogVersions({ devDependencies: { pnpm: "^12.0.0" } }, source),
     [
-      'package.json devDependencies.pnpm must use "catalog:" so versions stay in pnpm-workspace.yaml.'
+      `${source} devDependencies.pnpm must use "catalog:" so versions stay in pnpm-workspace.yaml.`
     ]
   );
-  assert.deepEqual(validateCatalogVersions({ dependencies: [] }), [
-    "package.json dependencies must contain an object."
+  assert.deepEqual(validateCatalogVersions({ dependencies: [] }, source), [
+    `${source} dependencies must contain an object.`
   ]);
-  assert.deepEqual(validateCatalogVersions(null), [
-    "package.json must contain an object."
+  assert.deepEqual(validateCatalogVersions(null, source), [
+    `${source} must contain an object.`
   ]);
 });
 

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import {
   mkdirSync,
   readFileSync,
@@ -14,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import {
   assertCommand,
   copyRepositoryFiles,
+  createGitFixture,
   fixtureDirectory,
   runNode,
   runNodeAsync
@@ -249,8 +251,10 @@ await test("issue form CLI discovers YAML forms and reports exact schema and dup
   );
 });
 
-const copyPluginPackage = (t: TestContext): string => {
-  const root = fixtureDirectory(t, "workgraph-validation-");
+const copyPluginPackage = (
+  t: TestContext,
+  root = fixtureDirectory(t, "workgraph-validation-")
+): string => {
   copyRepositoryFiles(root, [
     ".codex-plugin/plugin.json",
     ".claude-plugin/plugin.json",
@@ -275,7 +279,24 @@ const copyPluginPackage = (t: TestContext): string => {
 };
 
 await test("release sync updates only plugin versions and rejects invalid dates", (t) => {
-  const root = copyPluginPackage(t);
+  const fixture = createGitFixture(t, "workgraph-release-");
+  const root = copyPluginPackage(t, fixture.cwd);
+  execFileSync("git", ["add", "."], fixture);
+  const base = execFileSync("git", ["write-tree"], fixture).trim();
+  const checkRelease = () =>
+    runNode([path.join(root, "test/validation/plugin-version.ts"), base]);
+  writeFileSync(path.join(root, "README.md"), "# Documentation only\n");
+  execFileSync("git", ["add", "README.md"], fixture);
+  assertCommand(checkRelease(), pluginPackageSuccess);
+  writeFileSync(
+    path.join(root, "skills/example/SKILL.md"),
+    "# Changed skill\n"
+  );
+  assertCommand(
+    checkRelease(),
+    "",
+    "Plugin version validation failed: Plugin source changes require a newer release version than the base.\n"
+  );
   const command = "release/sync-plugin-version.ts";
   copyRepositoryFiles(root, [command]);
   const files = [
@@ -312,7 +333,7 @@ await test("release sync updates only plugin versions and rejects invalid dates"
       )
     )
   );
-  assertCommand(runValidation(root, "plugin-version.ts"), pluginPackageSuccess);
+  assertCommand(checkRelease(), pluginPackageSuccess);
 });
 
 const validateAcrossHosts = (version: unknown, claude = version) => {

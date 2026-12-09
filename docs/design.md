@@ -55,7 +55,7 @@ Its activation description identifies the mode without adding another public ent
 Main and Worker read conditional skills through bundled `SKILL.md` links when their stated task scope applies, because every skill blocks model invocation.
 Leave shared host defaults and native tool usage to the active host, and put needed guidance missing from only one host in that host's role reference.
 Development's conditional loading keeps unrelated lifecycle and language guidance out of task context.
-Lint authoring and assessment, assigned queue handling, and agent-instruction design each have a focused reference with an explicit read trigger.
+Assigned queue handling and agent-instruction design each have a focused reference with an explicit read trigger.
 General prose style is outside Workgraph’s scope.
 Host adapters stay at user altitude and link to role references and sole policy owners.
 Contributor guidance identifies these directories and forbids duplicate same-context operational rules.
@@ -76,7 +76,7 @@ Hooks inject only the selected role and host reference, leaving task skills, pla
 Consumer skills and their references stay inside this plugin so installation needs no other plugin.
 Development links to canonical language references and selects rule and verification procedures when the task calls for them.
 Its [instruction-design reference](../skills/development/references/instruction-design.md) owns agent-facing contracts and loading boundaries.
-Shared lint-rule procedures remain in a separate reference selected directly by Development.
+The [Development skill](../skills/development/SKILL.md#select-and-adopt-lint-checks) owns the shared procedure for selecting and adopting lint checks.
 Skip retrieving conditional files whose complete content is already loaded.
 
 Each worker uses the task skill and supporting resources needed for its [assignment](../skills/main-agent-contract/SKILL.md#assignments).
@@ -97,8 +97,7 @@ Communication follows the user's language for user-facing replies and English fo
 The host supplies general execution rules and tool mechanics.
 Role bodies contain no benchmark scores, prices, or source lists.
 The Main contract honors user and configuration settings within host restrictions.
-Main host references provide tier and effort guidance based on task difficulty.
-Main's Codex reference covers the acceptance context that must be supplied to fresh-context workers.
+Main's Codex reference covers the decisions and corrections that fresh-context workers need.
 Native descriptions own context inheritance, continuation, and waiting.
 Worker model selection stays in the dispatch, without a model-policy reference.
 Each role has separate host references because Main and Worker load at different execution stages.
@@ -250,7 +249,7 @@ An agent prompt cannot grant tool permissions or enlarge the user's authorizatio
 ## Support manual invocation
 
 Each role keeps its own procedures inline.
-Manual Main and Worker invocation read their matching host reference when present and not already loaded.
+Main reads its matching host reference before dispatch, and Worker reads its reference before execution, unless already loaded.
 Other hosts retain their native tool mechanics while using the same role contracts.
 Worker needs no other role's instructions.
 The host adapters list the manual invocation forms for each host.

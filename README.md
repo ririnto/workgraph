@@ -85,6 +85,9 @@ Root `plugin.json` is intentionally absent because the reviewed Codex loader pri
 2. Verify the package with the [contributor checks](AGENTS.md#build-and-checks).
 3. Commit the changes and versions together.
 
+PR CI compares shipped skills, hooks, manifests, and catalogs with the merge candidate's base parent and requires a newer release for changes to those files.
+Hook tests alone do not require a release.
+
 A working-branch push reaches installed users only when their marketplace source tracks that branch.
 Follow the authorized repository release process to update the distribution branch.
 Use the matching [host adapter](#install) for installed-plugin updates and fresh-session checks.
