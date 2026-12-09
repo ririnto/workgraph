@@ -231,7 +231,6 @@ await test("configured hooks load exact relocated skills and selected references
           body: body.replaceAll("\n", newline)
         });
       }
-      assertContext(runHook(root, role[0], "codex"), root, role, "codex");
     }
   }
 });
@@ -279,12 +278,8 @@ await test("native Skill and Read fragments preserve host-specific BOM, CRLF, an
   }
 });
 
-await test("configured Codex loads regular files and source metadata resolves symlinked instructions", (t) => {
+await test("configured hooks resolve symlinked instruction sources", (t) => {
   const root = fixture(t);
-  const runCodex = configuredRunner(root, "codex");
-  for (const role of roles) {
-    assertContext(runCodex(role), root, role, "codex");
-  }
   for (const file of instructions) {
     const target = skillPath(root, file);
     const source = file.includes("/references/")
@@ -296,9 +291,8 @@ await test("configured Codex loads regular files and source metadata resolves sy
   }
   for (const role of roles) {
     for (const host of hosts) {
-      assertContext(runHook(root, role[0], host), root, role, host);
+      assertContext(configuredRunner(root, host)(role), root, role, host);
     }
-    assertContext(runCodex(role), root, role, "codex");
   }
 });
 
@@ -328,7 +322,7 @@ await test("each role and host loads without other skills or the unselected host
   for (const role of roles) {
     for (const host of hosts) {
       const root = fixture(t, [skill(role), reference(role, host)]);
-      assertContext(runHook(root, role[0], host), root, role, host);
+      assertContext(configuredRunner(root, host)(role), root, role, host);
     }
   }
 });

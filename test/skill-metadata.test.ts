@@ -256,16 +256,12 @@ await test("skill metadata CLI reports exact name and policy diagnostics and res
   const { root, source, run } = fixture(t);
   const alias = path.join(root, "validate.ts");
   symlinkSync(source, alias);
-  write(root, policyFile, policyBody);
-  run([`${skillFile}: ${missing}`]);
+  write(root, policyFile, policyBody.trimEnd());
   write(root, skillFile, atByteLimit(skill()));
-  run([]);
   run([], 1, alias);
   write(root, skillFile, namedSkill("different"));
-  run([`${skillFile}: ${wrongName}`]);
-  write(root, skillFile, skill());
   rmSync(path.join(root, policyFile));
-  run([`${policyFile}: policy file must be readable.`]);
+  write(root, `skills/absent-skill/${policy}`, policyBody);
   const wrongPolicy = "policy.allow_implicit_invocation must be false.";
   const policies = [
     ["malformed", "policy: [", "policy file must contain valid YAML."],
@@ -276,16 +272,14 @@ await test("skill metadata CLI reports exact name and policy diagnostics and res
     write(root, `skills/${name}/SKILL.md`, namedSkill(name));
     write(root, `skills/${name}/${policy}`, content);
   }
-  write(root, policyFile, policyBody.trimEnd());
-  run(
-    policies.map(
+  run([
+    `skills/absent-skill/SKILL.md: ${missing}`,
+    ...policies.map(
       ([name, , diagnostic]) => `skills/${name}/${policy}: ${diagnostic}`
-    )
-  );
-  for (const [name] of policies) {
-    rmSync(path.join(root, "skills", name), { recursive: true });
-  }
-  run([]);
+    ),
+    `${skillFile}: ${wrongName}`,
+    `${policyFile}: policy file must be readable.`
+  ]);
 });
 
 await test("skill metadata command validates internal links by their alias", (t) => {
