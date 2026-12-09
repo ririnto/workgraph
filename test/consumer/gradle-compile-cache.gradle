@@ -1,0 +1,7 @@
+gradle.beforeProject { project ->
+    project.tasks.configureEach { task ->
+        if (project.projectDir.name != 'buildSrc' || task.name != 'compileKotlin') {
+            task.outputs.doNotCacheIf('Generate fresh validation results') { true }
+        }
+    }
+}
