@@ -54,7 +54,7 @@ See [the audit scope](docs/lint-standards.md#dependency-audit) before interpreti
 Toolchains may write external caches, and consumer checks write only to temporary sample copies.
 Run `pnpm check:claude` after plugin configuration changes.
 The pre-commit hook checks staged whitespace.
-CI runs the full gate.
+CI runs the full gate and checks the PR diff for whitespace errors.
 Pushes do not run local validation.
 See [CI timing](docs/verification-map.md#ci-timing) for the prepared budget and measurement procedure.
 
