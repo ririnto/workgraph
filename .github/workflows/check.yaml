@@ -18,8 +18,12 @@ permissions:
 
 jobs:
   linux:
-    name: Linux checks
+    name: Linux checks (${{ matrix.suite }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ inputs.measure && fromJSON('["all"]') || fromJSON('["core", "go", "kotlin"]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/setup@v3
@@ -28,6 +32,7 @@ jobs:
           cache: true
           cache-dependency-path: pnpm-lock.yaml
       - uses: actions/setup-go@v7
+        if: matrix.suite != 'kotlin'
         with:
           go-version-file: go.mod
           cache-dependency-path: |-
@@ -35,20 +40,25 @@ jobs:
             go.work.sum
             skills/development/assets/golang/go.sum
       - uses: actions/setup-java@v6
+        if: matrix.suite == 'kotlin' || matrix.suite == 'all'
         with:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v6
+        if: matrix.suite == 'kotlin' || matrix.suite == 'all'
       - run: pnpm install --frozen-lockfile
-      - name: Run pnpm check
+      - name: Run validation
+        env:
+          CHECK_SCRIPT: ${{ matrix.suite == 'all' && 'check' || format('check:{0}', matrix.suite) }}
         run: |
           started=$(date +%s%3N)
           status=0
-          pnpm check || status=$?
+          pnpm "$CHECK_SCRIPT" || status=$?
           elapsed=$(($(date +%s%3N) - started))
-          printf 'Initial `pnpm check`: **%s ms**, exit **%s**.\n\n' "$elapsed" "$status" | tee -a "$GITHUB_STEP_SUMMARY"
+          printf 'Initial `pnpm %s`: **%s ms**, exit **%s**.\n\n' "$CHECK_SCRIPT" "$elapsed" "$status" | tee -a "$GITHUB_STEP_SUMMARY"
           exit "$status"
       - name: Validate Claude plugin package and manifest
+        if: matrix.suite == 'core' || matrix.suite == 'all'
         run: pnpm check:claude
       - name: Measure prepared validation
         if: inputs.measure

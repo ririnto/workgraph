@@ -75,7 +75,6 @@ const files = execFileSync(
     "-z",
     "--",
     ".husky/pre-commit",
-    ".husky/pre-push",
     "*.sh",
     ":(exclude,glob)test/fixtures/**"
   ],

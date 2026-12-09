@@ -1106,8 +1106,7 @@ The [pnpm setup action](https://github.com/pnpm/setup/tree/v3.1.1) installs the 
 
 We checked Husky `9.1.7` in the npm registry and reviewed its official [setup](https://typicode.github.io/husky/get-started.html) and [hook documentation](https://typicode.github.io/husky/how-to.html).
 It supports Node.js 24 and supplies the Git dispatchers through the standard `prepare` lifecycle.
-Workgraph's pre-commit hook checks the staged diff and its pre-push hook runs the full repository gate.
-Actual commit and push operations in disposable repositories verify execution and intentional failure propagation.
+See [contributor checks](../AGENTS.md#build-and-checks) for current hook and CI coverage.
 These local Git checks do not establish native plugin activation or provider behavior.
 
 ## Validation and instruction best practices

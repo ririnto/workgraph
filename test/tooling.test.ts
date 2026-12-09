@@ -1,7 +1,5 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import type { ChildProcessByStdio } from "node:child_process";
-import { once } from "node:events";
 import {
   copyFileSync,
   cpSync,
@@ -13,8 +11,6 @@ import {
   writeFileSync
 } from "node:fs";
 import path from "node:path";
-import type { Readable } from "node:stream";
-import { text } from "node:stream/consumers";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
 
@@ -55,41 +51,24 @@ const writeFixtureFiles = (
   }
 };
 
-await test("Git hooks run their repository scripts and propagate their status", (t) => {
+await test("pre-commit rejects staged whitespace but ignores unstaged edits", (t) => {
   const fixture = createGitFixture(t, "workgraph-hooks-");
-  const hooks = ["pre-commit", "pre-push"];
   mkdirSync(path.join(fixture.cwd, ".git", "hooks"));
-  writeFileSync(
-    path.join(fixture.cwd, "package.json"),
-    JSON.stringify({
-      scripts: Object.fromEntries(
-        hooks.map((hook) => [
-          hook,
-          `printf '${hook} %s\\n' "$HOOK_STATUS" > hook-output; exit "$HOOK_STATUS"`
-        ])
-      )
-    })
+  copyFileSync(
+    path.resolve(import.meta.dirname, "../.husky/pre-commit"),
+    path.join(fixture.cwd, ".git", "hooks/pre-commit")
   );
-  for (const hook of hooks) {
-    copyFileSync(
-      path.resolve(import.meta.dirname, "../.husky", hook),
-      path.join(fixture.cwd, ".git", "hooks", hook)
-    );
-  }
-  for (const hook of hooks) {
-    for (const status of [0, 17]) {
-      const result = spawnSync("git", ["hook", "run", hook], {
-        ...fixture,
-        env: { ...fixture.env, HOOK_STATUS: String(status) }
-      });
-      assert.ifError(result.error);
-      assert.equal(result.status, status, result.stderr);
-      assert.equal(
-        readFileSync(path.join(fixture.cwd, "hook-output"), "utf-8"),
-        `${hook} ${status}\n`
-      );
-    }
-  }
+  execFileSync("git", ["config", "core.whitespace", "blank-at-eol"], fixture);
+  const file = path.join(fixture.cwd, "notes.txt");
+  writeFileSync(file, "clean\n");
+  execFileSync("git", ["add", "notes.txt"], fixture);
+  writeFileSync(file, "trailing \n");
+  execFileSync("git", ["hook", "run", "pre-commit"], fixture);
+  execFileSync("git", ["add", "notes.txt"], fixture);
+  const result = spawnSync("git", ["hook", "run", "pre-commit"], fixture);
+  assert.ifError(result.error);
+  assert.equal(result.status, 2, result.stderr);
+  assert.equal(result.stdout, "notes.txt:1: trailing whitespace.\n+trailing \n");
 });
 
 await test("the script suffix check reports indexed and untracked JavaScript in scripts", (t) => {
@@ -131,100 +110,6 @@ await test("the script suffix check reports indexed and untracked JavaScript in 
     )
   );
 });
-
-const childOutput = async (
-  child: ChildProcessByStdio<null, Readable, Readable>
-) => {
-  const closed = Promise.withResolvers<undefined>();
-  child.once("close", () => {
-    closed.resolve(undefined);
-  });
-  try {
-    const [, stdout, stderr] = await Promise.all([
-      once(child, "close"),
-      text(child.stdout),
-      text(child.stderr)
-    ]);
-    return { stdout, stderr, status: child.exitCode };
-  } finally {
-    await closed.promise;
-  }
-};
-
-await test(
-  "pre-commit dispatches checks for staged-only tool configuration",
-  { concurrency: 3 },
-  async (t) => {
-    const cases = {
-      "skills/development/assets/golang/.golangci.yaml": "check:go",
-      "skills/development/assets/golang/go.mod": "check:go",
-      "skills/development/assets/golang/cmd/golangci-lint/plugins.go":
-        "check:go",
-      "go.work": "check:go",
-      "test/validation/check-go-workspace.ts": "check:go",
-      "test/validation/check-shell-policy.ts": "check:shell",
-      "skills/development/assets/gradle/gradle/libs.versions.toml":
-        "check:kotlin",
-      "skills/development/assets/gradle/.editorconfig": "check:kotlin",
-      "skills/development/assets/nodejs/oxlint.config.sample.ts":
-        "check:node-consumer",
-      "skills/development/assets/nodejs/plugins/comments.ts":
-        "check:node-consumer",
-      "skills/development/assets/typescript/tsconfig.json":
-        "check:node-consumer",
-      "notes.txt": ""
-    };
-    const fixture = createGitFixture(t, "workgraph-staged-");
-    const { cwd } = fixture;
-    const gitEnv = {
-      ...fixture.env,
-      GIT_DIR: path.join(cwd, ".git"),
-      GIT_WORK_TREE: cwd,
-      PATH: `${cwd}${path.delimiter}${fixture.env.PATH ?? ""}`
-    };
-    const blob = execFileSync("git", ["hash-object", "-w", "--stdin"], {
-      ...fixture,
-      env: gitEnv,
-      input: "fixture\n"
-    }).trim();
-    writeFileSync(
-      path.join(cwd, "pnpm"),
-      '#!/bin/sh\nprintf "%s\\n" "$@"\nexit 19\n',
-      { mode: 0o755 }
-    );
-    const script = path.resolve(
-      import.meta.dirname,
-      "../test/validation/pre-commit-scope.ts"
-    );
-    const scoped = new Set(Object.values(cases).filter(Boolean));
-    await Promise.all(
-      Object.entries(cases).map(async ([file, expected], index) => {
-        await t.test(file, async () => {
-          const env = {
-            ...gitEnv,
-            GIT_INDEX_FILE: path.join(cwd, `index-${index}`)
-          };
-          execFileSync(
-            "git",
-            ["update-index", "--add", "--cacheinfo", `100644,${blob},${file}`],
-            { ...fixture, env }
-          );
-          const child = spawn(process.execPath, [script], {
-            cwd,
-            env,
-            stdio: ["ignore", "pipe", "pipe"]
-          });
-          const { stdout, stderr, status } = await childOutput(child);
-          assert.equal(status, 19, stderr);
-          assert.deepEqual(
-            stdout.split("\n").filter((argument) => scoped.has(argument)),
-            expected ? [expected] : []
-          );
-        });
-      })
-    );
-  }
-);
 
 const createTrackedFixture = (
   t: TestContext,

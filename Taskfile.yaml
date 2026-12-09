@@ -20,4 +20,4 @@ tasks:
     internal: true
     cmds:
       - >-
-        bash -eo pipefail -c 'git ls-files -z -- .husky/pre-commit .husky/pre-push "*.sh" | xargs -0 env GOWORK=off go tool shfmt -i 2 {{.MODE}} --'
+        bash -eo pipefail -c 'git ls-files -z -- .husky/pre-commit "*.sh" | xargs -0 env GOWORK=off go tool shfmt -i 2 {{.MODE}} --'

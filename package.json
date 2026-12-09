@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "run-p \"check:!(shfmt|claude)\"",
+    "check": "run-p check:core check:go check:kotlin",
+    "check:core": "run-p \"check:!(core|go|kotlin|shfmt|claude)\"",
     "check:test": "node --test \"**/*.test.{mjs,ts}\"",
     "check:issue-forms": "node test/validation/issue-forms.ts",
     "check:catalog": "node test/validation/check-catalog-versions.ts",
@@ -20,8 +21,6 @@
     "fix:markdownlint-cli2": "markdownlint-cli2 --fix",
     "fix:shfmt": "go tool task fix:shfmt",
     "fix:ultracite": "ultracite fix",
-    "pre-commit": "node test/validation/pre-commit-scope.ts",
-    "pre-push": "run-s check",
     "prepare": "husky",
     "check:go": "CGO_ENABLED=0 run-p check:go:workspace check:go:nilaway check:go:lint",
     "check:go:lint": "run-s check:go:golangci check:go:consumer",
