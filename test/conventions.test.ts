@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { runNode } from "./fixtures/cli.ts";
 import { validateCatalogVersions } from "./validation/check-catalog-versions.ts";
 import { validateYamlExtensions } from "./validation/check-yaml-extensions.ts";
-import { runNode } from "./fixtures/cli.ts";
 
 await test("maintained YAML uses .yaml except allowlisted .yml consumers", () => {
   assert.deepEqual(validateYamlExtensions(["config.yaml"], {}), []);
