@@ -99,7 +99,7 @@ Use JDK 21 or later and the bundled Gradle wrapper to lint the Kotlin build logi
 ```sh
 pnpm install --frozen-lockfile
 pnpm check
-pnpm validate:claude
+pnpm check:claude
 ```
 
 The Claude validation command checks both the package directory and the native manifest with the installed CLI when available.

@@ -166,7 +166,7 @@ await test(
       "skills/development/assets/gradle/gradle/libs.versions.toml":
         "check:kotlin",
       "skills/development/assets/gradle/.editorconfig": "check:kotlin",
-      "skills/development/assets/nodejs/oxlint.config.ts":
+      "skills/development/assets/nodejs/oxlint.config.sample.ts":
         "check:node-consumer",
       "skills/development/assets/nodejs/plugins/comments.ts":
         "check:node-consumer",

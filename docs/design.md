@@ -116,6 +116,13 @@ Keep host mechanics in the host's tool descriptions.
 Retain task procedures and acceptance gates that the host does not supply.
 The [host comparison](research.md#host-instruction-comparison) records the reviewed version and evidence limits.
 
+## Skill and validation layout
+
+Each skill folder follows the Agent Skills layout with `SKILL.md`, optional `references/`, `scripts/`, and `assets/`.
+Repository validation lives in `test/validation/` and uses `check:*` scripts.
+A skill's `scripts/` directory holds only that skill's procedure.
+Validation checks are read-only, and fixes stay in separate `fix:*` scripts.
+
 ## Package for each host
 
 Each supported host selects a native manifest and the same shared `skills/` tree.

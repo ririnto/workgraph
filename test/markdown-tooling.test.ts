@@ -14,6 +14,7 @@ import { applyFixes } from "markdownlint";
 import type { LintError, Rule } from "markdownlint";
 import { lint } from "markdownlint/sync";
 
+import instructionBoundaries from "../rules/instruction-boundaries.ts";
 import noBoxDrawing from "../rules/no-box-drawing.ts";
 import noEmDash from "../rules/no-em-dash.ts";
 import noRelativeSkillLinks from "../rules/no-relative-skill-links.ts";
@@ -178,6 +179,34 @@ await test("generated and license documents preserve dashes, skill links, and ta
       : [];
     assert.deepEqual(diagnostics(errors), expected, file);
   }
+});
+
+await test("instruction boundaries keep role bodies host-neutral and host references host-pure", () => {
+  const rule = "docs/instruction-boundaries";
+  checkSyntax(instructionBoundaries, rule, [
+    [
+      "skills/main-agent-contract/SKILL.md",
+      "Read [Claude Code](references/claude-code.md).\n",
+      []
+    ],
+    [
+      "skills/main-agent-contract/SKILL.md",
+      "Read the reference.\nRun `claude plugin update`.\n",
+      [2]
+    ],
+    [
+      "skills/main-agent-contract/SKILL.md",
+      "Choose the lowest sufficient model.\n",
+      [1]
+    ],
+    [
+      "skills/main-agent-contract/references/claude-code.md",
+      "Use Codex.\n",
+      [1]
+    ],
+    ["skills/subagent-context/references/codex.md", "Use Claude.\n", [1]],
+    ["README.md", "Run `claude plugin update`.\n", []]
+  ]);
 });
 
 await test("skill frontmatter validates bundled YAML mappings with no fix", () => {

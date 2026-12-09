@@ -487,7 +487,7 @@ Main and Worker route prose, instruction design, and source work to bundled task
 Those skills retain their own procedures and conditional language references.
 Consumer references remain inside their owning plugin so installation and activation do not depend on another plugin.
 The hook names loaded source paths so the model can locate references and recognize content already present.
-All skills remain user-invocable and block model invocation, following the installed pstack `0.15.36` boundary.
+All skills remain user-invocable and block model invocation, following the Agent Skills invocation boundary.
 Each frontmatter sets `disable-model-invocation: true`, and role bodies and references link the bundled `SKILL.md` files that models read directly.
 Claude defaults `user-invocable` to `true`, so Workgraph omits that redundant frontmatter field.
 Their bodies define role and scope boundaries independently of invocation metadata.
@@ -1109,3 +1109,26 @@ It supports Node.js 24 and supplies the Git dispatchers through the standard `pr
 Workgraph's pre-commit hook checks the staged diff and its pre-push hook runs the full repository gate.
 Actual commit and push operations in disposable repositories verify execution and intentional failure propagation.
 These local Git checks do not establish native plugin activation or provider behavior.
+
+## Validation and instruction best practices
+
+The follow-up review checked the Agent Skills specification, its skill-creation guidance, Markdownlint custom-rule documentation, pnpm catalog guidance, and the installed Claude Code 2.1.340 and Codex CLI 0.175.0 prompts.
+
+| Source | Practice | Workgraph decision |
+| --- | --- | --- |
+| [Agent Skills specification](https://agentskills.io/specification) | A skill is a folder with `SKILL.md`, optional `references/`, `scripts/`, and `assets/`. | Each `skills/<name>/` folder follows that layout. |
+| [Agent Skills best practices](https://agentskills.io/skill-creation/best-practices) | Keep skills lean, use progressive disclosure, and bundle repeated work into `scripts/`. | Role bodies keep required procedures, references hold conditional detail, and repository validation stays outside skill folders. |
+| [Agent Skills using scripts](https://agentskills.io/skill-creation/using-scripts) | Reference bundled scripts by relative path, pin tool versions, and state prerequisites. | Skill-local `scripts/` is reserved for that skill's procedure, while repository gates live in `test/validation/`. |
+| [Markdownlint custom rules](https://github.com/DavidAnson/markdownlint/blob/main/doc/custom-rules.md) | Report `lineNumber`, `detail`, `context`, and optional `fixInfo`. | `rules/instruction-boundaries.ts` reports `file:line: message`, and check scripts provide no fixes. |
+| [pnpm catalog](https://pnpm.io/workspaces#catalog) | Keep dependency versions in the workspace catalog and use `catalog:` in manifests. | `test/validation/check-catalog-versions.ts` rejects inline dependency versions. |
+| [Claude Code hooks](https://code.claude.com/docs/en/hooks) and [Codex hooks](https://learn.chatgpt.com/docs/hooks.md) | Hosts own event delivery, permissions, and tool mechanics. | Workgraph prose keeps role contracts and host deltas, and omits native model, wait, and tool behavior. |
+| Installed native prompts | Claude Code 2.1.340 covers concise communication and peer-message authority, while Codex CLI 0.175.0 covers reversible assumptions, model controls, and collaboration tools. | Claude references keep reversible assumptions and Read-based skill loading, and Codex references keep peer authority and cleanup routing. |
+
+Read-only validation follows the repository's existing `check:*` pattern.
+Check scripts read files and Git metadata without writing, and fixes stay in separate `fix:*` scripts.
+`pnpm check` still writes Go and Kotlin build caches and contacts the registry for the production audit.
+The [verification map](verification-map.md) records those limits.
+
+The shared `skills/` root remains host-neutral for the multi-host package.
+Each skill folder follows the Agent Skills layout, and repository validation lives in `test/validation/`.
+A root `scripts/` directory would mix repository tooling with skill procedures.

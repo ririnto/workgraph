@@ -38,7 +38,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - name: Validate Claude plugin package and manifest
-        run: pnpm validate:claude
+        run: pnpm check:claude
   macos:
     name: macOS hooks
     runs-on: macos-latest

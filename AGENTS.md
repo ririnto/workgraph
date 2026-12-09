@@ -45,13 +45,12 @@ Run the narrowest gate that covers the change.
 | Workflows | `pnpm check:workflows` |
 | YAML conventions | `pnpm check:yaml` |
 | Dependency catalog | `pnpm check:catalog` |
-| Instruction boundaries | `pnpm check:instruction-boundaries` |
 | Full repository | `pnpm check` |
 
 `pnpm check` includes `pnpm audit --prod`, which contacts the package registry.
-`pnpm check:yaml`, `pnpm check:catalog`, and `pnpm check:instruction-boundaries` only read repository files.
+`pnpm check:yaml` and `pnpm check:catalog` only read repository files.
 `pnpm check` also runs Go and Kotlin gates that write build caches.
-Run `pnpm validate:claude` after plugin configuration changes.
+Run `pnpm check:claude` after plugin configuration changes.
 The pre-commit hook runs scoped checks and the pre-push hook runs `pnpm check`.
 
 ## Conventions
@@ -60,6 +59,8 @@ Keep one rule in one owner.
 Put common role rules in `skills/<role>/SKILL.md`, Claude-only rules in its `references/claude-code.md`, and Codex-only rules in its `references/codex.md`.
 Do not restate behavior that the active host's instructions or tool descriptions already cover.
 Keep validation gates in `test/validation/` and their tests in `test/`.
+Name validation gates `check:*` and keep them read-only.
+Keep fixes in `fix:*` scripts outside the check path.
 Keep each skill folder compliant with the Agent Skills specification, with `SKILL.md`, `references/`, `scripts/`, and `assets/` as needed.
 Put repository validation in `test/validation/`, and use a skill's `scripts/` only for that skill's procedure.
 Do not add tests for document or prompt prose.

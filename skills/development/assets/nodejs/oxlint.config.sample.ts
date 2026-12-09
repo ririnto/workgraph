@@ -8,11 +8,11 @@ import core from "ultracite/oxlint/core";
  */
 export default defineConfig({
   extends: [core],
+  options: { typeAware: true },
   jsPlugins: [
     fileURLToPath(new URL("plugins/comments.ts", import.meta.url)),
     "eslint-plugin-regexp"
   ],
-  options: { typeAware: true },
   overrides: [
     {
       files: ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],

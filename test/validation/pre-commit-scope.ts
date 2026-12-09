@@ -142,7 +142,6 @@ const selectChecks = (staged: readonly string[]) => {
     "check:typescript-scripts",
     "check:ultracite",
     "check:catalog",
-    "check:instruction-boundaries",
     "check:yaml"
   ];
   const testSelectors = ["test/validation.test.ts"];
