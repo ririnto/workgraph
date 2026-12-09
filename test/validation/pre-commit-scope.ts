@@ -36,7 +36,7 @@ const routes = [
       ".golangci.yaml",
       "skills/development/assets/golang/.golangci.yaml",
       "test/fixtures/consumer.ts",
-      "test/validation/check-go-consumer.ts",
+      "test/consumer/go.ts",
       "test/validation/check-go-workspace.ts"
     ],
     check: "check:go"
@@ -52,7 +52,7 @@ const routes = [
       "skills/development/assets/gradle/gradlew.bat",
       "skills/development/assets/gradle/buildSrc/src/main/resources/**",
       "test/fixtures/consumer.ts",
-      "test/validation/check-ktlint-consumer.ts"
+      "test/consumer/kotlin.ts"
     ],
     check: "check:kotlin"
   },
@@ -61,7 +61,7 @@ const routes = [
       "skills/development/assets/nodejs/**",
       "skills/development/assets/typescript/tsconfig.json",
       "test/fixtures/consumer.ts",
-      "test/validation/check-node-consumer.ts"
+      "test/consumer/node.ts"
     ],
     check: "check:node-consumer"
   },

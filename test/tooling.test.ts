@@ -253,11 +253,6 @@ const ruleDiagnostics = (stderr: string): { file: string; rule: string }[] =>
     });
 
 await test("shell policy reports discarded diagnostics and portable guard violations", (t) => {
-  execFileSync("go", ["tool", "shfmt", "--version"], {
-    cwd: path.resolve(import.meta.dirname, ".."),
-    env: { ...process.env, GOWORK: "off" },
-    stdio: "inherit"
-  });
   const filename = "hook sample.sh";
   const control = [
     "#!/usr/bin/env bash",
@@ -663,10 +658,9 @@ await test("Workgraph permits bare internal exports and checks existing TSDoc fo
   );
 });
 
-await test("TSDoc reports exposed TypeScript members once and excludes documented, private, and JavaScript members", async (t) => {
-  const directory = createUltraciteFixture(t, ["source.ts", "source.js"]);
-  writeFixtureFiles(directory, {
-    "source.ts": `export class Store {
+const classFixtures = {
+  "named.ts": {
+    source: `export class Store {
   constructor() {}
   protected read() { return 1; }
   protected status = 1;
@@ -692,34 +686,23 @@ export { Direct };
 export { Internal as Public };
 export { Store as Again };
 `,
-    "source.js": "export class JavaScript { read() { return 1; } }\n"
-  });
-  const { diagnostics, status } = await runUltraciteFixture(directory, [
-    "source.ts",
-    "source.js"
-  ]);
-  assert.equal(status, 1);
-  assert.deepEqual(
-    diagnostics
-      .filter(({ code }) => code === tsdocRule)
-      .map(({ filename, message }) => `${filename}: ${message}`)
-      .toSorted(),
-    [
-      'source.ts: Missing TSDoc for exported public API class "Store".',
-      'source.ts: Missing TSDoc for exported public API export list "Again".',
-      'source.ts: Missing TSDoc for exported public API export list "Direct".',
-      'source.ts: Missing TSDoc for exported public API export list "Public".',
-      'source.ts: Missing TSDoc for exported public API method "constructor".',
-      'source.ts: Missing TSDoc for exported public API method "read".',
-      'source.ts: Missing TSDoc for exported public API method "run".',
-      'source.ts: Missing TSDoc for exported public API property "enabled".',
-      'source.ts: Missing TSDoc for exported public API property "status".',
-      'source.ts: Missing TSDoc for exported public API property "status".'
+    messages: [
+      'Missing TSDoc for exported public API class "Store".',
+      'Missing TSDoc for exported public API export list "Again".',
+      'Missing TSDoc for exported public API export list "Direct".',
+      'Missing TSDoc for exported public API export list "Public".',
+      'Missing TSDoc for exported public API method "constructor".',
+      'Missing TSDoc for exported public API method "read".',
+      'Missing TSDoc for exported public API method "run".',
+      'Missing TSDoc for exported public API property "enabled".',
+      'Missing TSDoc for exported public API property "status".',
+      'Missing TSDoc for exported public API property "status".'
     ]
-  );
-});
-
-const classFixtures = {
+  },
+  "source.js": {
+    source: "export class JavaScript { read() { return 1; } }\n",
+    messages: []
+  },
   "variable-expression.ts": {
     source: `/**
  * Public service.
@@ -886,8 +869,9 @@ export = value;
   }
 } satisfies Record<string, { source: string; messages: readonly string[] }>;
 
-const classDiagnostics = async (t: TestContext) => {
-  const directory = createUltraciteFixture(t, ["*.ts"]);
+await test("TSDoc checks exported classes and skips private, documented, and JavaScript members", async (t) => {
+  const files = Object.keys(classFixtures);
+  const directory = createUltraciteFixture(t, ["*.ts", "*.js"]);
   writeFixtureFiles(
     directory,
     Object.fromEntries(
@@ -896,59 +880,19 @@ const classDiagnostics = async (t: TestContext) => {
   );
   const [{ diagnostics, status }, documented] = await runUltracitePair(
     directory,
-    Object.keys(classFixtures),
+    files.filter((file) => file !== "default-documented.ts"),
     ["default-documented.ts"]
   );
-  assert.equal(status, 1);
-  return {
-    documented,
-    messages: diagnostics.filter(({ code }) => code === tsdocRule)
-  };
-};
-
-let classResults: ReturnType<typeof classDiagnostics> | undefined;
-
-await test("TSDoc checks members of directly exported variable class expressions", async (t) => {
-  const { messages } = await (classResults ??= classDiagnostics(t));
-  assert.deepEqual(
-    messages
-      .filter(({ filename }) => filename === "variable-expression.ts")
-      .map(({ message }) => message)
-      .toSorted(),
-    classFixtures["variable-expression.ts"].messages
-  );
-});
-
-await test("TSDoc checks members of directly default-exported class expressions", async (t) => {
-  const { documented, messages } = await (classResults ??= classDiagnostics(t));
   assert.deepEqual(documented, { diagnostics: [], status: 0 });
+  assert.equal(status, 1);
   assert.deepEqual(
-    messages
-      .filter(({ filename }) => filename === "default-undocumented.ts")
-      .map(({ message }) => message)
-      .toSorted(),
-    classFixtures["default-undocumented.ts"].messages
-  );
-});
-
-await test("TSDoc checks class members exposed by TypeScript export assignments", async (t) => {
-  const { messages } = await (classResults ??= classDiagnostics(t));
-  const otherCases = Object.entries(classFixtures).filter(
-    ([file]) =>
-      file !== "variable-expression.ts" && file !== "default-undocumented.ts"
-  );
-  assert.deepEqual(
-    messages
-      .filter(
-        ({ filename }) =>
-          filename !== "variable-expression.ts" &&
-          filename !== "default-undocumented.ts"
-      )
+    diagnostics
+      .filter(({ code }) => code === tsdocRule)
       .map(({ filename, message }) => `${filename}: ${message}`)
       .toSorted(),
-    otherCases
-      .flatMap(([file, { messages: expected }]) =>
-        expected.map((message) => `${file}: ${message}`)
+    Object.entries(classFixtures)
+      .flatMap(([file, { messages }]) =>
+        messages.map((message) => `${file}: ${message}`)
       )
       .toSorted()
   );
