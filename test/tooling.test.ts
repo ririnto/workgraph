@@ -73,7 +73,7 @@ await test("pre-commit rejects staged whitespace but ignores unstaged edits", (t
   assert.ifError(result.error);
   assert.equal(result.status, 2, result.stderr);
   assert.equal(
-    result.stdout,
+    result.stderr,
     "notes.txt:1: trailing whitespace.\n+trailing \n"
   );
 });
