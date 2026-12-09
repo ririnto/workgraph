@@ -39,7 +39,9 @@ Use the job timestamps for the end-to-end runner time and keep that metric separ
 Use the workflow's `measure` input to run the combined `pnpm check` gate five times after an initial run on one Linux runner.
 Each sample runs the complete gate and reports its wall time.
 The Kotlin check uses the normal Gradle daemon registry and sets a one-minute idle timeout for a new daemon.
-The Kotlin compiler runs in the same JVM, and each sample still uses a fresh temporary copy of the Gradle sample.
+The Kotlin compiler runs in the same JVM.
+Each run uses a fresh sample copy and allows the build cache only for Kotlin compilation in `buildSrc`.
+Both lint reports are generated again.
 The prepared budget is a median of at most 30 seconds and no sample above 60 seconds.
 Compare runner image, cache state, sample range, and pass results before claiming an improvement.
 The first-run goal for each parallel gate is 30 seconds.

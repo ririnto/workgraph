@@ -222,22 +222,11 @@ const parseIssueFormContent = (
 };
 
 /**
- * Parse and validate one issue form with markdownlint-cli2's YAML parser.
- * @param content YAML source text.
- * @param source Diagnostic source label.
- * @returns Parse and schema diagnostics.
- */
-export const validateIssueFormContent = (
-  content: string,
-  source = "<form>"
-): string[] => parseIssueFormContent(content, source).errors;
-
-/**
  * Validate issue forms together, including unique chooser names.
  * @param forms Labeled YAML sources.
  * @returns Parse, schema, and duplicate-name diagnostics.
  */
-export const validateIssueForms = (
+const validateIssueForms = (
   forms: { content: string; source: string }[]
 ): string[] => {
   const parsedForms = forms.map(({ content, source }) =>

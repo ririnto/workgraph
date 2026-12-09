@@ -80,7 +80,7 @@ jobs:
   macos:
     name: macOS hooks
     if: ${{ !inputs.measure }}
-    runs-on: macos-latest
+    runs-on: ${{ github.event_name == 'pull_request' && 'macos-26-intel' || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/setup@v3
