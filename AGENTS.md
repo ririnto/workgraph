@@ -19,6 +19,7 @@ Use JDK 21 or later for the Kotlin checks.
 | `test/validation/` | Repository checks and their allowlists. |
 | `test/consumer/` | Isolated checks of the shipped Go, Kotlin, and Node samples. |
 | `test/` | Node tests and their fixtures. |
+| `test/toolchain/` | Tests that require the Go toolchain. |
 | `rules/` | Markdownlint custom rules and fixtures, one rule per file. |
 | `plugins/` | Oxlint plugins, one rule per file. |
 | `docs/` | Design, verification map, host adapters, research, and review policy. |
@@ -48,7 +49,7 @@ Run the narrowest gate that covers the change.
 | Dependency catalog | `pnpm check:catalog` |
 | Full repository | `pnpm check` |
 
-`pnpm check` includes `pnpm audit --prod`, which contacts the package registry.
+See [the audit scope](docs/lint-standards.md#dependency-audit) before interpreting the audit result.
 Toolchains may write external caches, and consumer checks write only to temporary sample copies.
 Run `pnpm check:claude` after plugin configuration changes.
 The pre-commit hook checks staged whitespace.

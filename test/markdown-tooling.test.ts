@@ -19,7 +19,6 @@ import noBoxDrawing from "../rules/no-box-drawing.ts";
 import noEmDash from "../rules/no-em-dash.ts";
 import noRelativeSkillLinks from "../rules/no-relative-skill-links.ts";
 import proseFormat from "../rules/prose-format.ts";
-import skillFrontmatter from "../rules/skill-frontmatter.ts";
 import tableSeparators from "../rules/table-separators.ts";
 import comments from "../skills/development/assets/markdown/rules/comments.ts";
 import {
@@ -207,29 +206,6 @@ await test("instruction boundaries keep role bodies host-neutral and host refere
     ["skills/subagent-context/references/codex.md", "Use Claude.\n", [1]],
     ["README.md", "Run `claude plugin update`.\n", []]
   ]);
-});
-
-await test("skill frontmatter validates bundled YAML mappings with no fix", () => {
-  const invalid = "Expected valid YAML with unique keys and defined aliases.";
-  const rule = "docs/skill-frontmatter";
-  const alias =
-    "---\nname: &name alias\nmetadata:\n  short: *name\n---\n# Alias\n";
-  const duplicate = "---\nname: duplicate\nname: other\n---\n# Duplicate\n";
-  const sequence = "---\n- sequence\n---\n# Sequence\n";
-  const rows = [
-    ["../examples/outside", "# External example\n"],
-    ["alias", alias],
-    ["duplicate", duplicate, 3, invalid],
-    ["missing", "# Missing\n", 1, "Expected YAML frontmatter."],
-    ["sequence", sequence, 1, "Expected a YAML mapping."],
-    ["unresolved", "---\nname: *missing\n---\n# Unresolved\n", 2, invalid]
-  ] as const;
-  for (const [name, source, line, detail] of rows) {
-    const file = path.join("skills", name, "SKILL.md");
-    const errors = lintRules([skillFrontmatter], { [file]: source })[file];
-    const expected = line ? [[line, rule, null, detail, null]] : [];
-    assert.deepEqual(diagnostics(errors), expected, file);
-  }
 });
 
 await test("table separators retain fix information and handle deeply nested blockquotes", () => {

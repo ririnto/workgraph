@@ -10,8 +10,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
-const versionPattern =
-  /^(?<year>[1-9]\d{3})\.(?<month>\d{2})\.(?<day>\d{2})-[1-9]\d*$/u;
+import {
+  marketplacePaths,
+  nativeManifestPaths,
+  validateReleaseVersion
+} from "../../scripts/plugin-release.ts";
+
 const namePattern = /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/u;
 const metadataFields = [
   "name",
@@ -57,24 +61,7 @@ export const validatePluginVersions = (
     ["Copilot", copilotVersion]
   ];
   for (const [host, version] of versions) {
-    const match =
-      typeof version === "string" ? versionPattern.exec(version) : null;
-    if (!match?.groups) {
-      throw new Error(
-        `${host} plugin version must use yyyy.MM.dd-seq with a positive, unpadded daily sequence.`
-      );
-    }
-    const year = Number(match.groups.year);
-    const month = Number(match.groups.month);
-    const day = Number(match.groups.day);
-    const date = new Date(Date.UTC(year, month - 1, day));
-    if (
-      date.getUTCFullYear() !== year ||
-      date.getUTCMonth() !== month - 1 ||
-      date.getUTCDate() !== day
-    ) {
-      throw new Error(`${host} plugin version must contain a valid date.`);
-    }
+    validateReleaseVersion(version, host);
   }
   if (new Set(versions.map(([, version]) => version)).size !== 1) {
     throw new Error("Native plugin versions must match across all hosts.");
@@ -291,10 +278,10 @@ const run = () => {
       );
     }
   }
-  const codex = readManifest(root, ".codex-plugin/plugin.json");
-  const claude = readManifest(root, ".claude-plugin/plugin.json");
-  const cursor = readManifest(root, ".cursor-plugin/plugin.json");
-  const copilot = readManifest(root, ".plugin/plugin.json");
+  const codex = readManifest(root, nativeManifestPaths.codex);
+  const claude = readManifest(root, nativeManifestPaths.claude);
+  const cursor = readManifest(root, nativeManifestPaths.cursor);
+  const copilot = readManifest(root, nativeManifestPaths.copilot);
   const manifests: [string, Record<string, unknown>, string][] = [
     ["Codex", codex, "codex-hooks.json"],
     ["Claude", claude, "claude-hooks.json"],
@@ -305,15 +292,15 @@ const run = () => {
   const marketplaces: [string, Record<string, unknown>][] = [
     [
       "Claude marketplace",
-      readManifest(root, ".claude-plugin/marketplace.json")
+      readManifest(root, marketplacePaths.claude)
     ],
     [
       "OpenAI marketplace",
-      readManifest(root, ".agents/plugins/marketplace.json")
+      readManifest(root, marketplacePaths.openai)
     ],
     [
       "Cursor marketplace",
-      readManifest(root, ".cursor-plugin/marketplace.json")
+      readManifest(root, marketplacePaths.cursor)
     ]
   ];
   validatePluginVersions(

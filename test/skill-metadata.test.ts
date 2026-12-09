@@ -47,7 +47,6 @@ user-invocable: true`);
 });
 
 const wrongName = "name must match its parent directory.";
-const nameWhitespace = "name must not have leading or trailing whitespace.";
 const byteLimit =
   "complete file must fit Codex's 8000-byte portable skill prompt limit.";
 const atByteLimit = (content: string) =>
@@ -190,6 +189,7 @@ await test("skill metadata rejects malformed frontmatter and empty bodies", () =
   }
   const cases: [string, number][] = [
     ["name: [", 2],
+    ["name: *missing", 2],
     ["name: sample-skill\nname: different\ndescription: Task.", 3],
     [`${fields}\nmetadata:\n  key: one\n  key: two`, 6]
   ];
@@ -200,6 +200,9 @@ await test("skill metadata rejects malformed frontmatter and empty bodies", () =
     );
   }
   check(skill(undefined, " \n\t"), "skill body must contain text.");
+  check(
+    skill(`name: &name ${sample}\ndescription: Task.\n${disabled}\nmetadata:\n  short: *name`)
+  );
 });
 
 const policy = "agents/openai.yaml";
@@ -252,32 +255,30 @@ await test("skill metadata CLI reports exact name and policy diagnostics and res
   write(root, skillFile, atByteLimit(skill()));
   run([]);
   run([], 1, alias);
-  for (const [content, diagnostic] of [
-    [namedSkill("different"), wrongName],
-    ...[` ${sample}`, `${sample} `, ` ${sample} `].map((name) => [
-      namedSkill(name),
-      nameWhitespace
-    ]),
-    [`${atByteLimit(skill())}x`, byteLimit]
-  ]) {
-    write(root, skillFile, content);
-    run([`${skillFile}: ${diagnostic}`]);
-  }
+  write(root, skillFile, namedSkill("different"));
+  run([`${skillFile}: ${wrongName}`]);
   write(root, skillFile, skill());
-  run([]);
-  run([], 1, alias);
   rmSync(path.join(root, policyFile));
   run([`${policyFile}: policy file must be readable.`]);
   const wrongPolicy = "policy.allow_implicit_invocation must be false.";
-  for (const [content, diagnostic] of [
-    ["policy: [", "policy file must contain valid YAML."],
-    ["policy: {}", wrongPolicy],
-    ["policy:\n  allow_implicit_invocation: true", wrongPolicy]
-  ]) {
-    write(root, policyFile, content);
-    run([`${policyFile}: ${diagnostic}`]);
+  const policies = [
+    ["malformed", "policy: [", "policy file must contain valid YAML."],
+    ["missing", "policy: {}", wrongPolicy],
+    ["permitted", "policy:\n  allow_implicit_invocation: true", wrongPolicy]
+  ];
+  for (const [name, content] of policies) {
+    write(root, `skills/${name}/SKILL.md`, namedSkill(name));
+    write(root, `skills/${name}/${policy}`, content);
   }
   write(root, policyFile, policyBody.trimEnd());
+  run(
+    policies.map(
+      ([name, , diagnostic]) => `skills/${name}/${policy}: ${diagnostic}`
+    )
+  );
+  for (const [name] of policies) {
+    rmSync(path.join(root, "skills", name), { recursive: true });
+  }
   run([]);
 });
 

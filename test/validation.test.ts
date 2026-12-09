@@ -50,7 +50,7 @@ const copyValidation = (t: TestContext, script: string) => {
 const runValidation = (root: string, filename: string) =>
   runNode([path.join(root, "test/validation", filename)]);
 
-await test("workflow input defaults report equal literals only for approved action references", (t) => {
+await test("workflow input defaults require registered remote actions and reject repeated literals", (t) => {
   const root = copyValidation(t, "test/validation/check-workflow-inputs.ts");
   const workflow = ".github/workflows/check.yaml";
   mkdirSync(path.dirname(path.join(root, workflow)), { recursive: true });
@@ -69,8 +69,8 @@ await test("workflow input defaults report equal literals only for approved acti
       pnpmSetup,
       `install: false, save-cache: "${expression}", dest: ./custom-pnpm, cache-dependency-path: pnpm-lock.yaml, unrecorded-input: false`
     ],
-    ["pnpm/setup@v2", "cache: false"],
-    ["other/setup@v3", "cache: false"],
+    ["./.github/actions/example", "cache: false"],
+    ["docker://image:latest", "cache: false"],
     [
       checkout,
       '\n          fetch-depth: 2\n          sparse-checkout: "null"\n          github-server-url: https://github.com\n          path: ""'
@@ -123,6 +123,15 @@ await test("workflow input defaults report equal literals only for approved acti
         .join("")
     );
   }
+  writeFileSync(
+    path.join(root, workflow),
+    "name: Missing action snapshot\non: push\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: pnpm/setup@v2\n"
+  );
+  assertCommand(
+    runValidation(root, "check-workflow-inputs.ts"),
+    "",
+    `${workflow}: job check, step 1 [R35] Record the action inputs for pnpm/setup@v2.\n`
+  );
 });
 
 const issueFormScript = "test/validation/issue-forms.ts";
@@ -281,7 +290,8 @@ const copyPluginPackage = (t: TestContext): string => {
     "hooks/codex-hooks.json",
     "hooks/claude-hooks.json",
     "hooks/skills-only.json",
-    "test/validation/plugin-version.ts"
+    "test/validation/plugin-version.ts",
+    "scripts/plugin-release.ts"
   ]);
   mkdirSync(path.join(root, "skills/example"), { recursive: true });
   writeFileSync(
@@ -290,6 +300,47 @@ const copyPluginPackage = (t: TestContext): string => {
   );
   return root;
 };
+
+await test("release sync updates only plugin versions and rejects invalid dates", (t) => {
+  const root = copyPluginPackage(t);
+  const command = "scripts/sync-plugin-version.ts";
+  copyRepositoryFiles(root, [command]);
+  const files = [
+    ".codex-plugin/plugin.json",
+    ".claude-plugin/plugin.json",
+    ".cursor-plugin/plugin.json",
+    ".plugin/plugin.json",
+    ".claude-plugin/marketplace.json",
+    ".agents/plugins/marketplace.json",
+    ".cursor-plugin/marketplace.json",
+    "package.json"
+  ].map((file) => path.join(root, file));
+  const initial = files.map((file) => readFileSync(file, "utf-8"));
+  assertCommand(
+    runNode([path.join(root, command), "2026.02.30-1"]),
+    "",
+    "Workgraph plugin version must contain a valid date.\n"
+  );
+  assert.deepEqual(files.map((file) => readFileSync(file, "utf-8")), initial);
+  const version = "2096.12.10-2";
+  assertCommand(
+    runNode([path.join(root, command), version]),
+    "Synchronized 7 Workgraph versions.\n"
+  );
+  assert.deepEqual(
+    files.map((file) => readFileSync(file, "utf-8")),
+    initial.map((text) =>
+      text.replace(
+        /(?<prefix>"version": ")[\d.]+-\d+"/u,
+        `$<prefix>${version}"`
+      )
+    )
+  );
+  assertCommand(
+    runValidation(root, "plugin-version.ts"),
+    pluginPackageSuccess
+  );
+});
 
 const validateAcrossHosts = (version: unknown, claude = version) => {
   validatePluginVersions(version, claude, version, version);

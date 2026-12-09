@@ -5,12 +5,12 @@ See [contributor checks](../AGENTS.md#build-and-checks) for setup and gate selec
 
 | User-visible behavior | Owning path | Check | Evidence and limits |
 | --- | --- | --- | --- |
-| `SessionStart` delivers Main instructions and the selected host reference. | `hooks/inject-context.ts`, `hooks/claude-hooks.json`, `hooks/codex-hooks.json`, and `skills/main-agent-contract/`. | `node --test "hooks/**/*.test.{mjs,ts}"` | The hook tests compare complete output with the selected source files, role source paths, and selected host references. |
-| `SubagentStart` delivers Worker instructions and the selected host reference. | `hooks/inject-context.ts`, `hooks/claude-hooks.json`, `hooks/codex-hooks.json`, and `skills/subagent-context/`. | `node --test "hooks/**/*.test.{mjs,ts}"` | The hook tests compare complete output with the selected source files, role source paths, and selected host references. |
-| Relocated plugin copies load skills and references from their installed paths. | `hooks/claude-hooks.json`, `hooks/codex-hooks.json`, the native host manifests, and `hooks/inject-context.ts`. | `node --test "hooks/**/*.test.{mjs,ts}"` | Tests run configured commands from relocated copies, paths with spaces, and unrelated working directories. |
-| Claude context remains inline across long paths and LF or CRLF files. | `hooks/inject-context.ts` and selected role skills and references. | `node --test "hooks/**/*.test.{mjs,ts}"` | Tests cap output at 9,750 characters, leaving at least 250 characters below the 10,000-character limit. |
-| Hook failures emit no partial context. | `hooks/inject-context.ts`. | `node --test "hooks/**/*.test.{mjs,ts}"` | Tests compare exact diagnostics for invalid arguments, missing or empty files, and invalid frontmatter, with empty output on file errors. |
-| Bundled task skills remain available without entering automatic role context. | `skills/` and `hooks/inject-context.test.ts`. | `node --test "hooks/**/*.test.{mjs,ts}"` | Tests remove every unselected skill and host reference before checking source-derived output. |
+| `SessionStart` delivers Main instructions and the selected host reference. | `hooks/inject-context.ts`, `hooks/claude-hooks.json`, `hooks/codex-hooks.json`, and `skills/main-agent-contract/`. | `pnpm test:hooks` | The hook tests compare complete output with the selected source files, role source paths, and selected host references. |
+| `SubagentStart` delivers Worker instructions and the selected host reference. | `hooks/inject-context.ts`, `hooks/claude-hooks.json`, `hooks/codex-hooks.json`, and `skills/subagent-context/`. | `pnpm test:hooks` | The hook tests compare complete output with the selected source files, role source paths, and selected host references. |
+| Relocated plugin copies load skills and references from their installed paths. | `hooks/claude-hooks.json`, `hooks/codex-hooks.json`, the native host manifests, and `hooks/inject-context.ts`. | `pnpm test:hooks` | Tests run configured commands from relocated copies, paths with spaces, and unrelated working directories. |
+| Claude context remains inline across long paths and LF or CRLF files. | `hooks/inject-context.ts` and selected role skills and references. | `pnpm test:hooks` | Tests cap output at 9,750 characters, leaving at least 250 characters below the 10,000-character limit. |
+| Hook failures emit no partial context. | `hooks/inject-context.ts`. | `pnpm test:hooks` | Tests compare exact diagnostics for invalid arguments, missing or empty files, and invalid frontmatter, with empty output on file errors. |
+| Bundled task skills remain available without entering automatic role context. | `skills/` and `hooks/inject-context.test.ts`. | `pnpm test:hooks` | Tests remove every unselected skill and host reference before checking source-derived output. |
 | Common role bodies stay host-neutral and host references stay host-pure. | `skills/main-agent-contract/`, `skills/subagent-context/`, and `rules/instruction-boundaries.ts`. | `pnpm check:markdownlint-cli2` and `pnpm check:test` | Tests cover host commands in common bodies, model tier guidance, cross-host mentions, and out-of-scope files. |
 | Agents rely on auto-injected repository guidance without named retrieval instructions. | `skills/`, contributor entry documents, and `docs/reviews.md`. | Loading-context review and `pnpm check:markdownlint-cli2` | The Markdown gate checks link targets, while instruction placement remains a source-review claim rather than a prose test. |
 | Markdown references resolve to files and headings. | `README.md`, `skills/`, and `docs/`. | `pnpm check:markdownlint-cli2` | The Markdown gate checks repository file and heading links through the adopted rule. |
@@ -33,7 +33,9 @@ Do not report those outcomes as verified from passing repository checks.
 
 The Check workflow runs Core, Go toolchain, and Kotlin gates on separate Linux runners.
 The Go toolchain gate also runs the shell and workflow checks that use Go commands.
-It reports each gate’s first-run wall time, excluding setup, dependency installation, and the separate Claude package check.
+Each validation step reports its duration without runner setup, dependency installation, or the separate Claude package check.
+For the combined Linux validation window, compare the earliest validation-step start with the latest validation-step finish on the same run.
+Use the job timestamps for the end-to-end runner time and keep that metric separate from the 30-second validation goal.
 Use the workflow's `measure` input to run the combined `pnpm check` gate five times after an initial run on one Linux runner.
 Each sample runs the complete gate and reports its wall time.
 The Kotlin check uses the normal Gradle daemon registry and sets a one-minute idle timeout for a new daemon.
