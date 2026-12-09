@@ -5,7 +5,7 @@
 > [!IMPORTANT]
 >
 > Hooks require Node.js 24.23.0 or later within major version 24.
-> Claude Code must support plugin command hooks and `additionalContext` for SessionStart and SubagentStart.
+> Claude Code 2.1.139 or later is required for [exec-form hooks](https://code.claude.com/docs/en/hooks#exec-form-and-shell-form), which pass plugin paths directly to Node without a shell.
 
 Add the marketplace and install the plugin.
 

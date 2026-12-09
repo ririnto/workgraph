@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { Buffer } from "node:buffer";
 import { readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -93,21 +94,23 @@ const skillContext =
   host === "claude"
     ? `Base directory for this skill: ${path.dirname(skill.source)}\n\n${skill.body.trimStart()}`
     : `<skill>\n<name>workgraph:${role}</name>\n<path>${skill.source}</path>\n${skill.content}\n</skill>`;
+const additionalContext = `${skillContext}\n\nWorkgraph instructions loaded from ${host === "claude" ? path.basename(skill.source) : skill.source}.\nThe active execution host is ${host === "claude" ? "Claude Code" : "Codex"}.\n${host === "claude" ? "The complete skill body is already loaded above, without YAML frontmatter." : "The complete skill file is already loaded above, including YAML frontmatter."}\n\nWorkgraph ${host} guidance loaded from ${host === "claude" ? path.relative(path.dirname(skill.source), reference.source) : reference.source}.\nThe complete reference content is already loaded below.\n\n${
+  host === "claude"
+    ? reference.content
+        .replace(/^\uFEFF/u, "")
+        .replaceAll("\r\n", "\n")
+        .replace(/\r$/u, "")
+        .split("\n")
+        .map((line, index) => `${index + 1}\t${line.replace(/\r$/u, "")}`)
+        .join("\n")
+    : reference.content
+}`;
+const codexByteLimit = 12_288;
+if (host === "codex" && Buffer.byteLength(additionalContext) > codexByteLimit) {
+  fail(`Codex ${role} context exceeds ${codexByteLimit} UTF-8 bytes`, 1);
+}
 process.stdout.write(
   `${JSON.stringify({
-    hookSpecificOutput: {
-      additionalContext: `${skillContext}\n\nWorkgraph instructions loaded from ${host === "claude" ? path.basename(skill.source) : skill.source}.\nThe active execution host is ${host === "claude" ? "Claude Code" : "Codex"}.\n${host === "claude" ? "The complete skill body is already loaded above, without YAML frontmatter." : "The complete skill file is already loaded above, including YAML frontmatter."}\n\nWorkgraph ${host} guidance loaded from ${host === "claude" ? path.relative(path.dirname(skill.source), reference.source) : reference.source}.\nThe complete reference content is already loaded below.\n\n${
-        host === "claude"
-          ? reference.content
-              .replace(/^\uFEFF/u, "")
-              .replaceAll("\r\n", "\n")
-              .replace(/\r$/u, "")
-              .split("\n")
-              .map((line, index) => `${index + 1}\t${line.replace(/\r$/u, "")}`)
-              .join("\n")
-          : reference.content
-      }`,
-      hookEventName: event
-    }
+    hookSpecificOutput: { additionalContext, hookEventName: event }
   })}\n`
 );
