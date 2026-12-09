@@ -52,7 +52,8 @@ Run the narrowest gate that covers the change.
 Toolchains may write external caches, and consumer checks write only to temporary sample copies.
 Run `pnpm check:claude` after plugin configuration changes.
 The pre-commit hook checks staged whitespace.
-CI runs the full gate; pushes do not run local validation.
+CI runs the full gate.
+Pushes do not run local validation.
 See [CI timing](docs/verification-map.md#ci-timing) for the prepared budget and measurement procedure.
 
 ## Conventions

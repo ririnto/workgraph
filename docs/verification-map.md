@@ -39,7 +39,8 @@ The Kotlin check uses the normal Gradle daemon registry and sets a one-minute id
 The Kotlin compiler runs in the same JVM, and each sample still uses a fresh temporary copy of the Gradle sample.
 The prepared budget is a median of at most 30 seconds and no sample above 60 seconds.
 Compare runner image, cache state, sample range, and pass results before claiming an improvement.
-The first-run goal for each parallel gate is 30 seconds; the prepared budget is evaluated separately.
+The first-run goal for each parallel gate is 30 seconds.
+The prepared budget is evaluated separately.
 
 ## Native evaluation cases
 
