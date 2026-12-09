@@ -5,7 +5,7 @@ The repository ships Markdown skills, Node hooks, and validation scripts, with n
 
 ## Setup
 
-Install Node.js `^24.22.3` and pnpm `12.21.0`.
+Install Node.js `^24.23.0` and pnpm `12.28.0`.
 Run `pnpm install --frozen-lockfile`.
 Use the Go toolchain declared in `go.mod` for actionlint, shfmt, and Task.
 Use JDK 21 or later for the Kotlin checks.
