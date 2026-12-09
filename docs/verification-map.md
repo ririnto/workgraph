@@ -31,7 +31,8 @@ Do not report those outcomes as verified from passing repository checks.
 
 ## CI timing
 
-The Check workflow runs the Core, Go, and Kotlin gates on separate Linux runners.
+The Check workflow runs Core, Go toolchain, and Kotlin gates on separate Linux runners.
+The Go toolchain gate also runs the shell and workflow checks that use Go commands.
 It reports each gate’s first-run wall time, excluding setup, dependency installation, and the separate Claude package check.
 Use the workflow's `measure` input to run the combined `pnpm check` gate five times after an initial run on one Linux runner.
 Each sample runs the complete gate and reports its wall time.

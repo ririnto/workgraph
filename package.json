@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "run-p check:core check:go check:kotlin",
-    "check:core": "run-p \"check:!(core|go|kotlin|shfmt|claude)\"",
+    "check": "run-p check:core check:toolchain check:kotlin",
+    "check:core": "run-p \"check:!(core|toolchain|go|kotlin|shfmt|shell|workflows|claude)\"",
+    "check:toolchain": "run-p check:go check:shell check:workflows",
     "check:test": "node --test \"**/*.test.{mjs,ts}\"",
     "check:issue-forms": "node test/validation/issue-forms.ts",
     "check:catalog": "node test/validation/check-catalog-versions.ts",

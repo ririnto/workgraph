@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: ${{ inputs.measure && fromJSON('["all"]') || fromJSON('["core", "go", "kotlin"]') }}
+        suite: ${{ inputs.measure && fromJSON('["all"]') || fromJSON('["core", "toolchain", "kotlin"]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/setup@v3
@@ -32,7 +32,7 @@ jobs:
           cache: true
           cache-dependency-path: pnpm-lock.yaml
       - uses: actions/setup-go@v7
-        if: matrix.suite != 'kotlin'
+        if: matrix.suite == 'toolchain' || matrix.suite == 'all'
         with:
           go-version-file: go.mod
           cache-dependency-path: |-
