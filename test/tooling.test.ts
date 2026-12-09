@@ -6,7 +6,6 @@ import {
   copyFileSync,
   cpSync,
   mkdirSync,
-  readFileSync,
   renameSync,
   symlinkSync,
   writeFileSync
