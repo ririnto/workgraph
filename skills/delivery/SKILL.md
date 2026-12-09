@@ -49,6 +49,7 @@ Prefer a separate branch and PR/MR, honoring authorized alternatives within prot
 For PR delivery, record working and authorized base refs before branching, commits, or publication.
 If equal, create a separate working branch before committing or pushing.
 Push only that working branch and use named refs and the current PR/MR diff.
+Never push directly to protected branches.
 
 ### Progress
 

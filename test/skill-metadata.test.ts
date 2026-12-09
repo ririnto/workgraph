@@ -4,7 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
 
-import { validateSkillContent } from "../scripts/skill-metadata.ts";
+import { validateSkillContent } from "../test/validation/skill-metadata.ts";
 import {
   assertCommand,
   copyRepositoryFiles,
@@ -208,7 +208,7 @@ const packageSkill = `skills/${sample}`;
 const skillFile = `${packageSkill}/SKILL.md`;
 const policyFile = `${packageSkill}/${policy}`;
 const missing = "skill file must be readable.";
-const entry = "scripts/skill-metadata.ts";
+const entry = "test/validation/skill-metadata.ts";
 
 const write = (root: string, file: string, content: string) => {
   const filename = path.join(root, file);

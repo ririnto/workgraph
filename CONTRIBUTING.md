@@ -1,7 +1,7 @@
 # Contributing
 
-Follow the auto-injected repository conventions and [sentence-per-line Markdown](skills/development/references/markdown.md#sentence-per-line-markdown).
-Use [README.md](README.md#development) for development setup and the existing validation commands.
+Follow [sentence-per-line Markdown](skills/development/references/markdown.md#sentence-per-line-markdown) for maintained prose.
+Use [AGENTS.md](AGENTS.md) for setup, exact validation commands, repository layout, and conventions.
 
 ## Documents
 

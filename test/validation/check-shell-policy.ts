@@ -86,7 +86,7 @@ for (const file of files.filter(Boolean)) {
   const pending: unknown[] = [
     JSON.parse(
       execFileSync("go", ["tool", "shfmt", "--to-json", "--filename", file], {
-        cwd: path.resolve(import.meta.dirname, ".."),
+        cwd: path.resolve(import.meta.dirname, "../.."),
         encoding: "utf-8",
         env: { ...process.env, GOWORK: "off" },
         input: source

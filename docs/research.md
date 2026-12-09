@@ -375,7 +375,7 @@ Its runtime delivers context through Claude Code hooks, and its instructions use
 The following tier and effort starting points combine workload evidence with design judgments.
 They depend on host support and assignment settings.
 The `terra` tier names a model family, not a native Codex model ID.
-The [Codex model selection guidance](../skills/main-agent-contract/references/codex.md#model-selection) supplements the model IDs and controls exposed by the host.
+The active host's tool descriptions and the [Codex reference](../skills/main-agent-contract/references/codex.md) supply model and effort controls.
 [OpenAI reports](https://openai.com/index/introducing-gpt-6-1-terra/) GPT-6.1 Terra results on Terminal-Bench 4.0 at maximum effort.
 That provider-reported result does not establish Workgraph performance or validate the medium or high starting points below.
 

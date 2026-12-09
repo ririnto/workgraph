@@ -3,7 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { assertSource, consumerCommand } from "../test/fixtures/consumer.ts";
+import { assertSource, consumerCommand } from "../fixtures/consumer.ts";
 
 const assets = path.resolve("skills/development/assets");
 const consumer = mkdtempSync(path.join(tmpdir(), "workgraph-node-consumer-"));

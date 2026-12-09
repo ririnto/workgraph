@@ -2,11 +2,9 @@
 
 ## Sentence-per-line Markdown
 
-Outside tables, write one sentence per Markdown source line.
-Put one sentence in each list item.
-Use separate list items for additional sentences.
-Put at most one sentence in each table cell.
-Two cells on the same row may each contain a sentence.
+The repository's [`docs/prose-format` rule](../../../rules/prose-format.ts) enforces one sentence per source line, one sentence per list item, one sentence per table cell, and continuation rows for additional cell sentences.
+The rule also reports common semicolon joins in prose.
+Keep Markdown mechanics in that rule and its [configuration](../../../.markdownlint-cli2.jsonc).
 Put an additional sentence for a table cell in a continuation row with the preceding cells blank.
 Use continuation rows in place of HTML breaks such as `<br>`.
 
@@ -14,8 +12,6 @@ Use continuation rows in place of HTML breaks such as `<br>`.
 >
 > Put a line containing only `>` after the Alert marker.
 > Leave a blank line between the Alert and the next block.
-
-Keep Markdown rules in Markdown lint and format tools.
 
 | Scenario | Contract | Evidence |
 | --- | --- | --- |

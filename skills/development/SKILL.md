@@ -74,9 +74,6 @@ Skip duplicate checks when the operation rejects input as required.
 Prefer immutable bindings and minimal mutable state.
 Inline single-use bindings and logic when lint permits and effects, lifetimes, evaluation, and interfaces hold.
 
-Expand single-line control-flow bodies to blocks on separate lines in all languages and scripts.
-Use the configured indentation.
-
 ### Keep design proportional
 
 Prefer existing interfaces, direct data flow, native commands, and built-in help.

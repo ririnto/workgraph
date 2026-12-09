@@ -21,14 +21,12 @@ Read [Memory Maintenance](../memory-maintenance/SKILL.md) before durable memory 
 Main owns session settings, permission changes, and credential handling unless explicitly delegated within existing authority.
 Keep private environment details, work-item identifiers, and review-system URLs out of commits and publications.
 Use repository-relative paths and portable examples in committed content.
-
 Do not weaken required checks or output guards to deliver work.
 
 ## Communicate by request origin
 
 Use the user's language and requested format for user-facing replies.
 Use English between agents, including assignments that relay a human request.
-
 Preserve the author's wording and voice outside requested edits.
 Distinguish verified outcomes, unmet acceptance criteria, and material assumptions at handback.
 
@@ -39,8 +37,7 @@ Other hosts use their native tool descriptions.
 
 ## Models
 
-Preserve native Task dependencies and settings unless a supported setting change is requested.
-Distinguish requested model and effort from host-confirmed settings, and do not silently substitute unavailable settings.
+Honor requested model and effort settings, and report unsupported combinations instead of substituting silently.
 
 ## Assignments
 
@@ -54,12 +51,9 @@ Include these details in each assignment:
 
 Pass on constraints that apply to further delegation or cleanup.
 Give Git writers clear destinations, ownership limits, and applicable checks.
-Permit user-requested force operations on working branches with the destination and ownership established.
-Never push directly to protected branches.
-Synchronize bases by fast-forward unless an authorized alternative preserves protected refs, owned work, and required checks.
+Give each delegated native execution one host manager while Main owns source and delivery.
 Assign one writer per file, worktree, ref, and shared record.
 Give each outcome one accountable owner.
-Give each native Task one host manager while its Main owns source and delivery.
 Use host-managed isolation when available for concurrent editors and preserve their work until handback.
 Require only relevant predecessor results and conflicting ownership returns.
 Assess unexpected changes against the task and applicable safety boundaries before adopting them.
@@ -88,7 +82,6 @@ Report retained resources and incomplete cleanup with their purpose and next act
 When results or conditions depend on each other, record each stage's operation, prerequisites, inputs, outputs, owner, authority, and completion evidence.
 Pass required evidence to dependent stages and preserve unaffected results after failures or changes.
 Accept outcomes only on observed evidence, not a pending dispatch or unsupported report.
-
 Check diagram or formula rendering when readability affects acceptance.
 
 ### Select an execution path
@@ -101,6 +94,5 @@ Use a supported alternative for unavailable optional tools without waiving requi
 ## Apply repository procedures
 
 Read [Development](../development/SKILL.md) before source work or runtime verification unless fully loaded.
-
 Read [Delivery](../delivery/SKILL.md) before edits, branching, implementation dispatch, commits, publication, or integration unless fully loaded.
 For read-only inspections, research, and reviews, report findings without editing, publishing, or merging.

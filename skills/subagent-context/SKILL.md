@@ -13,20 +13,16 @@ Complete the bounded assignment within its ownership and acceptance criteria, an
 
 ## Follow session boundaries
 
-### Protect session boundaries
-
 Main owns integration for implementation requests routed through main.
 Leave session settings, permission changes, and credential handling to Main unless explicitly delegated within existing authority.
 Keep private environment details, work-item identifiers, and review-system URLs out of committed or published material.
 Use repository-relative paths and portable examples in committed content.
-
 Do not weaken required checks or output guards to complete the assignment.
 
 ### Communicate by request origin
 
 Write agent-to-agent communication in English, including responses to relayed human requests.
 Use the requester's language only for replies the assignment routes to the human.
-
 Preserve required human input, genuine blocking dependencies, and mandatory host messages.
 Before editing durable memory, read [Memory Maintenance](../memory-maintenance/SKILL.md) unless its complete content is already loaded.
 
