@@ -29,10 +29,10 @@ Older releases receive no separate maintenance.
 The hook runtime uses Node built-ins and has no third-party npm dependencies.
 Development tools have a separate dependency tree and security exposure.
 Dependabot vulnerability alerts notify maintainers about known affected dependencies.
-Dependabot security updates propose available fixes independently of weekly version updates.
+Dependabot security updates propose available fixes independently of scheduled version updates.
 Maintainers validate dependency changes and integrate them through reviewed pull requests with public CI.
 Unsupported or unavailable upstream fixes remain tracked with their evidence and acceptance criteria.
-The current braces and KaTeX limitations are recorded in [Issue #78](https://github.com/ririnto/workgraph/issues/78) and [Issue #79](https://github.com/ririnto/workgraph/issues/79).
+Historical development-tooling decisions for braces and KaTeX are recorded in [Issue #78](https://github.com/ririnto/workgraph/issues/78) and [Issue #79](https://github.com/ririnto/workgraph/issues/79).
 
 ## Host Boundary
 

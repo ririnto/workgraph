@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, globSync, readFileSync, realpathSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const sections = [
@@ -18,11 +19,15 @@ const isMapping = (value: unknown): value is Record<string, unknown> =>
 /**
  * Report dependency entries that bypass the pnpm catalog.
  * @param manifest Parsed `package.json`.
+ * @param source Repository-relative manifest path.
  * @returns Diagnostics.
  */
-export const validateCatalogVersions = (manifest: unknown): string[] => {
+export const validateCatalogVersions = (
+  manifest: unknown,
+  source: string
+): string[] => {
   if (!isMapping(manifest)) {
-    return ["package.json must contain an object."];
+    return [`${source} must contain an object.`];
   }
   const errors: string[] = [];
   for (const section of sections) {
@@ -31,25 +36,28 @@ export const validateCatalogVersions = (manifest: unknown): string[] => {
       for (const [name, value] of Object.entries(dependencies)) {
         if (value !== "catalog:") {
           errors.push(
-            `package.json ${section}.${name} must use "catalog:" so versions stay in pnpm-workspace.yaml.`
+            `${source} ${section}.${name} must use "catalog:" so versions stay in pnpm-workspace.yaml.`
           );
         }
       }
     } else if (dependencies !== undefined) {
-      errors.push(`package.json ${section} must contain an object.`);
+      errors.push(`${source} ${section} must contain an object.`);
     }
   }
   return errors;
 };
 
 const run = () => {
-  const manifest: unknown = JSON.parse(
-    readFileSync(
-      fileURLToPath(new URL("../../package.json", import.meta.url)),
-      "utf-8"
+  const root = fileURLToPath(new URL("../../", import.meta.url));
+  const errors = [
+    "package.json",
+    ...globSync("skills/*/assets/*/package.json", { cwd: root }).toSorted()
+  ].flatMap((source) =>
+    validateCatalogVersions(
+      JSON.parse(readFileSync(path.join(root, source), "utf-8")),
+      source
     )
   );
-  const errors = validateCatalogVersions(manifest);
   if (errors.length > 0) {
     for (const error of errors) {
       process.stderr.write(`${error}\n`);

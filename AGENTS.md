@@ -72,7 +72,7 @@ Do not add tests for document or prompt prose.
 Assert strings by exact equality.
 Keep the plugin runtime on Node built-ins and resolve bundled files from the executing module.
 Keep hook commands portable through the host's plugin-root variable.
-Bump the plugin version in the four manifests and three marketplace entries in every plugin-source pull request.
+For a change to shipped skills, hooks, manifests, or catalogs, use the [release procedure](README.md#version-updates).
 Keep root `plugin.json` absent.
 Keep one rule per markdownlint `customRules` file and oxlint `jsPlugins` file.
 Use `docs/reviews.md` for contributor pull-request reviews.

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import {
   existsSync,
   lstatSync,
@@ -355,6 +356,41 @@ const run = () => {
   validateVersionPlacement(marketplaces, packageManifest);
   for (const [name, marketplace] of marketplaces) {
     validateMarketplace(root, name, marketplace, codex);
+  }
+  const [base] = process.argv.slice(2);
+  if (base) {
+    const git = (args: string[]) =>
+      execFileSync("git", args, { cwd: root, encoding: "utf-8" });
+    const changed = git([
+      "diff",
+      "--name-only",
+      "--no-renames",
+      base,
+      "--",
+      "skills",
+      "hooks",
+      ":(exclude,glob)hooks/**/*.test.*",
+      ...Object.values(nativeManifestPaths),
+      ...Object.values(marketplacePaths)
+    ]);
+    if (changed) {
+      const manifest: unknown = JSON.parse(
+        git(["show", `${base}:${nativeManifestPaths.codex}`])
+      );
+      const previous = validateReleaseVersion(
+        isObject(manifest) ? manifest.version : undefined,
+        "Base"
+      );
+      const current = validateReleaseVersion(codex.version, "Codex");
+      if (
+        current.day < previous.day ||
+        (current.day === previous.day && current.sequence <= previous.sequence)
+      ) {
+        throw new Error(
+          "Plugin source changes require a newer release version than the base."
+        );
+      }
+    }
   }
   process.stdout.write(
     "Validated four native manifests, release versions, bundled paths, and three marketplace catalogs.\n"

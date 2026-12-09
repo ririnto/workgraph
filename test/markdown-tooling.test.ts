@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
   cpSync,
-  mkdirSync,
   readFileSync,
   symlinkSync,
   writeFileSync
@@ -27,6 +27,7 @@ import {
   fixtureDirectory,
   runNode
 } from "./fixtures/cli.ts";
+import { consumerCommand } from "./fixtures/consumer.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const lintRules = (rules: Rule[], strings: Record<string, string>) =>
@@ -313,10 +314,10 @@ const cliFixture = (cwd: string) => {
       const linting = `Linting: ${files} file${files === 1 ? "" : "s"}`;
       const result = issues === 1 ? "1 issue" : `${issues} issues`;
       const summary = `Summary: ${result} in ${issues ? "1 file" : "0 files"}`;
-      const banner = "markdownlint-cli2 v0.24.2 (markdownlint v0.42.2)";
+      const output = runNode([cli, ...args], cwd);
       assertCommand(
-        runNode([cli, ...args], cwd),
-        `${banner}\nFinding: ${finding}\n${linting}\n${summary}\n`,
+        { ...output, stdout: output.stdout.split("\n").slice(1).join("\n") },
+        `Finding: ${finding}\n${linting}\n${summary}\n`,
         errors
       );
     }
@@ -376,20 +377,36 @@ await test("copied CLI rules preserve exact diagnostics and bytes", (t) => {
 
 await test("copied comments config preserves discovery and ignored dependencies", (t) => {
   const cwd = fixtureDirectory(t, "workgraph-comments-");
-  const { file, write, verify } = cliFixture(cwd);
-  const asset = path.join(root, "skills/development/assets/markdown");
-  for (const name of ["rules", "node_modules"]) {
-    mkdirSync(file(name));
-  }
-  for (const name of [config, "rules/comments.ts"]) {
-    copyFileSync(path.join(asset, name), file(name));
-  }
+  copyRepositoryFiles(
+    cwd,
+    [
+      config,
+      "package.json",
+      "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
+      "rules/comments.ts"
+    ],
+    "skills/development/assets/markdown"
+  );
+  consumerCommand("pnpm", { cwd, timeout: 120_000 })([
+    "install",
+    "--frozen-lockfile"
+  ]);
+  const check = () =>
+    spawnSync("pnpm", ["--silent", "check"], {
+      cwd,
+      encoding: "utf-8",
+      timeout: 30_000
+    });
   const ignored = "# Dependency\n\n<!-- Ignore this dependency file. -->\n";
-  write("node_modules/ignored.md", ignored);
-  write("accepted.md", accepted);
-  const glob = "**/*.md !**/node_modules/**";
-  verify([], glob, 1);
-  write("rejected.md", rejected);
+  writeFileSync(path.join(cwd, "node_modules/ignored.md"), ignored);
+  const passing = path.join(cwd, "accepted.md");
+  writeFileSync(passing, accepted);
+  const clean = check();
+  assert.ifError(clean.error);
+  assert.equal(clean.status, 0, clean.stdout + clean.stderr);
+  const failing = path.join(cwd, "rejected.md");
+  writeFileSync(failing, rejected);
   const detail =
     "Put necessary guidance in visible prose. Remove dead instructions and workaround notes.";
   const message = `Remove hidden workaround and dead-path notes [${detail}]`;
@@ -398,7 +415,10 @@ await test("copied comments config preserves discovery and ignored dependencies"
     .join("");
   const unused =
     'rejected.md:10:1 error MD053/link-image-reference-definitions Link and image reference definitions should be needed [Unused link or image reference definition: "//"] [Context: "[//]: # (Hidden note)"]\n';
-  verify([], glob, 2, notes + unused);
-  assert.deepEqual(readFileSync(file("accepted.md")), Buffer.from(accepted));
-  assert.deepEqual(readFileSync(file("rejected.md")), Buffer.from(rejected));
+  const result = check();
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.equal(result.stderr, notes + unused);
+  assert.equal(readFileSync(passing, "utf-8"), accepted);
+  assert.equal(readFileSync(failing, "utf-8"), rejected);
 });

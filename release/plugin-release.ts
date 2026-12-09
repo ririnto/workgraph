@@ -12,7 +12,7 @@ export const marketplacePaths = {
 };
 
 const versionPattern =
-  /^(?<year>[1-9]\d{3})\.(?<month>\d{2})\.(?<day>\d{2})-[1-9]\d*$/u;
+  /^(?<year>[1-9]\d{3})\.(?<month>\d{2})\.(?<day>\d{2})-(?<sequence>[1-9]\d*)$/u;
 
 /**
  * @param version Proposed release version.
@@ -37,4 +37,5 @@ export const validateReleaseVersion = (version: unknown, host: string) => {
   ) {
     throw new Error(`${host} plugin version must contain a valid date.`);
   }
+  return { day: date.getTime(), sequence: BigInt(match.groups.sequence) };
 };
