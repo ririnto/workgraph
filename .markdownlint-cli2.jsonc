@@ -4,6 +4,7 @@
     "code-block-style": {
       "style": "fenced"
     },
+    "docs/instruction-boundaries": true,
     "docs/no-box-drawing": true,
     "docs/no-em-dash": true,
     "docs/no-relative-skill-links": true,
@@ -27,6 +28,7 @@
     }
   },
   "customRules": [
+    "rules/instruction-boundaries.ts",
     "rules/no-box-drawing.ts",
     "rules/no-em-dash.ts",
     "rules/no-relative-skill-links.ts",

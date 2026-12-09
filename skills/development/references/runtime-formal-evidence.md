@@ -28,7 +28,7 @@ Record the theorem, assumptions, and proof check.
 Tie models and proofs to the behavior exercised at the running interface.
 
 Use a statechart when reviewers need to inspect user-visible states, transitions, guards, and failure paths.
-Use pstack's `statechart` skill when installed to render user-visible transitions from a TLA+ model.
+Use a statechart renderer when available to render user-visible transitions from a TLA+ model.
 Check the diagram against the model, TLC results, and the observed flow.
 Review the statechart alongside recordings or screenshots when both kinds of evidence answer the acceptance criteria.
 

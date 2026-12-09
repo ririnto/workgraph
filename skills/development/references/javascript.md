@@ -41,7 +41,8 @@ Remove empty JSDoc blocks and tags added solely to satisfy a lint requirement.
 
 ## Adopt the Oxlint groups
 
-For a standalone project, copy the Node sample directory containing its [manifest](../assets/nodejs/package.json), [catalog](../assets/nodejs/pnpm-workspace.yaml), [lockfile](../assets/nodejs/pnpm-lock.yaml), [Oxlint config](../assets/nodejs/oxlint.config.ts), [Oxfmt config](../assets/nodejs/oxfmt.config.ts), and [TypeScript project config](../assets/nodejs/tsconfig.json).
+For a standalone project, copy the Node sample directory containing its [manifest](../assets/nodejs/package.json), [catalog](../assets/nodejs/pnpm-workspace.yaml), [lockfile](../assets/nodejs/pnpm-lock.yaml), [Oxlint config](../assets/nodejs/oxlint.config.sample.ts), [Oxfmt config](../assets/nodejs/oxfmt.config.ts), and [TypeScript project config](../assets/nodejs/tsconfig.json).
+Rename `oxlint.config.sample.ts` to `oxlint.config.ts` when adopting the sample.
 Keep the [comment plugin](../assets/nodejs/plugins/comments.ts) in `plugins/` and the [renderer](../assets/nodejs/src/render.ts) and [session example](../assets/nodejs/src/session.ts) in `src/`.
 Run the commands from the consumer root with the Node runtime the project supports.
 
@@ -65,7 +66,7 @@ Let CI select pnpm from `packageManager` and provision Node where the project ne
 
 ## JavaScript body comments
 
-Apply the comment override from the [shared Oxlint config](../assets/nodejs/oxlint.config.ts) to the project's `js`, `jsx`, `mjs`, and `cjs` paths when the project adopts it.
+Apply the comment override from the [shared Oxlint config](../assets/nodejs/oxlint.config.sample.ts) to the project's `js`, `jsx`, `mjs`, and `cjs` paths when the project adopts it.
 The rule flags standalone and trailing line comments and block comments in block-bodied functions, methods, and callbacks.
 It preserves JSDoc attached to a supported declaration, recognized tool directives, and legal markers.
 Comments outside block-bodied functions remain subject to the consumer's existing checks.

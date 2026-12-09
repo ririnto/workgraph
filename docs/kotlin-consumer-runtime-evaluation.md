@@ -8,7 +8,7 @@ The owner-host measurements below verify case preservation and leave the standal
 ## Method
 
 Run `pnpm check:kotlin:consumer` from the repository root after a frozen dependency install.
-The [consumer runner](../scripts/check-ktlint-consumer.ts) copies the Gradle sample, executes the bundled wrapper three times, checks the ktlint reports and source bytes, and cleans up the sample.
+The [consumer runner](../test/validation/check-ktlint-consumer.ts) copies the Gradle sample, executes the bundled wrapper three times, checks the ktlint reports and source bytes, and cleans up the sample.
 The [ktlint Gradle plugin documentation](https://github.com/JLLeitschuh/ktlint-gradle/tree/v14.2.0#tasks) identifies `ktlintCheck` as the task that checks every source set and the Kotlin build scripts.
 The [Gradle 9.9.1 daemon guide](https://docs.gradle.org/9.9.1/userguide/gradle_daemon.html) explains daemon compatibility, single-use daemons, and the stop command.
 

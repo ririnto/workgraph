@@ -36,8 +36,8 @@ const routes = [
       ".golangci.yaml",
       "skills/development/assets/golang/.golangci.yaml",
       "test/fixtures/consumer.ts",
-      "scripts/check-go-consumer.ts",
-      "scripts/check-go-workspace.ts"
+      "test/validation/check-go-consumer.ts",
+      "test/validation/check-go-workspace.ts"
     ],
     check: "check:go"
   },
@@ -52,7 +52,7 @@ const routes = [
       "skills/development/assets/gradle/gradlew.bat",
       "skills/development/assets/gradle/buildSrc/src/main/resources/**",
       "test/fixtures/consumer.ts",
-      "scripts/check-ktlint-consumer.ts"
+      "test/validation/check-ktlint-consumer.ts"
     ],
     check: "check:kotlin"
   },
@@ -61,7 +61,7 @@ const routes = [
       "skills/development/assets/nodejs/**",
       "skills/development/assets/typescript/tsconfig.json",
       "test/fixtures/consumer.ts",
-      "scripts/check-node-consumer.ts"
+      "test/validation/check-node-consumer.ts"
     ],
     check: "check:node-consumer"
   },
@@ -71,7 +71,7 @@ const routes = [
       "**/*.sh",
       ".editorconfig",
       "go.{mod,sum}",
-      "scripts/check-shell-policy.ts"
+      "test/validation/check-shell-policy.ts"
     ],
     check: "check:shell"
   },
@@ -79,7 +79,7 @@ const routes = [
     patterns: [
       ".github/workflows/*.{yaml,yml}",
       ".github/action-inputs.json",
-      "scripts/check-workflow-inputs.ts",
+      "test/validation/check-workflow-inputs.ts",
       "go.{mod,sum}"
     ],
     check: "check:workflows"
@@ -95,7 +95,7 @@ const routes = [
   },
   {
     patterns: [
-      "scripts/skill-metadata.ts",
+      "test/validation/skill-metadata.ts",
       "skills/**",
       "test/fixtures/cli.ts",
       "test/skill-metadata.test.ts"
@@ -106,9 +106,9 @@ const routes = [
     patterns: [
       "plugins/**",
       "rules/**",
-      "scripts/pre-commit-scope.ts",
-      "scripts/check-go-workspace.ts",
-      "scripts/check-shell-policy.ts",
+      "test/validation/pre-commit-scope.ts",
+      "test/validation/check-go-workspace.ts",
+      "test/validation/check-shell-policy.ts",
       ".husky/*",
       "*.config.ts",
       ".markdownlint-cli2.jsonc",
@@ -140,7 +140,9 @@ const selectChecks = (staged: readonly string[]) => {
     "check:skill-metadata",
     "check:typescript",
     "check:typescript-scripts",
-    "check:ultracite"
+    "check:ultracite",
+    "check:catalog",
+    "check:yaml"
   ];
   const testSelectors = ["test/validation.test.ts"];
   for (const { patterns, check, tests } of routes) {

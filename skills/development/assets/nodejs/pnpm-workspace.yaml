@@ -1,10 +1,10 @@
 catalog:
-  "@oxlint/plugins": ^1.94.0
+  "@oxlint/plugins": ^1.97.0
   "@tsconfig/node-lts": ^24.0.1
-  "@types/node": ^24.19.2
+  "@types/node": ^24.19.4
   eslint-plugin-regexp: ^3.3.3
-  oxfmt: ^0.78.0
-  oxlint: ^1.94.0
-  oxlint-tsgolint: ^7.0.2007
+  oxfmt: ^0.82.0
+  oxlint: ^1.97.0
+  oxlint-tsgolint: ^7.0.2009
   typescript: ^7.0.2
-  ultracite: ^8.3.0
+  ultracite: ^8.3.2

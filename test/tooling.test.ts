@@ -96,24 +96,27 @@ await test("the script suffix check reports indexed and untracked JavaScript in 
   const fixture = createGitFixture(t, "workgraph-script-suffix-");
   const invalid = [
     "legacy.mjs",
-    "scripts/nested/indexed.js",
-    "scripts/untracked.js"
+    "test/validation/nested/indexed.js",
+    "test/validation/untracked.js"
   ];
   writeFixtureFiles(fixture.cwd, {
-    ".gitignore": "/scripts/ignored.js\n",
+    ".gitignore": "/test/validation/ignored.js\n",
     ...Object.fromEntries(
-      [...invalid, "example.js", "scripts/ignored.js", "scripts/valid.ts"].map(
-        (filename) => [filename, "export {};\n"]
-      )
+      [
+        ...invalid,
+        "example.js",
+        "test/validation/ignored.js",
+        "test/validation/valid.ts"
+      ].map((filename) => [filename, "export {};\n"])
     )
   });
-  execFileSync("git", ["add", "scripts/nested/indexed.js"], fixture);
+  execFileSync("git", ["add", "test/validation/nested/indexed.js"], fixture);
   const result = spawnSync(
     process.execPath,
     [
       path.resolve(
         import.meta.dirname,
-        "../scripts/check-typescript-scripts.ts"
+        "../test/validation/check-typescript-scripts.ts"
       )
     ],
     fixture
@@ -124,7 +127,7 @@ await test("the script suffix check reports indexed and untracked JavaScript in 
     result.stderr.trimEnd().split("\n").toSorted(),
     invalid.map(
       (filename) =>
-        `${JSON.stringify(filename)}: use a TypeScript script or record the reason in scripts/typescript-script-allowlist.json.`
+        `${JSON.stringify(filename)}: use a TypeScript script or record the reason in test/validation/typescript-script-allowlist.json.`
     )
   );
 });
@@ -158,12 +161,12 @@ await test(
       "skills/development/assets/golang/cmd/golangci-lint/plugins.go":
         "check:go",
       "go.work": "check:go",
-      "scripts/check-go-workspace.ts": "check:go",
-      "scripts/check-shell-policy.ts": "check:shell",
+      "test/validation/check-go-workspace.ts": "check:go",
+      "test/validation/check-shell-policy.ts": "check:shell",
       "skills/development/assets/gradle/gradle/libs.versions.toml":
         "check:kotlin",
       "skills/development/assets/gradle/.editorconfig": "check:kotlin",
-      "skills/development/assets/nodejs/oxlint.config.ts":
+      "skills/development/assets/nodejs/oxlint.config.sample.ts":
         "check:node-consumer",
       "skills/development/assets/nodejs/plugins/comments.ts":
         "check:node-consumer",
@@ -191,7 +194,7 @@ await test(
     );
     const script = path.resolve(
       import.meta.dirname,
-      "../scripts/pre-commit-scope.ts"
+      "../test/validation/pre-commit-scope.ts"
     );
     const scoped = new Set(Object.values(cases).filter(Boolean));
     await Promise.all(
@@ -296,7 +299,10 @@ await test("shell policy reports discarded diagnostics and portable guard violat
     "test/fixtures/excluded.sh": "#!/bin/sh\necho fixture > /dev/null\n"
   });
   const args = [
-    path.resolve(import.meta.dirname, "../scripts/check-shell-policy.ts")
+    path.resolve(
+      import.meta.dirname,
+      "../test/validation/check-shell-policy.ts"
+    )
   ];
   const clean = spawnSync(process.execPath, args, fixture);
   assert.ifError(clean.error);
@@ -331,7 +337,10 @@ await test("Go workspace policy requires tracked modules and ignores fixture mod
       "module example.invalid/excluded\n\ngo 1.24\n"
   });
   const args = [
-    path.resolve(import.meta.dirname, "../scripts/check-go-workspace.ts")
+    path.resolve(
+      import.meta.dirname,
+      "../test/validation/check-go-workspace.ts"
+    )
   ];
   writeFileSync(
     path.join(fixture.cwd, "go"),
@@ -614,7 +623,7 @@ await test("Ultracite checks function spacing and adjacent node:test registratio
   const { rejected } = await (defaultResults ??= defaultDiagnostics(t));
   const rules = [
     "test-style(no-blank-lines-in-functions)",
-    "test-style(sibling-test-spacing)"
+    "test-style-spacing(sibling-test-spacing)"
   ];
   for (const [file, expected] of [
     ["matching.test.mjs", rules],

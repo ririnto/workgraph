@@ -116,6 +116,13 @@ Keep host mechanics in the host's tool descriptions.
 Retain task procedures and acceptance gates that the host does not supply.
 The [host comparison](research.md#host-instruction-comparison) records the reviewed version and evidence limits.
 
+## Skill and validation layout
+
+Each skill folder follows the Agent Skills layout with `SKILL.md`, optional `references/`, `scripts/`, and `assets/`.
+Repository validation lives in `test/validation/` and uses `check:*` scripts.
+A skill's `scripts/` directory holds only that skill's procedure.
+Validation checks are read-only, and fixes stay in separate `fix:*` scripts.
+
 ## Package for each host
 
 Each supported host selects a native manifest and the same shared `skills/` tree.
@@ -303,54 +310,6 @@ Do not infer model adherence from a passing hook test or a shorter prompt.
 
 ## Validation and tooling
 
-Ultracite runs source lint and formatting through Oxlint and Oxfmt.
-The root configs use the official Ultracite presets and preserve their ignore patterns.
-Oxfmt additionally excludes Markdown and uses `trailingComma: "none"`.
-`oxlint.config.ts` registers `plugins/tsdoc-plugin.ts` and enables its `tsdoc/require-export-tsdoc` rule.
-The repository checks existing TSDoc on supported TypeScript exports and their class members in `format-only` mode.
-Configure `required` mode only for paths with a public API documentation contract.
-The preset's `no-inline-comments` rule checks trailing comments.
-The [comment rule template](../skills/development/assets/nodejs/plugins/comments.ts) provides `comments/no-body-comments`.
-Each consuming project [maintains its own copy](../skills/development/SKILL.md#select-and-adopt-lint-checks).
-The rule checks line and block comment placement in function bodies.
-The repository enables its module-scope option to check loose comments across source files.
-The usefulness of retained comments remains a review decision.
-The repository's tooling tests verify the configured diagnostics and formatter behavior.
-The root and Node sample Oxlint configs leave generic JSDoc tag requirements off.
-The TypeScript compiler checks JavaScript types expressed in JSDoc.
-Both retain the preset's empty JSDoc block and TypeScript suppression checks.
-The root Oxlint config requires separate TypeScript type imports.
-Type-aware lint reports discarded promises even when the expression uses the `void` operator.
-Function bodies reject blank lines except where the test spacing rule requires one between adjacent `node:test` registrations.
-Markdownlint checks relative links, heading fragments, prose, and table separators.
-Its skill rules check bundled frontmatter and require external skills to use names or published URLs.
-Relative paths to bundled skills remain valid.
-shfmt checks the formatting of the Husky scripts.
-Runtime tests exercise their dispatch and exit status.
-ktlint checks the bundled Kotlin asset.
-golangci-lint and NilAway check the bundled Go asset.
-actionlint checks GitHub Actions workflows.
-
-Development validation gates live in `scripts/`, with their Node tests in `test/`.
-The issue-form gate, `scripts/issue-forms.ts`, parses `.github/ISSUE_TEMPLATE/*.yml` with markdownlint-cli2's public YAML parser.
-It validates nonempty top-level `name` and `description` strings, a nonempty body, and field IDs and labels.
-It also checks unique chooser names, field IDs, and labels, plus GitHub's field ID character rules.
-Local validation covers this repository's form subset and does not establish GitHub's live chooser recognition.
-The package gate, `scripts/plugin-version.ts`, checks all four native manifests and the host catalogs from its module location.
-The version check validates the following:
-
-- The complete `yyyy.MM.dd-seq` string
-- Real calendar dates
-- Positive daily sequences without leading zeros
-- Matching plugin names
-- Bundled paths
-- Matching versions across native manifests and marketplace plugin entries
-
-It rejects the root portable manifest and generic hook files that would shadow or cross native host boundaries.
-`test/validation.test.ts` exercises valid and invalid forms, package paths, and release versions through exact diagnostics.
-`test/skill-metadata.test.ts` covers portable metadata, host extensions, invocation controls, the complete-file UTF-8 prompt boundary, and relocated execution.
-
-Linux CI runs the full suite, including hook tests, on the minimum supported Node version.
-The macOS job runs the hooks without installing development dependencies.
-Pull requests and main updates trigger the workflow without path filters, and its token receives read-only contents permission.
-Dependabot checks npm dependencies and GitHub Actions daily.
+The effective gates live in the `package.json` scripts and their configuration.
+See [lint decisions](lint-standards.md) for choices those files do not show.
+The [verification map](verification-map.md) connects behavior to checks and evidence limits.

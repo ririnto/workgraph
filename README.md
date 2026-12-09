@@ -14,7 +14,7 @@ Codex and Claude Code select their own hook configurations explicitly.
 
 > [!IMPORTANT]
 >
-> Hooks require Node.js 24.22.3 or later within major version 24.
+> Hooks require Node.js 24.23.0 or later within major version 24.
 
 Choose the adapter for your execution host.
 
@@ -41,52 +41,18 @@ Use manual skill loading when the active host does not run these hooks.
 | SubagentStart | Dispatched agent | The hook loads the [Worker contract](skills/subagent-context/SKILL.md) and its selected host reference. |
 
 SessionStart covers startup, resume, clear, compact, and fork events supported by the host.
-Neither hook filters events with a matcher.
-Both context hooks have a 30-second timeout to allow Node startup under contention.
-The timeout is a ceiling, not an added delay.
 Each output identifies the execution host, actual source paths, and complete content already loaded.
-It starts with the host's native skill-content format, followed by source labels and the selected host reference.
 All selected files load before context emission, so the injected role and host guidance need no additional reads.
-
 Hooks do not inject contributor instructions, research, task skills, or playbooks.
-Main and Worker keep their role contracts self-contained because they can load in separate sessions.
-Host references supply Workgraph guidance missing from the selected host's defaults.
 Native tools govern execution timing and mechanics.
-Parent history can still carry Main context into a forked Worker.
-
-The [delivery design](docs/design.md#deliver-context) explains native loading formats, message-envelope differences, and Claude's inline-context limit.
-Hook checks establish source delivery, not installed activation or model adherence.
-
-## Goal-driven work
-
-Start with a goal, its scope, and an observable completion condition.
-For example, a bug-fix request can name the trigger and expected result without prescribing every stage.
-
-```text
-Fix the parser's escaped-quote bug, verify the original trigger, and publish a PR for review within the authorized scope.
-```
-
-The stable `main-agent-contract` skill is the Main Agent mode entry, not a wrapper around another mode.
-Use your [host adapter](#install) to invoke it manually.
-The [Main contract](skills/main-agent-contract/SKILL.md) owns scope, authority, orchestration, evidence acceptance, and reporting.
-[Delivery](skills/delivery/SKILL.md) owns authorized repository publication, review, integration, and cleanup procedures.
-PR readiness completes a publication request without authorizing a merge into its target branch.
-User-requested merging, automatic merging, and merge-queue enrollment follow [Delivery's merge authority](skills/delivery/SKILL.md#establish-merge-authority).
-Invocation does not grant new permissions or replace explicit user gates.
-The [execution criteria](skills/main-agent-contract/SKILL.md#select-an-execution-path) scale planning, delegation, review, and verification to the work.
-Small, understood changes use direct execution and relevant checks, while broader or uncertain work receives the coordination and evidence its risks require.
-A change with serious consequences can need deeper verification even when it touches one line.
-The approach adjusts as evidence changes, while preserving the complete requested outcome and required gates.
-Repository scope follows the request without an activity threshold or archive-status exclusion.
-Actual permissions, protected branches, security controls, and required acceptance checks still govern execution.
+The [delivery design](docs/design.md#deliver-context) explains loading formats, message envelopes, and Claude's inline-context limit.
 
 ## Skill invocation
 
-All skills remain user-invocable and block model invocation, following [pstack](https://github.com/cursor/plugins/tree/main/pstack)'s skill boundary.
+All skills remain user-invocable and block model invocation.
 Roles and procedures link each bundled `SKILL.md`, so models read the linked file instead of invoking the skill.
 Users keep the explicit forms, such as `/workgraph:development` in Claude Code or `$workgraph:development` in Codex.
 Claude Code, Cursor, and Copilot read `disable-model-invocation: true`, and Codex reads each skill's `agents/openai.yaml` policy.
-Hooks operate without skill invocation.
 Conditional skills load only when their stated task scope matches and their complete content is not already present.
 
 | Layer | Source | Audience and trigger |
@@ -102,25 +68,12 @@ Conditional skills load only when their stated task scope matches and their comp
 
 Each skill body contains the procedures required whenever that skill is used.
 References hold detail selected by a task, host, language, or operation.
-
-| Conditional detail | Source | Read trigger |
-| --- | --- | --- |
-| Assigned fix queues | Delivery's [fix queue guidance](skills/delivery/references/fix-queues.md) | Handling or assessing an assigned queue requires this reference. |
-| Build and tooling | Development's [language references](skills/development/SKILL.md#development-lifecycle) and [lint rule guidance](skills/development/SKILL.md#select-and-adopt-lint-checks) | Language references include their tooling conventions, while shared lint guidance covers rule selection and fixes. |
-| Kotest | Kotlin's [Kotest guidance](skills/development/references/kotlin.md#kotest) | Creating or changing Kotest specs or assertions requires this reference. |
-| Installed plugin updates | Delivery's [plugin update guidance](skills/delivery/references/plugin-updates.md) | An authorized update selects the account release or marketplace installation and verifies the result at that destination. |
-| Worktree connections | Cleanup's [native attachment guidance](skills/codex-scoped-cleanup/references/native-attachments.md) | Changing Worktree Artifact connections requires this reference. |
-| Worktrees and caches | Cleanup's [worktree and cache guidance](skills/codex-scoped-cleanup/references/worktrees-caches.md) | Archiving, restoring, or removing worktrees or caches requires this reference. |
-
 [Development](skills/development/SKILL.md) names each playbook's read trigger and the supported language references.
-Development owns [agent instruction design](skills/development/references/instruction-design.md).
-General human-facing prose style is outside Workgraph's scope.
 Consumer links and required resources stay bundled, without another plugin dependency or required online research.
 
 Manual role loading reads a matching bundled host reference when present and not already loaded.
 Other hosts use their native tool descriptions with the shared role contract.
 Manual invocation changes neither the session's role nor its dispatch authority.
-The host adapters list invocation forms and host-specific availability.
 
 ### Application verification
 
@@ -139,42 +92,23 @@ For missing Codex hooks or update-time trust errors, follow [Confirm hook activa
 ## Development
 
 Use pnpm and the Node version range in `package.json` for development.
-The managed development runtime uses the exact Node.js version in `devEngines.runtime`.
-The supported Node.js range remains in `engines.node`.
 Install the pnpm version declared in `package.json` before installing the pinned development tools.
 Use the Go version in the [repository module](go.mod), which declares golangci-lint, NilAway, actionlint, shfmt, and Task.
-The [workspace](go.work) lets the repository run its linters from the separate [Go asset module](skills/development/assets/golang/go.mod).
-The Go asset module declares the tools that check its bundled example.
-The root module keeps the YAML parser version required by actionlint 1.7.12 until [actionlint supports the newer parser API](https://github.com/rhysd/actionlint/pull/735).
 Use JDK 21 or later and the bundled Gradle wrapper to lint the Kotlin build logic and check a fresh sample with the custom ruleset.
-Linux CI provisions the runtimes and runs the same `pnpm check` command.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm check
-pnpm validate:claude
+pnpm check:claude
 ```
 
 The Claude validation command checks both the package directory and the native manifest with the installed CLI when available.
-It uses the pinned CLI version when the binary is absent.
-
 Installation runs Husky through `prepare` and installs Git dispatchers in `.husky/_/`.
-The pre-commit hook checks the staged diff for whitespace errors and conflict markers.
-It runs the repository's Markdown, TypeScript, lint, and metadata validators, then selects native linters and tests based on staged paths.
-The pre-push hook runs the full repository check before publication.
-Run `pnpm check:shfmt` to check tracked shell scripts and Husky hooks or `pnpm fix:shfmt` to format them.
-`pnpm check:ultracite` checks formatting and runs lint rules, including type-aware rules on JavaScript and TypeScript files.
-`pnpm check:typescript` checks the configured JavaScript and TypeScript files with TypeScript and JSDoc.
-TypeScript uses the includes and exclusions in `tsconfig.json`, while Ultracite also applies its preset and Git ignores.
-`pnpm check:production-audit` runs `pnpm audit --prod` to inspect production dependencies.
-The manifest currently declares none.
-It remains a forward-looking check when the project adds production dependencies.
-
-Follow the auto-injected repository guidance for contributor conventions and validation commands.
+The pre-commit hook runs scoped checks and the pre-push hook runs the full repository check.
+Follow [AGENTS.md](AGENTS.md) for the exact gates, repository layout, and conventions.
 Follow [CONTRIBUTING.md](CONTRIBUTING.md) for issue, commit, and pull request formats.
-The [tooling design](docs/design.md#validation-and-tooling) explains lint ownership, supported prose diagnostics, validation gates, and CI coverage.
-The [lint standards map](docs/lint-standards.md) lists the effective checks and the behavior they cover.
-Executable rules and tooling configuration remain separate from consumer guidance.
+The [tooling design](docs/design.md#validation-and-tooling) explains lint ownership and validation gates.
+The [lint decisions](docs/lint-standards.md) record choices the tooling does not show.
 
 The workspace scopes patched KaTeX to micromark-extension-math, whose declared range still permits only the affected series.
 Remove that override when the parent supports a patched release directly, tracked in [Issue #79](https://github.com/ririnto/workgraph/issues/79).
@@ -196,10 +130,6 @@ Report individual outcomes, including failures and incomplete runs.
 Keep source-check results separate from measured behavioral evidence.
 Use the [verification map](docs/verification-map.md) for case-specific commands and evidence limits.
 
-Keep reports outside the repository and retain traces until their actual completion results have been inspected.
-Remove task-owned reports and retained evaluation sandboxes when checks, investigation, recovery, and retention no longer need them.
-These runs establish bounded host and model behavior rather than universal adherence.
-
 Read [the design](docs/design.md) for instruction ownership and hook mechanics.
 Read [the research notes](docs/research.md) for source evidence and qualifications.
 [Third-party notices](THIRD_PARTY_NOTICES.md) retain attribution.
@@ -207,35 +137,15 @@ Read [the research notes](docs/research.md) for source evidence and qualificatio
 ## Version updates
 
 Maintain one release number across the four native host manifests and three marketplace entries.
-
-| File | Field |
-| --- | --- |
-| `.codex-plugin/plugin.json` | `version` |
-| `.claude-plugin/plugin.json` | `version` |
-| `.cursor-plugin/plugin.json` | `version` |
-| `.plugin/plugin.json` | `version` |
-| `.agents/plugins/marketplace.json` | `plugins[0].version` |
-| `.claude-plugin/marketplace.json` | `plugins[0].version` |
-| `.cursor-plugin/marketplace.json` | `plugins[0].version` |
-
 Use `yyyy.MM.dd-seq`, with a four-digit year, two-digit month and day, and a hyphen before the daily sequence.
 Write the sequence as a positive decimal integer without leading zeros.
-For example, October 30's sixth release is `2026.10.30-6`.
-Start the sequence at `1` on a new date.
-Increment the sequence for another release that day.
-
+Start the sequence at `1` on a new date and increment it for another release that day.
 Claude Code reads the plugin manifest version before an optional marketplace entry version.
-Set the catalog's version only on the Workgraph plugin entry.
-Omit the version from the private development package.
-See the [Claude marketplace reference](https://code.claude.com/docs/en/plugins/marketplace-reference#plugin-entries) for these field definitions.
-
-Codex reads `.codex-plugin/plugin.json`, Claude Code reads its own descriptor, Cursor reads `.cursor-plugin/plugin.json`, and Copilot reads the OpenPlugin descriptor at `.plugin/plugin.json`.
-The shared `skills/` tree remains the only copy of the instructions.
+Set the catalog's version only on the Workgraph plugin entry and omit it from the private development package.
 Root `plugin.json` is intentionally absent because the reviewed Codex loader prioritizes that portable manifest and skips its hooks.
-The [source review](docs/research.md#codex-native-hook-discovery-and-trust) records this compatibility requirement and the separate hook-trust boundary.
 
 1. Set the same new release number in all four host manifests and three marketplace entries.
-2. Run the applicable checks from the auto-injected repository guidance, including strict Claude validation.
+2. Run `pnpm check:plugin-version`, the applicable checks, and strict Claude validation.
 3. Inspect the complete diff and confirm metadata, versions, and marketplace paths match.
 4. Commit the changes and versions together.
 5. Push the authorized distribution branch and confirm the remote contains the commit.

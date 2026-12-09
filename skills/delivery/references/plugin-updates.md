@@ -18,27 +18,17 @@ Claim activation in a running client only when observed there.
 
 Update the requested marketplace and installed plugin with its supported controls.
 Refresh all configured marketplaces only when requested.
-Use the host's reload mechanism or a fresh session to verify activation when available.
-For other hosts, use their supported update mechanism and report any missing capability that affects the requested result.
 
 ### Claude Code
 
-Run `claude plugin marketplace update <marketplace>`.
-
-Then run `claude plugin update <plugin>@<marketplace>`.
+Follow the [Claude Code update procedure](../../../docs/harness/claude-code.md#updates).
 
 ### Codex
 
-Identify whether the configured marketplace uses a Git source or a local checkout, and record the installed plugin's version and enabled state.
-For a Git marketplace, run `codex plugin marketplace upgrade <marketplace>`.
-When the marketplace revision advances, this also refreshes its configured installed plugins while preserving their enabled state.
+Follow the [Codex update procedure](../../../docs/harness/codex.md#update).
 
-For a local marketplace, update the authorized checkout and refresh the installed copy through a supported client control.
-Local installations use cached copies rather than live source files.
-For an already-enabled plugin, `codex plugin add <plugin>@<marketplace>` reinstalls that copy.
-This command enables the plugin, so use it for a disabled plugin only when the user authorizes enabling it.
-If the available client cannot refresh a disabled local installation while preserving its state, report that limitation without changing the state.
-
+Use the host's reload mechanism or a fresh session to verify activation when available.
+For other hosts, use their supported update mechanism and report any missing capability that affects the requested result.
 Read back the installed version and enabled state after either path.
 Check the installed files when an unchanged version cannot distinguish old and new content.
 Opening the plugin browser alone does not establish that cached files refreshed.

@@ -4,9 +4,9 @@ import { fileURLToPath } from "node:url";
 
 import yamlParser from "markdownlint-cli2/parsers/yaml";
 
-import snapshots from "../.github/action-inputs.json" with { type: "json" };
+import snapshots from "../../.github/action-inputs.json" with { type: "json" };
 
-const root = fileURLToPath(new URL("../", import.meta.url));
+const root = fileURLToPath(new URL("../../", import.meta.url));
 const directory = path.join(root, ".github/workflows");
 const commitPattern = /^[0-9a-f]{40}$/u;
 const actions = new Map(

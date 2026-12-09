@@ -1,5 +1,8 @@
 version: "3"
 
+env:
+  CGO_ENABLED: "0"
+
 tasks:
   check:shfmt:
     cmds:

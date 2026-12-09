@@ -16,7 +16,7 @@ if (
       !(
         file.endsWith(".cjs") ||
         file.endsWith(".mjs") ||
-        (file.startsWith("scripts/") && file.endsWith(".js"))
+        (file.startsWith("test/validation/") && file.endsWith(".js"))
       ) ||
       typeof reason !== "string" ||
       reason.trim() === ""
@@ -38,14 +38,14 @@ const files = execFileSync(
     "--",
     "*.cjs",
     "*.mjs",
-    "scripts/*.js"
+    "test/validation/*.js"
   ],
   { encoding: "utf-8" }
 );
 for (const file of new Set(files.split("\0"))) {
   if (file !== "" && !Object.hasOwn(allowlist, file)) {
     process.stderr.write(
-      `${JSON.stringify(file)}: use a TypeScript script or record the reason in scripts/typescript-script-allowlist.json.\n`
+      `${JSON.stringify(file)}: use a TypeScript script or record the reason in test/validation/typescript-script-allowlist.json.\n`
     );
     process.exitCode = 1;
   }

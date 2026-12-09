@@ -17,5 +17,5 @@
     "typescript": "catalog:",
     "ultracite": "catalog:"
   },
-  "packageManager": "pnpm@12.21.0"
+  "packageManager": "pnpm@12.28.0"
 }

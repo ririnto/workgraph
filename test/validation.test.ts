@@ -12,8 +12,8 @@ import { test } from "node:test";
 import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { validateIssueFormContent } from "../scripts/issue-forms.ts";
-import { validatePluginVersions } from "../scripts/plugin-version.ts";
+import { validateIssueFormContent } from "../test/validation/issue-forms.ts";
+import { validatePluginVersions } from "../test/validation/plugin-version.ts";
 import {
   assertCommand,
   copyRepositoryFiles,
@@ -49,11 +49,11 @@ const copyValidation = (t: TestContext, script: string) => {
 };
 
 const runValidation = (root: string, filename: string) =>
-  runNode([path.join(root, "scripts", filename)]);
+  runNode([path.join(root, "test/validation", filename)]);
 
 await test("workflow input defaults report equal literals only for approved action references", (t) => {
-  const root = copyValidation(t, "scripts/check-workflow-inputs.ts");
-  const workflow = ".github/workflows/check.yml";
+  const root = copyValidation(t, "test/validation/check-workflow-inputs.ts");
+  const workflow = ".github/workflows/check.yaml";
   mkdirSync(path.dirname(path.join(root, workflow)), { recursive: true });
   mkdirSync(path.join(root, ".git"));
   copyRepositoryFiles(root, [
@@ -145,7 +145,7 @@ await test("workflow input defaults report equal literals only for approved acti
   }
 });
 
-const issueFormScript = "scripts/issue-forms.ts";
+const issueFormScript = "test/validation/issue-forms.ts";
 const issueTemplates = ".github/ISSUE_TEMPLATE";
 const pluginPackageSuccess =
   "Validated four native manifests, release versions, bundled paths, and three marketplace catalogs.\n";
@@ -301,7 +301,7 @@ const copyPluginPackage = (t: TestContext): string => {
     "hooks/codex-hooks.json",
     "hooks/claude-hooks.json",
     "hooks/skills-only.json",
-    "scripts/plugin-version.ts"
+    "test/validation/plugin-version.ts"
   ]);
   mkdirSync(path.join(root, "skills/example"), { recursive: true });
   writeFileSync(
@@ -544,7 +544,7 @@ await test(
             }
             assertCommand(
               await runNodeAsync([
-                path.join(root, "scripts/plugin-version.ts")
+                path.join(root, "test/validation/plugin-version.ts")
               ]),
               diagnostic ? "" : pluginPackageSuccess,
               diagnostic
@@ -606,7 +606,7 @@ await test("validation entrypoints execute from unrelated directories through re
     ["plugin-version.ts", pluginPackageSuccess]
   ]) {
     const source = fileURLToPath(
-      new URL(`../scripts/${filename}`, import.meta.url)
+      new URL(`../test/validation/${filename}`, import.meta.url)
     );
     const alias = path.join(root, filename);
     symlinkSync(source, alias, "file");

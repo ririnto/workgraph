@@ -10,8 +10,3 @@ Bound concurrent builds and checks on shared machines to available CPU and memor
 ## Resource cleanup
 
 Before retiring sessions, worktrees, recovery copies, caches, or Worktree Artifact connections, read [Codex Scoped Cleanup](../../codex-scoped-cleanup/SKILL.md) unless fully loaded.
-
-## Model selection
-
-Choose a supported model for the required capability and effort for the depth of investigation.
-Choose a higher tier directly when likely failure and retry costs outweigh lower-tier per-call savings.

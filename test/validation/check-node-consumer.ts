@@ -3,7 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { assertSource, consumerCommand } from "../test/fixtures/consumer.ts";
+import { assertSource, consumerCommand } from "../fixtures/consumer.ts";
 
 const assets = path.resolve("skills/development/assets");
 const consumer = mkdtempSync(path.join(tmpdir(), "workgraph-node-consumer-"));
@@ -20,7 +20,6 @@ const checkLint = (): unknown => {
 try {
   for (const entry of [
     "oxfmt.config.ts",
-    "oxlint.config.ts",
     "package.json",
     "pnpm-lock.yaml",
     "pnpm-workspace.yaml",
@@ -32,6 +31,10 @@ try {
       recursive: true
     });
   }
+  cpSync(
+    path.join(assets, "nodejs", "oxlint.config.sample.ts"),
+    path.join(consumer, "oxlint.config.ts")
+  );
   run(["install", "--frozen-lockfile"]);
   const bodyComments = path.join(consumer, "src/body-comments.ts");
   const validBody = `const addLabel = (labels: string[]): number => {
