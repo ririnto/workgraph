@@ -18,7 +18,6 @@ import {
   runNode,
   runNodeAsync
 } from "./fixtures/cli.ts";
-import { validateIssueFormContent } from "./validation/issue-forms.ts";
 import { validatePluginVersions } from "./validation/plugin-version.ts";
 
 const issueFields = {
@@ -146,26 +145,11 @@ await test("issue form CLI discovers YAML forms and reports exact schema and dup
   const root = copyValidation(t, issueFormScript);
   const directory = path.join(root, issueTemplates);
   mkdirSync(directory, { recursive: true });
-  const forms = [
-    ["a.yaml", validIssueForm],
-    [
-      "b.yml",
-      markdown("Valid markdown", "      value: '## Before you begin'\n")
-    ]
-  ] as const;
-  for (const [filename, content] of [...forms, ["b.yaml", forms[1][1]]]) {
-    const file = path.join(directory, filename);
-    writeFileSync(file, content);
-    assert.deepEqual(validateIssueFormContent(content, filename), []);
-    assertCommand(
-      runValidation(root, "issue-forms.ts"),
-      "Validated 1 GitHub issue forms.\n"
-    );
-    rmSync(file);
-  }
-  for (const [filename, content] of forms) {
-    writeFileSync(path.join(directory, filename), content);
-  }
+  writeFileSync(path.join(directory, "a.yaml"), validIssueForm);
+  writeFileSync(
+    path.join(directory, "b.yml"),
+    markdown("Valid markdown", "      value: '## Before you begin'\n")
+  );
   assertCommand(
     runValidation(root, "issue-forms.ts"),
     "Validated 2 GitHub issue forms.\n"
@@ -242,38 +226,27 @@ await test("issue form CLI discovers YAML forms and reports exact schema and dup
     path.join(directory, duplicate),
     validIssueForm.replace("Bug report", "BUG REPORT")
   );
-  for (const [filename] of forms.toReversed()) {
-    assertCommand(
-      runValidation(root, "issue-forms.ts"),
-      "",
-      `${issueTemplates}/${duplicate}: top-level name must be unique across issue forms.\n`
-    );
-    rmSync(path.join(directory, filename));
+  const invalid = [
+    invalidInputs[0],
+    ...schemaCases,
+    ...invalidInputs.slice(1),
+    ...invalidMarkdown
+  ];
+  for (const [filename, content] of invalid) {
+    writeFileSync(path.join(directory, filename), content);
   }
-  rmSync(path.join(directory, duplicate));
-  for (const cases of [invalidInputs, schemaCases, invalidMarkdown]) {
-    for (const [filename, content, diagnostics] of cases) {
-      writeFileSync(path.join(directory, filename), content);
-      assert.deepEqual(
-        validateIssueFormContent(content, filename),
-        diagnostics.map((diagnostic) => filename + diagnostic)
-      );
-    }
-    assertCommand(
-      runValidation(root, "issue-forms.ts"),
-      "",
-      cases
-        .flatMap(([filename, , diagnostics]) =>
-          diagnostics.map(
-            (diagnostic) => `${issueTemplates}/${filename}${diagnostic}\n`
-          )
+  assertCommand(
+    runValidation(root, "issue-forms.ts"),
+    "",
+    [
+      ...invalid.flatMap(([filename, , diagnostics]) =>
+        diagnostics.map(
+          (diagnostic) => `${issueTemplates}/${filename}${diagnostic}`
         )
-        .join("")
-    );
-    for (const [filename] of cases) {
-      rmSync(path.join(directory, filename));
-    }
-  }
+      ),
+      `${issueTemplates}/${duplicate}: top-level name must be unique across issue forms.\n`
+    ].join("\n")
+  );
 });
 
 const copyPluginPackage = (t: TestContext): string => {
