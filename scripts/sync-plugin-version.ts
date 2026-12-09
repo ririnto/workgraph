@@ -33,11 +33,12 @@ try {
       if (!isObject(data)) {
         throw new Error(`${filename} must be a JSON object.`);
       }
-      const entries: unknown[] = manifests.has(filename)
-        ? [data]
-        : Array.isArray(data.plugins)
-          ? data.plugins
-          : [];
+      let entries: unknown[] = [];
+      if (manifests.has(filename)) {
+        entries = [data];
+      } else if (Array.isArray(data.plugins)) {
+        entries = data.plugins;
+      }
       const targets = entries.filter(
         (entry) => isObject(entry) && entry.name === "workgraph"
       );

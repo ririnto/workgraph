@@ -58,7 +58,7 @@ jobs:
           trap 'rm -r .type-probe; rm -f workgraph-type-probe.js workgraph-type-probe.ts' EXIT
           printf 'export const tsProbe: number = "string";\n' > workgraph-type-probe.ts
           printf 'export const hiddenProbe: number = "string";\n' > .type-probe/hidden.ts
-          printf 'export const jsProbe = /** @type {number} */ (true);\n' > workgraph-type-probe.js
+          printf '/** @type {number} */\nexport const jsProbe = true;\n' > workgraph-type-probe.js
           tsc_status=0
           oxlint_status=0
           pnpm exec tsc --noEmit --pretty false || tsc_status=$?

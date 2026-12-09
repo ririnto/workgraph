@@ -11,6 +11,8 @@ This page records decisions those files do not explain.
 | Comments | `comments/no-body-comments` runs with its module-scope option to check loose comments across source files, while comment usefulness remains a review decision. |
 | Test spacing | `test-style/no-blank-lines-in-functions` and `test-style-spacing/sibling-test-spacing` recognize `node:test` imports and registrations. |
 | Trailing commas | Oxfmt sets `trailingComma` to `none` for this repository. |
+| Type checks | `tsc` owns compiler diagnostics. Oxlint uses type information for lint rules without repeating compiler diagnostics. |
+
 ## Dependency audit
 
 The root `check:production-audit` contacts the pnpm registry and checks only production dependencies.

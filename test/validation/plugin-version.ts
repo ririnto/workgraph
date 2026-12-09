@@ -290,18 +290,9 @@ const run = () => {
   ];
   const packageManifest = readManifest(root, "package.json");
   const marketplaces: [string, Record<string, unknown>][] = [
-    [
-      "Claude marketplace",
-      readManifest(root, marketplacePaths.claude)
-    ],
-    [
-      "OpenAI marketplace",
-      readManifest(root, marketplacePaths.openai)
-    ],
-    [
-      "Cursor marketplace",
-      readManifest(root, marketplacePaths.cursor)
-    ]
+    ["Claude marketplace", readManifest(root, marketplacePaths.claude)],
+    ["OpenAI marketplace", readManifest(root, marketplacePaths.openai)],
+    ["Cursor marketplace", readManifest(root, marketplacePaths.cursor)]
   ];
   validatePluginVersions(
     codex.version,

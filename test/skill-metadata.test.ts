@@ -205,7 +205,9 @@ await test("skill metadata rejects malformed frontmatter and empty bodies", () =
   }
   check(skill(undefined, " \n\t"), "skill body must contain text.");
   check(
-    skill(`name: &name ${sample}\ndescription: Task.\n${disabled}\nmetadata:\n  short: *name`)
+    skill(
+      `name: &name ${sample}\ndescription: Task.\n${disabled}\nmetadata:\n  short: *name`
+    )
   );
 });
 

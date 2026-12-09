@@ -321,7 +321,10 @@ await test("release sync updates only plugin versions and rejects invalid dates"
     "",
     "Workgraph plugin version must contain a valid date.\n"
   );
-  assert.deepEqual(files.map((file) => readFileSync(file, "utf-8")), initial);
+  assert.deepEqual(
+    files.map((file) => readFileSync(file, "utf-8")),
+    initial
+  );
   const version = "2096.12.10-2";
   assertCommand(
     runNode([path.join(root, command), version]),
@@ -336,10 +339,7 @@ await test("release sync updates only plugin versions and rejects invalid dates"
       )
     )
   );
-  assertCommand(
-    runValidation(root, "plugin-version.ts"),
-    pluginPackageSuccess
-  );
+  assertCommand(runValidation(root, "plugin-version.ts"), pluginPackageSuccess);
 });
 
 const validateAcrossHosts = (version: unknown, claude = version) => {
