@@ -11,8 +11,6 @@ import { test } from "node:test";
 import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { validateIssueFormContent } from "./validation/issue-forms.ts";
-import { validatePluginVersions } from "./validation/plugin-version.ts";
 import {
   assertCommand,
   copyRepositoryFiles,
@@ -20,6 +18,8 @@ import {
   runNode,
   runNodeAsync
 } from "./fixtures/cli.ts";
+import { validateIssueFormContent } from "./validation/issue-forms.ts";
+import { validatePluginVersions } from "./validation/plugin-version.ts";
 
 const issueFields = {
   Problem: "Describe the defect and its effect.",

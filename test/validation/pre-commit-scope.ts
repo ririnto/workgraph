@@ -1,5 +1,4 @@
-import { spawn, spawnSync } from "node:child_process";
-import { once } from "node:events";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 
 /**
@@ -20,12 +19,6 @@ const run = (command: string, args: string[], capture = false): string => {
     process.exit(result.status ?? 1);
   }
   return result.stdout ?? "";
-};
-
-const runParallel = async (command: string, args: string[]) => {
-  const child = spawn(command, args, { stdio: "inherit" });
-  await once(child, "close");
-  return child.exitCode ?? 1;
 };
 
 const routes = [
@@ -104,6 +97,30 @@ const routes = [
   },
   {
     patterns: [
+      ".github/ISSUE_TEMPLATE/**",
+      ".github/workflows/**",
+      ".github/action-inputs.json",
+      "**/plugin.json",
+      "**/marketplace.json",
+      "hooks/*.json",
+      "package.json",
+      "pnpm-*.yaml",
+      "test/validation/{check-workflow-inputs,issue-forms,plugin-version}.ts",
+      "test/{fixtures/cli,validation.test}.ts"
+    ],
+    tests: ["test/validation.test.ts"]
+  },
+  {
+    patterns: [
+      "**/*.{yaml,yml}",
+      "**/package.json",
+      "test/validation/{check-catalog-versions,check-yaml-extensions,yaml-extension-allowlist}.*",
+      "test/{conventions.test,fixtures/cli}.ts"
+    ],
+    tests: ["test/conventions.test.ts"]
+  },
+  {
+    patterns: [
       "plugins/**",
       "rules/**",
       "test/validation/pre-commit-scope.ts",
@@ -144,7 +161,7 @@ const selectChecks = (staged: readonly string[]) => {
     "check:catalog",
     "check:yaml"
   ];
-  const testSelectors = ["test/validation.test.ts"];
+  const testSelectors: string[] = [];
   for (const { patterns, check, tests } of routes) {
     if (
       (stagedPackage && check !== undefined) ||
@@ -172,23 +189,7 @@ const staged = run(
   .split("\0")
   .filter(Boolean);
 const { checks, testSelectors } = selectChecks(staged);
-const checkArgs = ["exec", "run-p", ...checks];
-const testArgs = ["--test", ...testSelectors];
-if (staged.length === 0) {
-  const results = await Promise.allSettled([
-    runParallel("pnpm", checkArgs),
-    runParallel(process.execPath, testArgs)
-  ]);
-  for (const result of results) {
-    if (result.status === "rejected") {
-      throw result.reason;
-    }
-    if (result.value !== 0) {
-      process.exitCode = result.value;
-      break;
-    }
-  }
-} else {
-  run("pnpm", checkArgs);
-  run(process.execPath, testArgs);
+run("pnpm", ["exec", "run-p", ...checks]);
+if (testSelectors.length > 0) {
+  run(process.execPath, ["--test", ...testSelectors]);
 }

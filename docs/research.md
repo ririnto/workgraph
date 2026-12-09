@@ -1096,7 +1096,7 @@ The root maintains compatible lint versions, a common check and fix surface, Mar
 Ultracite supplies the Oxlint source-lint preset and Oxfmt formatting defaults.
 `oxlint.config.ts` uses `tsdoc/require-export-tsdoc` in `format-only` mode for existing documentation on TypeScript exports.
 Export syntax alone does not establish a public API documentation requirement.
-See [Validation And Tooling](design.md#validation-and-tooling) for the configured checks and their policy boundary.
+See the [contributor checks](../AGENTS.md#build-and-checks) for the configured commands.
 Workgraph also maintains its Markdown sentence and table-separator rules.
 Copied rules retain their upstream license and run through the repository's existing lint owners.
 The original adoption moved dependency versions into the pnpm catalog and retained the patched `smol-toml` override.

@@ -1,10 +1,7 @@
 # Verification map
 
 Use this map to find the implementation and verification evidence for a Workgraph behavior.
-Use `pnpm check` when a change spans multiple validation areas.
-Run a focused command when only one listed area changes.
-
-For native observations, choose a case below and use the [evaluation command](../README.md#development).
+See [contributor checks](../AGENTS.md#build-and-checks) for setup and gate selection.
 
 | User-visible behavior | Owning path | Check | Evidence and limits |
 | --- | --- | --- | --- |
@@ -30,11 +27,30 @@ These checks exercise repository source and registered commands, not native host
 Installed-host activation, interactive invocation menus, and model adherence require direct host-session evidence.
 Do not report those outcomes as verified from passing repository checks.
 
+## CI timing
+
+The Check workflow reports the wall time of `pnpm check`, excluding runner setup, dependency installation, and the separate Claude package check.
+Use the workflow's `measure` input to run five prepared samples after the normal gate on the same Linux runner.
+Each sample runs the complete gate and reports its wall time.
+The prepared budget is a median of 30 seconds.
+Compare runner image, cache state, sample range, and pass results before claiming an improvement.
+Cold execution time remains visible in the first result and is not judged against the prepared budget.
+
 ## Native evaluation cases
 
-Select the scenario affected by the change.
-Each case defaults to one run.
-Repeat a selected case when comparing behavior across runs.
+For a change that needs native behavioral evidence, select the case that exercises the affected decision and enable the tools it uses.
+Run it from a trusted checkout and inspect actual tool results before claiming completion.
+Evaluation relocates `HOME` into its sandbox, which can break home-dependent Node version-manager shims.
+Prepend the resolved Node binary directory to `PATH` for the evaluator and its isolated runs.
+
+```sh
+PATH="$(dirname "$(node -p process.execPath)"):$PATH" claude plugin eval ./ --case development-natural-trigger --runs 1 --ablation none --keep-temp --no-publish --output-dir ../workgraph-eval-results
+```
+
+One run checks invocation and the observed outcome.
+Use `--runs 2` or more on the selected case when assessing repeatability or comparing instruction changes.
+Report individual outcomes, including failures and incomplete runs.
+Keep source-check results separate from measured behavioral evidence.
 
 | Host path | Case | Evidence |
 | --- | --- | --- |

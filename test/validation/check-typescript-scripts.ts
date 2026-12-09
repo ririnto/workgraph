@@ -16,7 +16,9 @@ if (
       !(
         file.endsWith(".cjs") ||
         file.endsWith(".mjs") ||
-        (file.startsWith("test/validation/") && file.endsWith(".js"))
+        ((file.startsWith("test/validation/") ||
+          file.startsWith("test/consumer/")) &&
+          file.endsWith(".js"))
       ) ||
       typeof reason !== "string" ||
       reason.trim() === ""
@@ -38,7 +40,8 @@ const files = execFileSync(
     "--",
     "*.cjs",
     "*.mjs",
-    "test/validation/*.js"
+    "test/validation/*.js",
+    "test/consumer/*.js"
   ],
   { encoding: "utf-8" }
 );

@@ -8,6 +8,10 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      measure:
+        description: Measure five prepared runs after the normal check
+        type: boolean
 
 permissions:
   contents: read
@@ -36,7 +40,26 @@ jobs:
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v6
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check
+      - name: Run pnpm check
+        run: |
+          started=$(date +%s%3N)
+          status=0
+          pnpm check || status=$?
+          elapsed=$(($(date +%s%3N) - started))
+          printf 'Initial `pnpm check`: **%s ms**, exit **%s**.\n\n' "$elapsed" "$status" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - name: Measure prepared validation
+        if: inputs.measure
+        run: |
+          samples=()
+          for _ in {1..5}; do
+            started=$(date +%s%3N)
+            pnpm check
+            samples+=("$(($(date +%s%3N) - started))")
+          done
+          mapfile -t sorted < <(printf '%s\n' "${samples[@]}" | sort -n)
+          printf 'Prepared `pnpm check` samples (ms): %s. Median: **%s ms** (budget: **30000 ms**).\n' "${samples[*]}" "${sorted[2]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "${sorted[2]}" -le 30000
       - name: Validate Claude plugin package and manifest
         run: pnpm check:claude
   macos:

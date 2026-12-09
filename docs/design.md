@@ -7,10 +7,10 @@ Start with the [README](../README.md) and use the adapter for your host when set
 
 | Source | Audience | Responsibility |
 | --- | --- | --- |
-| Auto-injected repository guidance | Contributors | Contributors follow repository conventions, validation, and publication requirements. |
+| [AGENTS.md](../AGENTS.md) | Contributors | Contributors follow repository conventions, validation, and publication requirements. |
 | `docs/reviews.md` | Workgraph contributors | Contributors follow the scoped Workgraph pull-request review policy. |
 | `CONTRIBUTING.md` | Contributors | Contributors follow issue, commit, and pull request formats. |
-| `README.md` | Plugin users | Users find installation, task routing, invocation, errors, development, and release guidance here. |
+| `README.md` | Plugin users | Users find installation, invocation, errors, and release guidance here. |
 | `docs/harness/claude-code.md` | Claude Code users | Users follow this adapter for installation, loading formats, manual invocation, updates, and host evidence limits. |
 | `docs/harness/codex.md` | Codex users | Users follow this adapter for supported activation, loading formats, manual invocation, updates, and host evidence limits. |
 | `docs/harness/copilot.md` | Copilot users | Users follow this adapter for marketplace installation and shared skills across supported surfaces. |
@@ -115,13 +115,6 @@ The bundled skill replaces the standalone user-level copy without repeating the 
 Keep host mechanics in the host's tool descriptions.
 Retain task procedures and acceptance gates that the host does not supply.
 The [host comparison](research.md#host-instruction-comparison) records the reviewed version and evidence limits.
-
-## Skill and validation layout
-
-Each skill folder follows the Agent Skills layout with `SKILL.md`, optional `references/`, `scripts/`, and `assets/`.
-Repository validation lives in `test/validation/` and uses `check:*` scripts.
-A skill's `scripts/` directory holds only that skill's procedure.
-Validation checks are read-only, and fixes stay in separate `fix:*` scripts.
 
 ## Package for each host
 
@@ -273,43 +266,4 @@ Keep one injector and one configuration per host, without runtime host detection
 
 ## Verify delivery and behavior
 
-The [verification map](verification-map.md) connects maintained Workgraph behavior to its current commands and evidence boundaries.
-Use existing pnpm gates instead of adding a second verification CLI.
-Keep source delivery, installed host activation, interactive invocation, and model adherence as separate claims.
-
-Development owns correction priorities and architecture boundaries, while Main and Delivery retain acceptance, review, and publication authority.
-Existing host tools handle event-triggered work within the authorized graph.
-This design adds no scheduler, telemetry service, or runtime dependency.
-
-`hooks/inject-context.test.ts` uses Node's test runner and child processes to check the real command.
-It compares the complete output with the selected source files, loaded source paths, and host reference selection rather than asserting document prose.
-It covers invalid arguments, role and reference file errors, invalid frontmatter, and empty selected content with exact diagnostics.
-It removes every other skill and the unselected host reference to show that startup depends only on the selected files.
-It executes the registered shell commands from a path with spaces and an unrelated working directory.
-The configured-command tests select each host's hook configuration through its relocated native manifest and use the shared skills directory.
-It checks Claude's inline limit with complete instructions, long plugin paths, and LF or CRLF line endings.
-Each test removes its disposable plugin copies.
-
-The skill metadata gate parses names, descriptions, optional fields, and invocation controls through the existing YAML parser.
-It preserves host extensions while enforcing portable field types, character limits, directory identity, and nonempty bodies.
-Discovery follows linked skill directories within the plugin and validates metadata against each discovered directory name.
-The standalone gate rejects paths that resolve outside the plugin before reading their skill contents.
-The Markdown gate checks bundled reference links, and no test scans or asserts document prose.
-Neither structural check judges model behavior.
-They establish the source and delivery contract without exercising Claude Code's interactive slash-command menu.
-Plugin validation checks configuration rather than model behavior.
-Use the validation commands and prose review requirements from the auto-injected repository guidance.
-Workgraph's scoped contributor review policy lives in [docs/reviews.md](reviews.md).
-
-Behavioral evaluation requires a host run with the changed plugin loaded.
-The [native cases](verification-map.md#native-evaluation-cases) exercise direct skill use and a background Agent handoff.
-Completion graders inspect actual traces rather than relying on final claims.
-Retained local traces let maintainers distinguish completed command and worker outcomes from reported acceptance.
-Record which model, host, and loaded plugin produced the result.
-Do not infer model adherence from a passing hook test or a shorter prompt.
-
-## Validation and tooling
-
-The effective gates live in the `package.json` scripts and their configuration.
-See [lint decisions](lint-standards.md) for choices those files do not show.
-The [verification map](verification-map.md) connects behavior to checks and evidence limits.
+The [verification map](verification-map.md) owns commands and evidence limits for source delivery and native behavior.
