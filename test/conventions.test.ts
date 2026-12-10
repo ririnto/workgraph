@@ -146,3 +146,45 @@ await test("lint ownership checks Markdownlint modules resolved by Node", (t) =>
   writeFixtureFiles(cwd, { [rules]: "module.exports = [{ names: ['one'] }];" });
   assertCommand(runNode([script], cwd), "");
 });
+
+await test("lint ownership checks plugins registered only in Oxlint overrides", (t) => {
+  const cwd = fixtureDirectory(t, "workgraph lint overrides ");
+  const plugin = "plugins/combined.mjs";
+  const first = "first: { create() { return {}; } }";
+  writeFixtureFiles(cwd, {
+    ".markdownlint-cli2.jsonc": "{}",
+    [plugin]: `export default { rules: { ${first}, second: { create() { return {}; } } } };`
+  });
+  const script = fileURLToPath(
+    new URL("validation/check-lint-rule-ownership.ts", import.meta.url)
+  );
+  for (const config of [
+    { overrides: [{ files: ["*.ts"], jsPlugins: [`./${plugin}`] }] },
+    {
+      extends: [
+        {
+          extends: [
+            {
+              overrides: [
+                { files: ["*.ts"], jsPlugins: [path.join(cwd, plugin)] }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]) {
+    writeFixtureFiles(cwd, {
+      "oxlint.config.ts": `export default ${JSON.stringify(config)};`
+    });
+    assertCommand(
+      runNode([script], cwd),
+      "",
+      `${plugin}: jsPlugins must provide one rule per local file (found 2).\n`
+    );
+  }
+  writeFixtureFiles(cwd, {
+    [plugin]: `export default { rules: { ${first} } };`
+  });
+  assertCommand(runNode([script], cwd), "");
+});

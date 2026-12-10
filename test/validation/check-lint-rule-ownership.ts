@@ -54,6 +54,37 @@ const resolveLocalModule = (
   return { relative, url: key === "customRules" ? url : pathToFileURL(file) };
 };
 
+const configEntries = (config: unknown, key: string): unknown[] => {
+  if (typeof config !== "object" || config === null) {
+    throw new TypeError(`Expected a configuration object for ${key}.`);
+  }
+  const configured: unknown =
+    (Object.hasOwn(config, key) ? Reflect.get(config, key) : null) ?? [];
+  if (!Array.isArray(configured)) {
+    throw new TypeError(`${key} must be an array.`);
+  }
+  return configured;
+};
+
+const oxlintPlugins = (
+  config: unknown,
+  seen = new Set<unknown>()
+): unknown[] => {
+  if (seen.has(config)) {
+    return [];
+  }
+  seen.add(config);
+  return [
+    ...configEntries(config, "jsPlugins"),
+    ...configEntries(config, "overrides").flatMap((override) =>
+      configEntries(override, "jsPlugins")
+    ),
+    ...configEntries(config, "extends").flatMap((extended) =>
+      oxlintPlugins(extended, seen)
+    )
+  ];
+};
+
 const checks = [
   [
     "customRules",
@@ -67,22 +98,11 @@ const checks = [
 
 const results = await Promise.all(
   checks.flatMap(([key, config]) => {
-    if (typeof config !== "object" || config === null) {
-      throw new TypeError(`Expected a configuration object for ${key}.`);
-    }
-    const configured: unknown =
-      Object.getOwnPropertyDescriptor(config, key)?.value ?? [];
-    if (!Array.isArray(configured)) {
-      throw new TypeError(`${key} must be an array.`);
-    }
-    const modulePaths: unknown =
-      key === "customRules"
-        ? (Object.getOwnPropertyDescriptor(config, "modulePaths")?.value ?? [])
-        : [];
-    if (
-      !Array.isArray(modulePaths) ||
-      !modulePaths.every((dir) => typeof dir === "string")
-    ) {
+    const configured =
+      key === "jsPlugins" ? oxlintPlugins(config) : configEntries(config, key);
+    const modulePaths =
+      key === "customRules" ? configEntries(config, "modulePaths") : [];
+    if (!modulePaths.every((dir) => typeof dir === "string")) {
       throw new TypeError("modulePaths must be an array of strings.");
     }
     const dirs = [
@@ -91,7 +111,7 @@ const results = await Promise.all(
         path.resolve(root, markdownlintHelpers.expandTildePath(dir, os))
       )
     ];
-    return (configured as unknown[]).map(async (entry) => {
+    return configured.map(async (entry) => {
       const specifier =
         key === "jsPlugins" &&
         typeof entry === "object" &&
