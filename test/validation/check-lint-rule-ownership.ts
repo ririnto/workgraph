@@ -1,23 +1,68 @@
 import { readFileSync, realpathSync, statSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { resolveModule } from "markdownlint-cli2/markdownlint";
+import markdownlintHelpers from "markdownlint-cli2/markdownlint/helpers";
 import parseJsonc from "markdownlint-cli2/parsers/jsonc";
 
-const loadDefault = async (file: string): Promise<unknown> => {
-  const module: unknown = await import(pathToFileURL(file).href);
+const loadDefault = async (url: URL): Promise<unknown> => {
+  const module: unknown = await import(url.href);
   return typeof module === "object" && module !== null && "default" in module
     ? module.default
     : undefined;
 };
 
 const root = realpathSync(process.cwd());
+const resolveMarkdownlintModule = (specifier: string, dirs: string[]) => {
+  const id = markdownlintHelpers.expandTildePath(specifier, os);
+  try {
+    return pathToFileURL(resolveModule(id, dirs));
+  } catch {
+    return !path.isAbsolute(id) && URL.canParse(id)
+      ? new URL(id)
+      : pathToFileURL(path.resolve(root, id));
+  }
+};
+
+const resolveLocalModule = (
+  key: "customRules" | "jsPlugins",
+  specifier: string,
+  dirs: string[]
+) => {
+  const url =
+    key === "customRules"
+      ? resolveMarkdownlintModule(specifier, dirs)
+      : pathToFileURL(path.resolve(root, specifier));
+  if (url.protocol !== "file:") {
+    return null;
+  }
+  const candidate = fileURLToPath(url);
+  if (statSync(candidate, { throwIfNoEntry: false })?.isFile() !== true) {
+    return null;
+  }
+  const file = realpathSync(candidate);
+  const relative = path.relative(root, file);
+  if (
+    relative.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(relative) ||
+    relative.split(path.sep).includes("node_modules")
+  ) {
+    return null;
+  }
+  return { relative, url: key === "customRules" ? url : pathToFileURL(file) };
+};
+
 const checks = [
   [
     "customRules",
     parseJsonc(readFileSync(".markdownlint-cli2.jsonc", "utf-8"))
   ],
-  ["jsPlugins", await loadDefault(path.join(root, "oxlint.config.ts"))]
+  [
+    "jsPlugins",
+    await loadDefault(pathToFileURL(path.join(root, "oxlint.config.ts")))
+  ]
 ] as const;
 
 const results = await Promise.all(
@@ -30,6 +75,22 @@ const results = await Promise.all(
     if (!Array.isArray(configured)) {
       throw new TypeError(`${key} must be an array.`);
     }
+    const modulePaths: unknown =
+      key === "customRules"
+        ? (Object.getOwnPropertyDescriptor(config, "modulePaths")?.value ?? [])
+        : [];
+    if (
+      !Array.isArray(modulePaths) ||
+      !modulePaths.every((dir) => typeof dir === "string")
+    ) {
+      throw new TypeError("modulePaths must be an array of strings.");
+    }
+    const dirs = [
+      root,
+      ...modulePaths.map((dir) =>
+        path.resolve(root, markdownlintHelpers.expandTildePath(dir, os))
+      )
+    ];
     return (configured as unknown[]).map(async (entry) => {
       const specifier =
         key === "jsPlugins" &&
@@ -41,20 +102,11 @@ const results = await Promise.all(
       if (typeof specifier !== "string") {
         return null;
       }
-      const candidate = path.resolve(root, specifier);
-      if (statSync(candidate, { throwIfNoEntry: false })?.isFile() !== true) {
+      const local = resolveLocalModule(key, specifier, dirs);
+      if (local === null) {
         return null;
       }
-      const file = realpathSync(candidate);
-      const relative = path.relative(root, file);
-      if (
-        relative.startsWith(`..${path.sep}`) ||
-        path.isAbsolute(relative) ||
-        relative.split(path.sep).includes("node_modules")
-      ) {
-        return null;
-      }
-      const loaded = await loadDefault(file);
+      const loaded = await loadDefault(local.url);
       let count = 0;
       if (typeof loaded === "object" && loaded !== null) {
         if (key === "customRules") {
@@ -69,7 +121,7 @@ const results = await Promise.all(
       }
       return count === 1
         ? null
-        : `${relative}: ${key} must provide one rule per local file (found ${count}).`;
+        : `${local.relative}: ${key} must provide one rule per local file (found ${count}).`;
     });
   })
 );

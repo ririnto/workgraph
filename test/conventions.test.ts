@@ -122,3 +122,27 @@ await test("local lint modules provide one rule per configured file", (t) => {
   });
   assertCommand(runNode([script], cwd), "");
 });
+
+await test("lint ownership checks Markdownlint modules resolved by Node", (t) => {
+  const cwd = fixtureDirectory(t, "workgraph lint resolution ");
+  const rules = "rule search/combined/rules.cjs";
+  writeFixtureFiles(cwd, {
+    ".markdownlint-cli2.jsonc": `{
+      "customRules": ["./combined"],
+      "modulePaths": ["rule search"]
+    }`,
+    "oxlint.config.ts": "export default {};",
+    "rule search/combined/package.json": '{"main":"rules.cjs"}',
+    [rules]: "module.exports = [{ names: ['one'] }, { names: ['two'] }];"
+  });
+  const script = fileURLToPath(
+    new URL("validation/check-lint-rule-ownership.ts", import.meta.url)
+  );
+  assertCommand(
+    runNode([script], cwd),
+    "",
+    `${rules}: customRules must provide one rule per local file (found 2).\n`
+  );
+  writeFixtureFiles(cwd, { [rules]: "module.exports = [{ names: ['one'] }];" });
+  assertCommand(runNode([script], cwd), "");
+});
