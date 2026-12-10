@@ -1,8 +1,15 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { runNode } from "./fixtures/cli.ts";
+import {
+  assertCommand,
+  fixtureDirectory,
+  runNode,
+  writeFixtureFiles
+} from "./fixtures/cli.ts";
 import { validateCatalogVersions } from "./validation/check-catalog-versions.ts";
 import { validateYamlExtensions } from "./validation/check-yaml-extensions.ts";
 
@@ -62,10 +69,56 @@ await test("convention CLIs accept the checkout without changing it", () => {
   const before = status();
   for (const script of [
     "test/validation/check-yaml-extensions.ts",
-    "test/validation/check-catalog-versions.ts"
+    "test/validation/check-catalog-versions.ts",
+    "test/validation/check-lint-rule-ownership.ts"
   ]) {
     const result = runNode([script], root);
     assert.equal(result.status, 0, result.stderr);
   }
   assert.equal(status(), before);
+});
+
+await test("local lint modules provide one rule per configured file", (t) => {
+  const cwd = fixtureDirectory(t, "workgraph lint ownership ");
+  const markdownConfig = `{
+    // Package rules are not owned here.
+    "customRules": ["rules/single.mjs", "rules/combined.mjs", "external-rules"],
+  }`;
+  const files = {
+    ".markdownlint-cli2.jsonc": markdownConfig,
+    "oxlint.config.ts": `export default { jsPlugins: [
+      "./plugins/single.mjs",
+      { name: "two", specifier: "./plugins/combined.mjs" },
+      "./plugins/empty.mjs",
+      "external-plugin"
+    ] };`,
+    "plugins/combined.mjs":
+      "export default { rules: { first: {}, second: {} } };",
+    "plugins/empty.mjs": "export default { rules: {} };",
+    "plugins/single.mjs": "export default { rules: { one: {} } };",
+    "rules/combined.mjs":
+      "export default [{ names: ['one', 'alias'] }, { names: ['two'] }];",
+    "rules/single.mjs": "export default { names: ['one', 'alias'] };"
+  };
+  writeFixtureFiles(cwd, files);
+  const script = fileURLToPath(
+    new URL("validation/check-lint-rule-ownership.ts", import.meta.url)
+  );
+  assertCommand(
+    runNode([script], cwd),
+    "",
+    "rules/combined.mjs: customRules must provide one rule per local file (found 2).\n" +
+      "plugins/combined.mjs: jsPlugins must provide one rule per local file (found 2).\n" +
+      "plugins/empty.mjs: jsPlugins must provide one rule per local file (found 0).\n"
+  );
+  assert.equal(
+    readFileSync(path.join(cwd, ".markdownlint-cli2.jsonc"), "utf-8"),
+    markdownConfig
+  );
+  writeFixtureFiles(cwd, {
+    "plugins/combined.mjs": files["plugins/single.mjs"],
+    "plugins/empty.mjs": files["plugins/single.mjs"],
+    "rules/combined.mjs": "export default [{ names: ['two'] }];"
+  });
+  assertCommand(runNode([script], cwd), "");
 });

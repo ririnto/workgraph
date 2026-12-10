@@ -1,7 +1,7 @@
 # Contributing
 
 Follow [sentence-per-line Markdown](skills/development/references/markdown.md#sentence-per-line-markdown) for maintained prose.
-Use [AGENTS.md](AGENTS.md) for setup, exact validation commands, repository layout, and conventions.
+Use [AGENTS.md](AGENTS.md) for setup, gate selection, and repository conventions.
 
 ## Documents
 
