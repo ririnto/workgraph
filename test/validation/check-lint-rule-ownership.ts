@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { resolveModule } from "markdownlint-cli2/markdownlint";
 import markdownlintHelpers from "markdownlint-cli2/markdownlint/helpers";
 import parseJsonc from "markdownlint-cli2/parsers/jsonc";
+import { ResolverFactory } from "oxc-resolver";
 
 const loadDefault = async (url: URL): Promise<unknown> => {
   const module: unknown = await import(url.href);
@@ -26,15 +27,8 @@ const resolveMarkdownlintModule = (specifier: string, dirs: string[]) => {
   }
 };
 
-const resolveLocalModule = (
-  key: "customRules" | "jsPlugins",
-  specifier: string,
-  dirs: string[]
-) => {
-  const url =
-    key === "customRules"
-      ? resolveMarkdownlintModule(specifier, dirs)
-      : pathToFileURL(path.resolve(root, specifier));
+const resolveLocalMarkdownlintModule = (specifier: string, dirs: string[]) => {
+  const url = resolveMarkdownlintModule(specifier, dirs);
   if (url.protocol !== "file:") {
     return null;
   }
@@ -51,7 +45,38 @@ const resolveLocalModule = (
   ) {
     return null;
   }
-  return { relative, url: key === "customRules" ? url : pathToFileURL(file) };
+  return { relative, url };
+};
+
+const oxlintResolver = new ResolverFactory({
+  conditionNames: ["module-sync", "node", "import"]
+});
+
+const resolveOxlintPlugin = (specifier: string) => {
+  const failure = {
+    error: `${JSON.stringify(specifier)}: jsPlugins could not resolve a repository file or an installed module; use an exact file path inside the checkout.`
+  };
+  try {
+    const { path: candidate } = oxlintResolver.sync(root, specifier);
+    if (
+      candidate === undefined ||
+      !path.isAbsolute(candidate) ||
+      statSync(candidate, { throwIfNoEntry: false })?.isFile() !== true
+    ) {
+      return failure;
+    }
+    const file = realpathSync(candidate);
+    if (file.split(path.sep).includes("node_modules")) {
+      return null;
+    }
+    const relative = path.relative(root, file);
+    if (relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+      return failure;
+    }
+    return { relative, url: pathToFileURL(file) };
+  } catch {
+    return failure;
+  }
 };
 
 const configEntries = (config: unknown, key: string): unknown[] => {
@@ -120,11 +145,19 @@ const results = await Promise.all(
           ? entry.specifier
           : entry;
       if (typeof specifier !== "string") {
-        return null;
+        return key === "jsPlugins"
+          ? "jsPlugins must name a module; use an exact file path inside the checkout."
+          : null;
       }
-      const local = resolveLocalModule(key, specifier, dirs);
+      const local =
+        key === "customRules"
+          ? resolveLocalMarkdownlintModule(specifier, dirs)
+          : resolveOxlintPlugin(specifier);
       if (local === null) {
         return null;
+      }
+      if ("error" in local) {
+        return local.error;
       }
       const loaded = await loadDefault(local.url);
       let count = 0;

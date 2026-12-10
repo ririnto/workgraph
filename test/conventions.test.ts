@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, symlinkSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import {
   assertCommand,
@@ -92,6 +92,9 @@ await test("local lint modules provide one rule per configured file", (t) => {
       "./plugins/empty.mjs",
       "external-plugin"
     ] };`,
+    "node_modules/external-plugin/package.json": '{"main":"index.cjs"}',
+    "node_modules/external-plugin/index.cjs":
+      "throw new Error('The gate must not load an installed plugin.');",
     "plugins/combined.mjs":
       "export default { rules: { first: {}, second: {} } };",
     "plugins/empty.mjs": "export default { rules: {} };",
@@ -187,4 +190,114 @@ await test("lint ownership checks plugins registered only in Oxlint overrides", 
     [plugin]: `export default { rules: { ${first} } };`
   });
   assertCommand(runNode([script], cwd), "");
+});
+
+await test("lint ownership classifies Oxlint plugin specifiers by their resolved file", (t) => {
+  const fixture = fixtureDirectory(t, "workgraph lint specifiers ");
+  const cwd = path.join(fixture, "checkout");
+  const combined = "plugins/combined.js";
+  const rules = "{ rules: { first: {}, second: {} } }";
+  const jsonChoice = "plugins/json-choice.cjs";
+  const nodeChoice = "plugins/native-choice.cjs";
+  const space = "plugins/with space.js";
+  writeFixtureFiles(cwd, {
+    ".markdownlint-cli2.jsonc": "{}",
+    "package.json": JSON.stringify({
+      name: "workgraph-ownership-fixture",
+      type: "module",
+      exports: { "./plugin": `./${combined}` },
+      imports: {
+        "#mapped-plugin": {
+          require: "@fixture/installed/plugin",
+          import: `./${combined}`
+        }
+      }
+    }),
+    "tsconfig.json": JSON.stringify({
+      compilerOptions: { paths: { "typed-plugin": [`./${combined}`] } }
+    }),
+    [combined]: `export default ${rules};`,
+    [space]: `export default ${rules};`,
+    [jsonChoice]: `module.exports = ${rules};`,
+    [nodeChoice]: `module.exports = ${rules};`,
+    "plugins/by-index/index.js": `export default ${rules};`,
+    "plugins/by-main/package.json": '{"main":"rules.cjs"}',
+    "plugins/by-main/rules.cjs": `module.exports = ${rules};`,
+    "node_modules/@fixture/installed/package.json":
+      '{"exports":{".":"./plugin.cjs","./plugin":"./plugin.cjs"}}',
+    "node_modules/@fixture/installed/plugin.cjs":
+      "throw new Error('The gate must not load a plugin inside node_modules.');"
+  });
+  writeFixtureFiles(fixture, { "outside.cjs": `module.exports = ${rules};` });
+  for (const [link, target] of [
+    ["plugins/combined.json", "./json-choice.cjs"],
+    ["plugins/combined.node", "./native-choice.cjs"],
+    ["plugins/fallback.json", "./json-choice.cjs"],
+    ["plugins/fallback.node", "./native-choice.cjs"],
+    ["plugins/last.node", "./native-choice.cjs"],
+    ["node_modules/linked.cjs", "../plugins/combined.js"]
+  ]) {
+    symlinkSync(target, path.join(cwd, link));
+  }
+  const script = fileURLToPath(
+    new URL("validation/check-lint-rule-ownership.ts", import.meta.url)
+  );
+  const fileUrl = pathToFileURL(path.join(cwd, space));
+  const resolved = [
+    [`./${combined}`, combined],
+    [path.join(cwd, combined), combined],
+    ["./plugins/combined", combined],
+    ["./plugins/fallback", jsonChoice],
+    ["./plugins/last", nodeChoice],
+    ["./plugins/by-index", "plugins/by-index/index.js"],
+    ["./plugins/by-main", "plugins/by-main/rules.cjs"],
+    ["#mapped-plugin", combined],
+    ["workgraph-ownership-fixture/plugin", combined],
+    [fileUrl.href, space],
+    [fileUrl.href.replace("file:///", "file://localhost/"), space],
+    ["./node_modules/linked.cjs", combined],
+    ["@fixture/installed", null],
+    ["@fixture/installed/plugin", null],
+    ["./node_modules/@fixture/installed/plugin.cjs", null]
+  ] as const;
+  writeFixtureFiles(cwd, {
+    "oxlint.config.ts": `export default ${JSON.stringify({ jsPlugins: resolved.map(([specifier]) => specifier) })};`
+  });
+  assertCommand(
+    runNode([script], cwd),
+    "",
+    resolved
+      .map(([, file]) =>
+        file === null
+          ? ""
+          : `${file}: jsPlugins must provide one rule per local file (found 2).\n`
+      )
+      .join("")
+  );
+  const unresolved = [
+    "./plugins/absent",
+    "absent-plugin",
+    "typed-plugin",
+    `~/${combined}`,
+    "node:path",
+    "data:text/javascript,export default {}",
+    "http://example.invalid/plugin.js",
+    "https://example.invalid/plugin.js",
+    `${fileUrl.href}?query=1`,
+    `${fileUrl.href}#hash`,
+    "../outside.cjs"
+  ];
+  writeFixtureFiles(cwd, {
+    "oxlint.config.ts": `export default ${JSON.stringify({ jsPlugins: unresolved })};`
+  });
+  assertCommand(
+    runNode([script], cwd),
+    "",
+    unresolved
+      .map(
+        (specifier) =>
+          `${JSON.stringify(specifier)}: jsPlugins could not resolve a repository file or an installed module; use an exact file path inside the checkout.\n`
+      )
+      .join("")
+  );
 });
