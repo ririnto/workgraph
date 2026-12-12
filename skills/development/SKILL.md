@@ -10,7 +10,7 @@ Follow repository rules, lint, tools, and user choices within task authority, re
 For a source, build, or tool change, read the matching playbooks and language references that are still missing from context.
 Read [Node.js](references/nodejs.md) for lint or dependency advisories.
 Read [control flow](references/control-flow.md) for new or changed loops.
-Read [Kotlin's Kotest guidance](references/kotlin.md#kotest) for specs or assertions.
+Read [Kotest guidance](references/kotlin.md#kotest) for Kotlin specs or assertions.
 
 ## Side-effect boundaries
 
@@ -32,9 +32,9 @@ Identify contracts, consumers, exclusions, and acceptance evidence.
 Read [instruction design](references/instruction-design.md) for agent instructions.
 Use source evidence to choose the smallest safe change and keep required checks.
 
-| Outcome | Playbook |
+| Outcome | Guidance |
 | --- | --- |
-| New or changed behavior | [Feature](playbooks/feature.md) |
+| New or changed behavior | Describe the data model or state transitions when they prevent invalid states or remove repeated branching. |
 | Reported defect | [Bug fix](playbooks/bug-fix.md) |
 | Behavior-preserving structural change | [Refactoring](playbooks/refactoring.md) |
 | Performance investigation or optimization | [Performance](playbooks/performance.md) |
