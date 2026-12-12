@@ -290,17 +290,14 @@ const validateBundledSkills = (root: string) => {
   for (const skill of skills) {
     bundledPath(root, `./skills/${skill}/SKILL.md`, "Shared skill", "file");
   }
-  for (const role of ["main-agent-contract", "subagent-context"]) {
-    if (!skills.includes(role)) {
-      throw new Error(`Missing role skill: ${role}.`);
-    }
-    for (const host of ["claude-code", "codex"]) {
-      const file = `./skills/${role}/references/${host}.md`;
-      if (
-        !readFileSync(bundledPath(root, file, file, "file"), "utf-8").trim()
-      ) {
-        throw new Error(`${file} must contain host guidance.`);
-      }
+  const mainSkill = "main-agent-contract";
+  if (!skills.includes(mainSkill)) {
+    throw new Error(`Missing Main skill: ${mainSkill}.`);
+  }
+  for (const host of ["claude-code", "codex"]) {
+    const file = `./skills/${mainSkill}/references/${host}.md`;
+    if (!readFileSync(bundledPath(root, file, file, "file"), "utf-8").trim()) {
+      throw new Error(`${file} must contain host guidance.`);
     }
   }
 };

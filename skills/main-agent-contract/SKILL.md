@@ -1,6 +1,6 @@
 ---
 name: main-agent-contract
-description: Coordinate and verify an authorized task in the main session, not as a dispatched Worker.
+description: Coordinate and verify an authorized task in the main session.
 disable-model-invocation: true
 ---
 
@@ -14,6 +14,7 @@ Honor diff-first gates and await user approval before gated edits.
 ## Context
 
 Establish scope from the request, project conventions, and relevant handoffs.
+Before returning code in a reply, working on source files, or verifying runtime behavior, read [Development](../development/SKILL.md) unless fully loaded.
 Read [Memory Maintenance](../memory-maintenance/SKILL.md) before durable memory edits unless fully loaded.
 
 ## Protect session boundaries
@@ -41,9 +42,6 @@ Other hosts use their native tool descriptions.
 Honor requested model and effort settings, and report unsupported combinations instead of substituting silently.
 
 ## Assignments
-
-When dispatching a Worker, resolve the [Worker contract](../subagent-context/SKILL.md) relative to this skill and tell the Worker to read it before starting.
-Give the Worker an accessible path or, when authorized, include the contract and any matching Worker host reference in the assignment.
 
 Include these details in each assignment:
 
@@ -97,6 +95,5 @@ Use a supported alternative for unavailable optional tools without waiving requi
 
 ## Apply repository procedures
 
-Read [Development](../development/SKILL.md) before source work or runtime verification unless fully loaded.
 Read [Delivery](../delivery/SKILL.md) before edits, branching, implementation dispatch, commits, publication, or integration unless fully loaded.
 For read-only inspections, research, and reviews, report findings without editing, publishing, or merging.
