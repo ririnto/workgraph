@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, symlinkSync } from "node:fs";
 import path from "node:path";
-import { test } from "node:test";
+import { suite, test } from "node:test";
 import type { TestContext } from "node:test";
 
 import { validateSkillContent } from "../test/validation/skill-metadata.ts";
@@ -9,7 +9,8 @@ import {
   assertCommand,
   copyRepositoryFiles,
   fixtureDirectory,
-  runNode
+  runNode,
+  writeFixtureFiles
 } from "./fixtures/cli.ts";
 
 const sample = "sample-skill";
@@ -223,12 +224,6 @@ const policyFile = `${packageSkill}/${policy}`;
 const missing = "skill file must be readable.";
 const entry = "test/validation/skill-metadata.ts";
 
-const write = (root: string, file: string, content: string) => {
-  const filename = path.join(root, file);
-  mkdirSync(path.dirname(filename), { recursive: true });
-  writeFileSync(filename, content);
-};
-
 const fixture = (t: TestContext) => {
   const root = path.join(
     fixtureDirectory(t, "workgraph-skill-metadata-"),
@@ -240,13 +235,13 @@ const fixture = (t: TestContext) => {
     path.join(root, "node_modules")
   );
   const source = path.join(root, entry);
-  const run = (
+  const run = async (
     diagnostics: readonly string[],
     count = 1,
     filename = source
   ) => {
     assertCommand(
-      runNode([filename]),
+      await runNode([filename]),
       diagnostics.length === 0
         ? `Validated ${count} skill metadata files.\n`
         : "",
@@ -256,80 +251,102 @@ const fixture = (t: TestContext) => {
   return { root, source, run };
 };
 
-await test("skill metadata CLI reports exact name and policy diagnostics and resolves its own checkout", (t) => {
-  const { root, source, run } = fixture(t);
-  const alias = path.join(root, "validate.ts");
-  symlinkSync(source, alias);
-  write(root, policyFile, policyBody.trimEnd());
-  write(root, skillFile, atByteLimit(skill()));
-  run([], 1, alias);
-  write(root, skillFile, namedSkill("different"));
-  rmSync(path.join(root, policyFile));
-  write(root, `skills/absent-skill/${policy}`, policyBody);
-  const wrongPolicy = "policy.allow_implicit_invocation must be false.";
-  const policies = [
-    ["malformed", "policy: [", "policy file must contain valid YAML."],
-    ["missing", "policy: {}", wrongPolicy],
-    ["permitted", "policy:\n  allow_implicit_invocation: true", wrongPolicy]
-  ];
-  for (const [name, content] of policies) {
-    write(root, `skills/${name}/SKILL.md`, namedSkill(name));
-    write(root, `skills/${name}/${policy}`, content);
-  }
-  run([
-    `skills/absent-skill/SKILL.md: ${missing}`,
-    ...policies.map(
-      ([name, , diagnostic]) => `skills/${name}/${policy}: ${diagnostic}`
-    ),
-    `${skillFile}: ${wrongName}`,
-    `${policyFile}: policy file must be readable.`
-  ]);
-});
-
-await test("skill metadata command validates internal links by their alias", (t) => {
-  const { root, run } = fixture(t);
-  const bundled = "bundled/reference";
-  write(root, `${bundled}/${policy}`, policyBody);
-  write(root, `skills/ordinary/${policy}`, policyBody);
-  write(root, "skills/ordinary/SKILL.md", namedSkill("ordinary"));
-  write(root, "bundled/notes.md", "Supporting notes.\n");
-  symlinkSync("../bundled/reference", path.join(root, packageSkill));
-  symlinkSync("../bundled/notes.md", path.join(root, "skills/notes.md"));
-  run([`${skillFile}: ${missing}`]);
-  write(root, `${bundled}/SKILL.md`, skill());
-  run([], 2);
-  write(root, `${bundled}/SKILL.md`, namedSkill("reference"));
-  run([`${skillFile}: ${wrongName}`]);
-});
-
-await test("skill metadata command rejects paths outside its plugin root", (t) => {
-  const escapes = ": path must resolve inside the plugin root.";
-  for (const [source, diagnostics] of [
-    ["skills", [`skills${escapes}`]],
-    [packageSkill, [`${packageSkill}${escapes}`, `${policyFile}${escapes}`]],
-    [skillFile, [`${skillFile}${escapes}`]]
-  ] as const) {
-    const { root, run } = fixture(t);
-    const outside = path.join(root, "../plugin-sibling");
-    write(outside, skillFile, skill());
-    write(outside, policyFile, policyBody);
-    const alias = path.join(root, source);
-    mkdirSync(path.dirname(alias), { recursive: true });
-    symlinkSync(path.join(outside, source), alias);
-    if (source === skillFile) {
-      write(root, policyFile, policyBody);
+await suite("skill metadata CLI", { concurrency: 2 }, async () => {
+  await test("skill metadata CLI reports exact name and policy diagnostics and resolves its own checkout", async (t) => {
+    const { root, source, run } = fixture(t);
+    const alias = path.join(root, "validate.ts");
+    symlinkSync(source, alias);
+    writeFixtureFiles(root, {
+      [policyFile]: policyBody.trimEnd(),
+      [skillFile]: atByteLimit(skill())
+    });
+    await run([], 1, alias);
+    writeFixtureFiles(root, { [skillFile]: namedSkill("different") });
+    rmSync(path.join(root, policyFile));
+    writeFixtureFiles(root, { [`skills/absent-skill/${policy}`]: policyBody });
+    const wrongPolicy = "policy.allow_implicit_invocation must be false.";
+    const policies = [
+      ["malformed", "policy: [", "policy file must contain valid YAML."],
+      ["missing", "policy: {}", wrongPolicy],
+      ["permitted", "policy:\n  allow_implicit_invocation: true", wrongPolicy]
+    ];
+    for (const [name, content] of policies) {
+      writeFixtureFiles(root, {
+        [`skills/${name}/SKILL.md`]: namedSkill(name),
+        [`skills/${name}/${policy}`]: content
+      });
     }
-    run(diagnostics);
-  }
-});
-
-await test("skill metadata command rejects unreadable linked skill files", (t) => {
-  const { root, run } = fixture(t);
-  write(root, policyFile, policyBody);
-  const filename = path.join(root, skillFile);
-  symlinkSync("missing.md", filename);
-  run([`${skillFile}: ${missing}`]);
-  rmSync(filename);
-  mkdirSync(filename);
-  run([`${skillFile}: ${missing}`]);
+    await run([
+      `skills/absent-skill/SKILL.md: ${missing}`,
+      ...policies.map(
+        ([name, , diagnostic]) => `skills/${name}/${policy}: ${diagnostic}`
+      ),
+      `${skillFile}: ${wrongName}`,
+      `${policyFile}: policy file must be readable.`
+    ]);
+  });
+  await test("skill metadata command validates internal links by their alias", async (t) => {
+    const { root, run } = fixture(t);
+    const bundled = "bundled/reference";
+    writeFixtureFiles(root, {
+      [`${bundled}/${policy}`]: policyBody,
+      [`skills/ordinary/${policy}`]: policyBody,
+      "skills/ordinary/SKILL.md": namedSkill("ordinary"),
+      "bundled/notes.md": "Supporting notes.\n"
+    });
+    symlinkSync("../bundled/reference", path.join(root, packageSkill));
+    symlinkSync("../bundled/notes.md", path.join(root, "skills/notes.md"));
+    await run([`${skillFile}: ${missing}`]);
+    writeFixtureFiles(root, { [`${bundled}/SKILL.md`]: skill() });
+    await run([], 2);
+    writeFixtureFiles(root, {
+      [`${bundled}/SKILL.md`]: namedSkill("reference")
+    });
+    await run([`${skillFile}: ${wrongName}`]);
+  });
+  await test(
+    "skill metadata command rejects paths outside its plugin root",
+    { concurrency: 2 },
+    async (t) => {
+      const escapes = ": path must resolve inside the plugin root.";
+      await Promise.all(
+        (
+          [
+            ["skills", [`skills${escapes}`]],
+            [
+              packageSkill,
+              [`${packageSkill}${escapes}`, `${policyFile}${escapes}`]
+            ],
+            [skillFile, [`${skillFile}${escapes}`]]
+          ] as const
+        ).map(async ([source, diagnostics]) => {
+          await t.test(source, async (subtest) => {
+            const { root, run } = fixture(subtest);
+            const outside = path.join(root, "../plugin-sibling");
+            writeFixtureFiles(outside, {
+              [skillFile]: skill(),
+              [policyFile]: policyBody
+            });
+            const alias = path.join(root, source);
+            mkdirSync(path.dirname(alias), { recursive: true });
+            symlinkSync(path.join(outside, source), alias);
+            if (source === skillFile) {
+              writeFixtureFiles(root, { [policyFile]: policyBody });
+            }
+            await run(diagnostics);
+          });
+        })
+      );
+    }
+  );
+  await test("skill metadata command rejects unreadable linked skill files", async (t) => {
+    const { root, run } = fixture(t);
+    writeFixtureFiles(root, { [policyFile]: policyBody });
+    const filename = path.join(root, skillFile);
+    symlinkSync("missing.md", filename);
+    await run([`${skillFile}: ${missing}`]);
+    rmSync(filename);
+    mkdirSync(filename);
+    await run([`${skillFile}: ${missing}`]);
+  });
 });

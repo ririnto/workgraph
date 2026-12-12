@@ -1,12 +1,20 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempDisposableSync,
+  writeFileSync
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { assertSource, consumerCommand } from "../fixtures/consumer.ts";
 
 const assets = path.resolve("skills/development/assets");
-const consumer = mkdtempSync(path.join(tmpdir(), "workgraph-node-consumer-"));
+using directory = mkdtempDisposableSync(
+  path.join(tmpdir(), "workgraph-node-consumer-")
+);
+const consumer = directory.path;
 
 const run = consumerCommand("pnpm", { cwd: consumer, timeout: 120_000 });
 
@@ -17,27 +25,26 @@ const checkLint = (): unknown => {
   return JSON.parse(lint.slice(start, lint.lastIndexOf("}") + 1));
 };
 
-try {
-  for (const entry of [
-    "oxfmt.config.ts",
-    "package.json",
-    "pnpm-lock.yaml",
-    "pnpm-workspace.yaml",
-    "plugins",
-    "src",
-    "tsconfig.json"
-  ]) {
-    cpSync(path.join(assets, "nodejs", entry), path.join(consumer, entry), {
-      recursive: true
-    });
-  }
-  cpSync(
-    path.join(assets, "nodejs", "oxlint.config.sample.ts"),
-    path.join(consumer, "oxlint.config.ts")
-  );
-  run(["install", "--frozen-lockfile"]);
-  const bodyComments = path.join(consumer, "src/body-comments.ts");
-  const validBody = `const addLabel = (labels: string[]): number => {
+for (const entry of [
+  "oxfmt.config.ts",
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "plugins",
+  "src",
+  "tsconfig.json"
+]) {
+  cpSync(path.join(assets, "nodejs", entry), path.join(consumer, entry), {
+    recursive: true
+  });
+}
+cpSync(
+  path.join(assets, "nodejs", "oxlint.config.sample.ts"),
+  path.join(consumer, "oxlint.config.ts")
+);
+run(["install", "--frozen-lockfile"]);
+const bodyComments = path.join(consumer, "src/body-comments.ts");
+const validBody = `const addLabel = (labels: string[]): number => {
   /* SPDX-License-Identifier: MIT */
   /* c8 ignore next */
   labels.push("North");
@@ -46,13 +53,13 @@ try {
 
 addLabel([]);
 `;
-  writeFileSync(bodyComments, validBody);
-  const caller = path.join(consumer, "src/use-task.ts");
-  const dependency = path.join(consumer, "src/task.ts");
-  const labels = path.join(consumer, "src/labels.js");
-  const call =
-    'import { readCount } from "./task.js";\n\nexport const check = (): void => {\n  readCount();\n};\n';
-  const labelSource = `/**
+writeFileSync(bodyComments, validBody);
+const caller = path.join(consumer, "src/use-task.ts");
+const dependency = path.join(consumer, "src/task.ts");
+const labels = path.join(consumer, "src/labels.js");
+const call =
+  'import { readCount } from "./task.js";\n\nexport const check = (): void => {\n  readCount();\n};\n';
+const labelSource = `/**
  * @typedef {object} Label
  * @property {string} name
  */
@@ -64,64 +71,61 @@ export const trimLabel = (label) => label.name.trim();
 
 trimLabel({ name: "North" });
 `;
-  writeFileSync(caller, call);
-  writeFileSync(dependency, "export const readCount = (): number => 1;\n");
-  writeFileSync(labels, labelSource);
-  run(["check"]);
-  const commentedBody = validBody.replace(
-    '  labels.push("North");',
-    '  // Add North.\n  labels.push("North");'
-  );
-  writeFileSync(bodyComments, commentedBody);
-  assert.partialDeepStrictEqual(checkLint(), {
-    diagnostics: [
-      {
-        code: "comments(no-body-comments)",
-        filename: "src/body-comments.ts",
-        message:
-          "Delete comments that restate code. Remove dead code and fix workarounds. Use declaration docs for contracts the code cannot express."
-      }
-    ]
-  });
-  assertSource(bodyComments, commentedBody);
-  writeFileSync(bodyComments, validBody);
-  run(["check:typescript"]);
-  writeFileSync(labels, labelSource.replace('name: "North"', "name: 1"));
-  assert.equal(
-    run(["check:typescript", "--pretty", "false"], 1).trim(),
-    "src/labels.js(11,13): error TS2322: Type 'number' is not assignable to type 'string'."
-  );
-  writeFileSync(labels, labelSource);
-  const asynchronous =
-    "export const readCount = async (): Promise<number> => {\n  const count = await Promise.resolve(1);\n  return count + 1;\n};\n";
-  writeFileSync(dependency, asynchronous);
-  assert.partialDeepStrictEqual(checkLint(), {
-    diagnostics: [
-      {
-        code: "typescript(no-floating-promises)",
-        filename: "src/use-task.ts"
-      }
-    ]
-  });
-  assertSource(caller, call);
-  assertSource(dependency, asynchronous);
-  cpSync(
-    path.join(assets, "typescript/tsconfig.json"),
-    path.join(consumer, "tsconfig.json")
-  );
-  const hidden = path.join(consumer, ".hidden");
-  mkdirSync(hidden);
-  const outside = path.join(hidden, ".entry.ts");
-  const mistyped = "export const marker: string = 1;\n";
-  writeFileSync(outside, mistyped);
-  assert.equal(
-    run(["check:typescript", "--pretty", "false"], 1).trim(),
-    ".hidden/.entry.ts(1,14): error TS2322: Type 'number' is not assignable to type 'string'."
-  );
-  assertSource(outside, mistyped);
-  process.stdout.write(
-    "The copied Node sample checked its project graph and JavaScript types, and the TypeScript preset included hidden source.\n"
-  );
-} finally {
-  rmSync(consumer, { recursive: true });
-}
+writeFileSync(caller, call);
+writeFileSync(dependency, "export const readCount = (): number => 1;\n");
+writeFileSync(labels, labelSource);
+run(["check"]);
+const commentedBody = validBody.replace(
+  '  labels.push("North");',
+  '  // Add North.\n  labels.push("North");'
+);
+writeFileSync(bodyComments, commentedBody);
+assert.partialDeepStrictEqual(checkLint(), {
+  diagnostics: [
+    {
+      code: "comments(no-body-comments)",
+      filename: "src/body-comments.ts",
+      message:
+        "Delete comments that restate code. Remove dead code and fix workarounds. Use declaration docs for contracts the code cannot express."
+    }
+  ]
+});
+assertSource(bodyComments, commentedBody);
+writeFileSync(bodyComments, validBody);
+run(["check:typescript"]);
+writeFileSync(labels, labelSource.replace('name: "North"', "name: 1"));
+assert.equal(
+  run(["check:typescript", "--pretty", "false"], 1).trim(),
+  "src/labels.js(11,13): error TS2322: Type 'number' is not assignable to type 'string'."
+);
+writeFileSync(labels, labelSource);
+const asynchronous =
+  "export const readCount = async (): Promise<number> => {\n  const count = await Promise.resolve(1);\n  return count + 1;\n};\n";
+writeFileSync(dependency, asynchronous);
+assert.partialDeepStrictEqual(checkLint(), {
+  diagnostics: [
+    {
+      code: "typescript(no-floating-promises)",
+      filename: "src/use-task.ts"
+    }
+  ]
+});
+assertSource(caller, call);
+assertSource(dependency, asynchronous);
+cpSync(
+  path.join(assets, "typescript/tsconfig.json"),
+  path.join(consumer, "tsconfig.json")
+);
+const hidden = path.join(consumer, ".hidden");
+mkdirSync(hidden);
+const outside = path.join(hidden, ".entry.ts");
+const mistyped = "export const marker: string = 1;\n";
+writeFileSync(outside, mistyped);
+assert.equal(
+  run(["check:typescript", "--pretty", "false"], 1).trim(),
+  ".hidden/.entry.ts(1,14): error TS2322: Type 'number' is not assignable to type 'string'."
+);
+assertSource(outside, mistyped);
+process.stdout.write(
+  "The copied Node sample checked its project graph and JavaScript types, and the TypeScript preset included hidden source.\n"
+);

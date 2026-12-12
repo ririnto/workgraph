@@ -8,7 +8,7 @@ import {
   writeFileSync
 } from "node:fs";
 import path from "node:path";
-import { test } from "node:test";
+import { suite, test } from "node:test";
 import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -17,8 +17,7 @@ import {
   copyRepositoryFiles,
   createGitFixture,
   fixtureDirectory,
-  runNode,
-  runNodeAsync
+  runNode
 } from "./fixtures/cli.ts";
 import { validatePluginVersions } from "./validation/plugin-version.ts";
 
@@ -48,10 +47,10 @@ const copyValidation = (t: TestContext, script: string) => {
   return root;
 };
 
-const runValidation = (root: string, filename: string) =>
-  runNode([path.join(root, "test/validation", filename)]);
+const runValidation = async (root: string, filename: string) =>
+  await runNode([path.join(root, "test/validation", filename)]);
 
-await test("workflow input defaults require registered remote actions and reject repeated literals", (t) => {
+await test("workflow input defaults require registered remote actions and reject repeated literals", async (t) => {
   const root = copyValidation(t, "test/validation/check-workflow-inputs.ts");
   const workflow = ".github/workflows/check.yaml";
   mkdirSync(path.dirname(path.join(root, workflow)), { recursive: true });
@@ -102,7 +101,7 @@ await test("workflow input defaults require registered remote actions and reject
         ] as const
     )
   ] as const;
-  for (const failures of [[], rejected] as const) {
+  const checkInputs = async (failures: typeof rejected | readonly []) => {
     const steps = [...accepted, ...failures].map(
       ([action, inputs]) =>
         `      - uses: ${action}\n        with:${inputs.startsWith("\n") ? inputs : ` {${inputs}}`}\n`
@@ -112,7 +111,7 @@ await test("workflow input defaults require registered remote actions and reject
       `name: Check inputs\non: push\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n${steps.join("")}`
     );
     assertCommand(
-      runValidation(root, "check-workflow-inputs.ts"),
+      await runValidation(root, "check-workflow-inputs.ts"),
       "",
       failures
         .flatMap(([action, , inputs], index) =>
@@ -123,13 +122,15 @@ await test("workflow input defaults require registered remote actions and reject
         )
         .join("")
     );
-  }
+  };
+  await checkInputs([]);
+  await checkInputs(rejected);
   writeFileSync(
     path.join(root, workflow),
     "name: Missing action snapshot\non: push\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: pnpm/setup@v2\n"
   );
   assertCommand(
-    runValidation(root, "check-workflow-inputs.ts"),
+    await runValidation(root, "check-workflow-inputs.ts"),
     "",
     `${workflow}: job check, step 1 [R35] Record the action inputs for pnpm/setup@v2.\n`
   );
@@ -143,7 +144,7 @@ const pluginPackageSuccess =
 const markdown = (name: string, attributes: string, guidance = false) =>
   `${validIssueForm.replace("Bug report", name)}  - type: markdown\n${guidance ? "    id: guidance\n" : ""}    attributes:\n${attributes}`;
 
-await test("issue form CLI discovers YAML forms and reports exact schema and duplicate-name diagnostics", (t) => {
+await test("issue form CLI discovers YAML forms and reports exact schema and duplicate-name diagnostics", async (t) => {
   const root = copyValidation(t, issueFormScript);
   const directory = path.join(root, issueTemplates);
   mkdirSync(directory, { recursive: true });
@@ -153,7 +154,7 @@ await test("issue form CLI discovers YAML forms and reports exact schema and dup
     markdown("Valid markdown", "      value: '## Before you begin'\n")
   );
   assertCommand(
-    runValidation(root, "issue-forms.ts"),
+    await runValidation(root, "issue-forms.ts"),
     "Validated 2 GitHub issue forms.\n"
   );
   const fieldType =
@@ -238,7 +239,7 @@ await test("issue form CLI discovers YAML forms and reports exact schema and dup
     writeFileSync(path.join(directory, filename), content);
   }
   assertCommand(
-    runValidation(root, "issue-forms.ts"),
+    await runValidation(root, "issue-forms.ts"),
     "",
     [
       ...invalid.flatMap(([filename, , diagnostics]) =>
@@ -273,22 +274,22 @@ const copyPluginPackage = (
   return root;
 };
 
-await test("release sync updates only plugin versions and rejects invalid dates", (t) => {
+await test("release sync updates only plugin versions and rejects invalid dates", async (t) => {
   const fixture = createGitFixture(t, "workgraph-release-");
   const root = copyPluginPackage(t, fixture.cwd);
   execFileSync("git", ["add", "."], fixture);
   const base = execFileSync("git", ["write-tree"], fixture).trim();
-  const checkRelease = () =>
-    runNode([path.join(root, "test/validation/plugin-version.ts"), base]);
+  const checkRelease = async () =>
+    await runNode([path.join(root, "test/validation/plugin-version.ts"), base]);
   writeFileSync(path.join(root, "README.md"), "# Documentation only\n");
   execFileSync("git", ["add", "README.md"], fixture);
-  assertCommand(checkRelease(), pluginPackageSuccess);
+  assertCommand(await checkRelease(), pluginPackageSuccess);
   writeFileSync(
     path.join(root, "skills/main-agent-contract/SKILL.md"),
     "# Changed skill\n"
   );
   assertCommand(
-    checkRelease(),
+    await checkRelease(),
     "",
     "Plugin version validation failed: Plugin source changes require a newer release version than the base.\n"
   );
@@ -306,7 +307,7 @@ await test("release sync updates only plugin versions and rejects invalid dates"
   ].map((file) => path.join(root, file));
   const initial = files.map((file) => readFileSync(file, "utf-8"));
   assertCommand(
-    runNode([path.join(root, command), "2026.02.30-1"]),
+    await runNode([path.join(root, command), "2026.02.30-1"]),
     "",
     "Workgraph plugin version must contain a valid date.\n"
   );
@@ -316,7 +317,7 @@ await test("release sync updates only plugin versions and rejects invalid dates"
   );
   const version = "2096.12.10-2";
   assertCommand(
-    runNode([path.join(root, command), version]),
+    await runNode([path.join(root, command), version]),
     "Synchronized 7 Workgraph versions.\n"
   );
   assert.deepEqual(
@@ -328,7 +329,7 @@ await test("release sync updates only plugin versions and rejects invalid dates"
       )
     )
   );
-  assertCommand(checkRelease(), pluginPackageSuccess);
+  assertCommand(await checkRelease(), pluginPackageSuccess);
 });
 
 const validateAcrossHosts = (version: unknown, claude = version) => {
@@ -531,13 +532,13 @@ const packageCases: [string, Record<string, unknown>, string, string?][] = [
   ])
 ];
 
-await test(
+await suite(
   "plugin command validates canonical identity, catalogs, and release metadata",
   { concurrency: 3 },
-  async (t) => {
+  async () => {
     await Promise.all(
       packageCases.map(async ([filename, patch, diagnostic, catalogOwner]) => {
-        await t.test(
+        await test(
           catalogOwner === undefined
             ? diagnostic || "valid relocated package"
             : `${diagnostic} (matching catalog owners)`,
@@ -566,7 +567,7 @@ await test(
               writeFileSync(target, JSON.stringify({ ...manifest, ...fields }));
             }
             assertCommand(
-              await runNodeAsync([
+              await runNode([
                 path.join(root, "test/validation/plugin-version.ts")
               ]),
               diagnostic ? "" : pluginPackageSuccess,
@@ -581,48 +582,58 @@ await test(
   }
 );
 
-await test("plugin command rejects shadowing manifests and conventional hook discovery", (t) => {
-  const root = copyPluginPackage(t);
-  for (const filename of [
-    "plugin.json",
-    "hooks.json",
-    "hooks/hooks.json",
-    ".cursor/hooks.json"
-  ]) {
-    const file = path.join(root, filename);
-    mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, "{}");
-    assertCommand(
-      runValidation(root, "plugin-version.ts"),
-      "",
-      `Plugin version validation failed: Remove ${filename}; Workgraph ships native skills only.\n`
+await test(
+  "plugin command rejects shadowing manifests and conventional hook discovery",
+  { concurrency: 2 },
+  async (t) => {
+    await Promise.all(
+      [
+        "plugin.json",
+        "hooks.json",
+        "hooks/hooks.json",
+        ".cursor/hooks.json"
+      ].map(async (filename) => {
+        await t.test(filename, async (subtest) => {
+          const root = copyPluginPackage(subtest);
+          const file = path.join(root, filename);
+          mkdirSync(path.dirname(file), { recursive: true });
+          writeFileSync(file, "{}");
+          assertCommand(
+            await runValidation(root, "plugin-version.ts"),
+            "",
+            `Plugin version validation failed: Remove ${filename}; Workgraph ships native skills only.\n`
+          );
+        });
+      })
     );
-    rmSync(file);
   }
-});
+);
 
-await test("plugin command validates Main and generic bundled skills", (t) => {
+await test("plugin command validates Main and generic bundled skills", async (t) => {
   const root = copyPluginPackage(t);
   const extraSkill = path.join(root, "skills/example/SKILL.md");
   mkdirSync(path.dirname(extraSkill), { recursive: true });
   writeFileSync(extraSkill, "# Example\n");
-  assertCommand(runValidation(root, "plugin-version.ts"), pluginPackageSuccess);
+  assertCommand(
+    await runValidation(root, "plugin-version.ts"),
+    pluginPackageSuccess
+  );
   const reference = "./skills/main-agent-contract/references/codex.md";
   writeFileSync(path.join(root, reference), " \n");
   assertCommand(
-    runValidation(root, "plugin-version.ts"),
+    await runValidation(root, "plugin-version.ts"),
     "",
     `Plugin version validation failed: ${reference} must contain host guidance.\n`
   );
   rmSync(path.join(root, "skills/main-agent-contract/SKILL.md"));
   assertCommand(
-    runValidation(root, "plugin-version.ts"),
+    await runValidation(root, "plugin-version.ts"),
     "",
     "Plugin version validation failed: Missing Main skill: main-agent-contract.\n"
   );
 });
 
-await test("plugin command rejects escaping package symlinks", (t) => {
+await test("plugin command rejects escaping package symlinks", async (t) => {
   const root = copyPluginPackage(t);
   const outside = fixtureDirectory(t, "workgraph-outside-");
   const reference = "./skills/main-agent-contract/references/claude-code.md";
@@ -631,25 +642,39 @@ await test("plugin command rejects escaping package symlinks", (t) => {
   rmSync(path.join(root, reference));
   symlinkSync(target, path.join(root, reference));
   assertCommand(
-    runValidation(root, "plugin-version.ts"),
+    await runValidation(root, "plugin-version.ts"),
     "",
     `Plugin version validation failed: ${reference} must resolve inside the plugin root.\n`
   );
 });
 
-await test("validation entrypoints execute from unrelated directories through real and symlinked paths", (t) => {
-  const root = fixtureDirectory(t, "workgraph-entrypoints-");
-  for (const [filename, expected] of [
-    ["issue-forms.ts", "Validated 2 GitHub issue forms.\n"],
-    ["plugin-version.ts", pluginPackageSuccess]
-  ]) {
-    const source = fileURLToPath(
-      new URL(`../test/validation/${filename}`, import.meta.url)
+await test(
+  "validation entrypoints execute from unrelated directories through real and symlinked paths",
+  { concurrency: 2 },
+  async (t) => {
+    const root = fixtureDirectory(t, "workgraph-entrypoints-");
+    await Promise.all(
+      [
+        ["issue-forms.ts", "Validated 2 GitHub issue forms.\n"],
+        ["plugin-version.ts", pluginPackageSuccess]
+      ].flatMap(([filename, expected]) => {
+        const source = fileURLToPath(
+          new URL(`../test/validation/${filename}`, import.meta.url)
+        );
+        const alias = path.join(root, filename);
+        symlinkSync(source, alias, "file");
+        return [source, alias].map(async (entrypoint) => {
+          await t.test(
+            entrypoint === source ? filename : `linked ${filename}`,
+            async () => {
+              assertCommand(
+                await runNode([entrypoint], { cwd: root }),
+                expected
+              );
+            }
+          );
+        });
+      })
     );
-    const alias = path.join(root, filename);
-    symlinkSync(source, alias, "file");
-    for (const entrypoint of [source, alias]) {
-      assertCommand(runNode([entrypoint], root), expected);
-    }
   }
-});
+);
