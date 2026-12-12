@@ -36,7 +36,7 @@ You can also select a procedure directly, such as `/workgraph:development` in Cl
 | Skill | When to use it |
 | --- | --- |
 | [Development](skills/development/SKILL.md) | Select the playbook and language references for source work or verification. |
-| [Delivery](skills/delivery/SKILL.md) | Manage repository changes and authorized publication as Main. |
+| [Delivery](skills/delivery/SKILL.md) | Manage repository changes and authorized publication as Main, or [check handoff evidence offline](skills/delivery/references/handoff.md). |
 | [Memory Maintenance](skills/memory-maintenance/SKILL.md) | Update durable memory within the authorized scope. |
 | [Codex Scoped Cleanup](skills/codex-scoped-cleanup/SKILL.md) | Retire authorized Codex resources. |
 
