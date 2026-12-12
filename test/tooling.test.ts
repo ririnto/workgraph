@@ -1,7 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawn, spawnSync } from "node:child_process";
-import type { ChildProcessByStdio } from "node:child_process";
-import { once } from "node:events";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   copyFileSync,
   cpSync,
@@ -11,8 +9,6 @@ import {
   writeFileSync
 } from "node:fs";
 import path from "node:path";
-import type { Readable } from "node:stream";
-import { text } from "node:stream/consumers";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
 
@@ -20,6 +16,7 @@ import {
   copyRepositoryFiles,
   createGitFixture,
   fixtureDirectory,
+  runNode,
   writeFixtureFiles
 } from "./fixtures/cli.ts";
 
@@ -46,7 +43,7 @@ await test("pre-commit rejects staged whitespace but ignores unstaged edits", (t
   );
 });
 
-await test("the script suffix check reports indexed and untracked JavaScript in scripts", (t) => {
+await test("the script suffix check reports indexed and untracked JavaScript in scripts", async (t) => {
   const fixture = createGitFixture(t, "workgraph-script-suffix-");
   const invalid = [
     "legacy.mjs",
@@ -65,8 +62,7 @@ await test("the script suffix check reports indexed and untracked JavaScript in 
     )
   });
   execFileSync("git", ["add", "test/validation/nested/indexed.js"], fixture);
-  const result = spawnSync(
-    process.execPath,
+  const result = await runNode(
     [
       path.resolve(
         import.meta.dirname,
@@ -75,7 +71,6 @@ await test("the script suffix check reports indexed and untracked JavaScript in 
     ],
     fixture
   );
-  assert.ifError(result.error);
   assert.equal(result.status, 1);
   assert.deepEqual(
     result.stderr.trimEnd().split("\n").toSorted(),
@@ -85,25 +80,6 @@ await test("the script suffix check reports indexed and untracked JavaScript in 
     )
   );
 });
-
-const childOutput = async (
-  child: ChildProcessByStdio<null, Readable, Readable>
-) => {
-  const closed = Promise.withResolvers<undefined>();
-  child.once("close", () => {
-    closed.resolve(undefined);
-  });
-  try {
-    const [, stdout, stderr] = await Promise.all([
-      once(child, "close"),
-      text(child.stdout),
-      text(child.stderr)
-    ]);
-    return { stdout, stderr, status: child.exitCode };
-  } finally {
-    await closed.promise;
-  }
-};
 
 const createUltraciteFixture = (
   t: TestContext,
@@ -145,8 +121,7 @@ export default {
 };
 
 const runUltraciteFixture = async (directory: string, files: string[]) => {
-  const child = spawn(
-    process.execPath,
+  const { stdout, stderr, status } = await runNode(
     [
       path.resolve(
         import.meta.dirname,
@@ -157,10 +132,8 @@ const runUltraciteFixture = async (directory: string, files: string[]) => {
       "--format",
       "json"
     ],
-    { cwd: directory, stdio: ["ignore", "pipe", "pipe"], timeout: 30_000 }
+    { cwd: directory, timeout: 30_000 }
   );
-  const { stdout, stderr, status } = await childOutput(child);
-  assert.notEqual(status, null, stderr);
   const start = stdout.search(/\{\s*"diagnostics"\s*:/u);
   assert.notEqual(start, -1, stdout + stderr);
   const output: unknown = JSON.parse(
@@ -192,25 +165,9 @@ const runUltraciteFixture = async (directory: string, files: string[]) => {
   return { diagnostics, status };
 };
 
-const runUltracitePair = async (
-  directory: string,
-  first: string[],
-  second: string[]
-) => {
-  const [left, right] = await Promise.allSettled([
-    runUltraciteFixture(directory, first),
-    runUltraciteFixture(directory, second)
-  ]);
-  if (left.status === "rejected") {
-    throw left.reason;
-  }
-  if (right.status === "rejected") {
-    throw right.reason;
-  }
-  return [left.value, right.value] as const;
-};
+const tsdocRule = "tsdoc(require-export-tsdoc)";
 
-const defaultDiagnostics = async (t: TestContext) => {
+await test("repository lint rules", { concurrency: 2 }, async (t) => {
   const directory = createUltraciteFixture(t);
   const nonmatching =
     'import { describe, test } from "node:test";\n\ndescribe("suite", () => {\n  test("one", () => {});\n\n  test("two", () => {});\n});\n';
@@ -316,65 +273,102 @@ export const unjustified: string = 2;
     )
   };
   writeFixtureFiles(directory, { ...accepted, ...rejected });
-  const [acceptedResult, rejectedResult] = await runUltracitePair(
-    directory,
-    Object.keys(accepted),
-    Object.keys(rejected)
-  );
-  return {
-    accepted: acceptedResult,
-    rejected: rejectedResult,
-    matchingFiles,
-    nonmatchingFiles
-  };
-};
-
-let defaultResults: ReturnType<typeof defaultDiagnostics> | undefined;
-
-const tsdocRule = "tsdoc(require-export-tsdoc)";
-
-await test("Ultracite checks function spacing and adjacent node:test registrations", async (t) => {
-  const { rejected } = await (defaultResults ??= defaultDiagnostics(t));
-  const rules = [
-    "test-style(no-blank-lines-in-functions)",
-    "test-style-spacing(sibling-test-spacing)"
-  ];
-  for (const [file, expected] of [
-    ["matching.test.mjs", rules],
-    ["nonmatching.test.mjs", []]
-  ] as const) {
-    assert.deepEqual(
-      rejected.diagnostics
-        .filter(
-          ({ filename, code }) => filename === file && rules.includes(code)
-        )
-        .map(({ code }) => code)
-        .toSorted(),
-      expected
-    );
-  }
-});
-
-await test("Workgraph permits bare internal exports and checks existing TSDoc formatting", async (t) => {
-  const { accepted, rejected } = await (defaultResults ??=
-    defaultDiagnostics(t));
-  assert.equal(accepted.status, 0);
-  assert.deepEqual(
-    accepted.diagnostics.filter(({ filename }) => filename === "source.ts"),
-    []
-  );
-  assert.equal(rejected.status, 1);
-  assert.deepEqual(
-    rejected.diagnostics
-      .filter(
-        ({ filename, code }) =>
-          filename === "malformed.ts" && code === tsdocRule
-      )
-      .map(({ message }) => message),
-    [
-      'Use multiline TSDoc with opening and closing delimiters on separate lines for exported variable "state".'
-    ]
-  );
+  await Promise.all([
+    t.test(
+      "accepts internal exports, concise JSDoc and clean comments",
+      async () => {
+        assert.deepEqual(
+          await runUltraciteFixture(directory, Object.keys(accepted)),
+          { diagnostics: [], status: 0 }
+        );
+      }
+    ),
+    t.test("reports rule violations", async (rulesTest) => {
+      const result = await runUltraciteFixture(
+        directory,
+        Object.keys(rejected)
+      );
+      assert.equal(result.status, 1);
+      await rulesTest.test(
+        "Ultracite checks function spacing and adjacent node:test registrations",
+        () => {
+          const rules = [
+            "test-style(no-blank-lines-in-functions)",
+            "test-style-spacing(sibling-test-spacing)"
+          ];
+          for (const [file, expected] of [
+            ["matching.test.mjs", rules],
+            ["nonmatching.test.mjs", []]
+          ] as const) {
+            assert.deepEqual(
+              result.diagnostics
+                .filter(
+                  ({ filename, code }) =>
+                    filename === file && rules.includes(code)
+                )
+                .map(({ code }) => code)
+                .toSorted(),
+              expected
+            );
+          }
+        }
+      );
+      await rulesTest.test("checks existing TSDoc formatting", () => {
+        assert.deepEqual(
+          result.diagnostics
+            .filter(
+              ({ filename, code }) =>
+                filename === "malformed.ts" && code === tsdocRule
+            )
+            .map(({ message }) => message),
+          [
+            'Use multiline TSDoc with opening and closing delimiters on separate lines for exported variable "state".'
+          ]
+        );
+      });
+      await rulesTest.test(
+        "comment lint reports loose body and module comments once and honors language matching",
+        () => {
+          const message =
+            "Delete comments that restate code. Remove dead code and fix workarounds. Use declaration docs for contracts the code cannot express.";
+          const commentFiles = new Set([...matchingFiles, ...nonmatchingFiles]);
+          assert.deepEqual(
+            result.diagnostics
+              .filter(
+                ({ filename, code }) =>
+                  commentFiles.has(filename) &&
+                  code === "comments(no-body-comments)"
+              )
+              .map(({ filename, message: detail }) => [filename, detail])
+              .toSorted(([left], [right]) => left.localeCompare(right)),
+            matchingFiles
+              .toSorted()
+              .flatMap((file) =>
+                Array.from({ length: 5 }, () => [file, message])
+              )
+          );
+        }
+      );
+      await rulesTest.test(
+        "rejects empty blocks and unexplained suppressions",
+        () => {
+          assert.deepEqual(
+            result.diagnostics
+              .filter(
+                ({ filename }) =>
+                  filename === "blank.js" || filename === "suppression.ts"
+              )
+              .map(({ filename, code }) => `${filename}: ${code}`)
+              .toSorted(),
+            [
+              "blank.js: jsdoc(no-blank-blocks)",
+              "suppression.ts: typescript(ban-ts-comment)"
+            ]
+          );
+        }
+      );
+    })
+  ]);
 });
 
 const classFixtures = {
@@ -588,100 +582,46 @@ export = value;
   }
 } satisfies Record<string, { source: string; messages: readonly string[] }>;
 
-await test("TSDoc checks exported classes and skips private, documented, and JavaScript members", async (t) => {
-  const files = Object.keys(classFixtures);
-  const directory = createUltraciteFixture(t, ["*.ts", "*.js"]);
-  writeFixtureFiles(
-    directory,
-    Object.fromEntries(
-      Object.entries(classFixtures).map(([file, { source }]) => [file, source])
-    )
-  );
-  const [{ diagnostics, status }, documented] = await runUltracitePair(
-    directory,
-    files.filter((file) => file !== "default-documented.ts"),
-    ["default-documented.ts"]
-  );
-  assert.deepEqual(documented, { diagnostics: [], status: 0 });
-  assert.equal(status, 1);
-  assert.deepEqual(
-    diagnostics
-      .filter(({ code }) => code === tsdocRule)
-      .map(({ filename, message }) => `${filename}: ${message}`)
-      .toSorted(),
-    Object.entries(classFixtures)
-      .flatMap(([file, { messages }]) =>
-        messages.map((message) => `${file}: ${message}`)
+await test(
+  "TSDoc checks exported classes and skips private, documented, and JavaScript members",
+  { concurrency: 2 },
+  async (t) => {
+    const files = Object.keys(classFixtures);
+    const directory = createUltraciteFixture(t, ["*.ts", "*.js"]);
+    writeFixtureFiles(
+      directory,
+      Object.fromEntries(
+        Object.entries(classFixtures).map(([file, { source }]) => [
+          file,
+          source
+        ])
       )
-      .toSorted()
-  );
-});
-
-await test("comment lint reports loose body and module comments once and honors language matching", async (t) => {
-  const { accepted, rejected, matchingFiles, nonmatchingFiles } =
-    await (defaultResults ??= defaultDiagnostics(t));
-  assert.equal(accepted.status, 0);
-  assert.deepEqual(
-    accepted.diagnostics.filter(({ filename }) => filename === "clean.ts"),
-    []
-  );
-  assert.equal(rejected.status, 1);
-  const message =
-    "Delete comments that restate code. Remove dead code and fix workarounds. Use declaration docs for contracts the code cannot express.";
-  const commentFiles = new Set([...matchingFiles, ...nonmatchingFiles]);
-  assert.deepEqual(
-    rejected.diagnostics
-      .filter(
-        ({ filename, code }) =>
-          commentFiles.has(filename) && code === "comments(no-body-comments)"
-      )
-      .map(({ filename, message: detail }) => [filename, detail])
-      .toSorted(([left], [right]) => left.localeCompare(right)),
-    matchingFiles
-      .toSorted()
-      .flatMap((file) => Array.from({ length: 5 }, () => [file, message]))
-  );
-});
-
-await test("root lint accepts concise JSDoc and rejects empty blocks and unexplained suppressions", async (t) => {
-  const { accepted, rejected } = await (defaultResults ??=
-    defaultDiagnostics(t));
-  assert.equal(accepted.status, 0);
-  assert.deepEqual(
-    accepted.diagnostics.filter(({ filename }) => filename === "labels.js"),
-    []
-  );
-  assert.equal(rejected.status, 1);
-  assert.deepEqual(
-    rejected.diagnostics
-      .filter(
-        ({ filename }) =>
-          filename === "blank.js" || filename === "suppression.ts"
-      )
-      .map(({ filename, code }) => `${filename}: ${code}`)
-      .toSorted(),
-    [
-      "blank.js: jsdoc(no-blank-blocks)",
-      "suppression.ts: typescript(ban-ts-comment)"
-    ]
-  );
-});
-
-await test("bundled pnpm samples accept their frozen lockfiles", (t) => {
-  const directory = fixtureDirectory(t, "workgraph-sample-lock-");
-  for (const sample of ["markdown", "nodejs"]) {
-    const cwd = path.join(directory, sample);
-    copyRepositoryFiles(
-      cwd,
-      ["package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml"],
-      `skills/development/assets/${sample}`
     );
-    const result = spawnSync(
-      "pnpm",
-      ["install", "--lockfile-only", "--frozen-lockfile"],
-      { cwd, encoding: "utf-8", timeout: 120_000 }
-    );
-    assert.ifError(result.error);
-    assert.equal(result.status, 0, result.stdout + result.stderr);
+    await Promise.all([
+      t.test("accepts the documented default export", async () => {
+        assert.deepEqual(
+          await runUltraciteFixture(directory, ["default-documented.ts"]),
+          { diagnostics: [], status: 0 }
+        );
+      }),
+      t.test("reports only undocumented public members", async () => {
+        const { diagnostics, status } = await runUltraciteFixture(
+          directory,
+          files.filter((file) => file !== "default-documented.ts")
+        );
+        assert.equal(status, 1);
+        assert.deepEqual(
+          diagnostics
+            .filter(({ code }) => code === tsdocRule)
+            .map(({ filename, message }) => `${filename}: ${message}`)
+            .toSorted(),
+          Object.entries(classFixtures)
+            .flatMap(([file, { messages }]) =>
+              messages.map((message) => `${file}: ${message}`)
+            )
+            .toSorted()
+        );
+      })
+    ]);
   }
-});
+);

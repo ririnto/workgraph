@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
+import type { SpawnOptions } from "node:child_process";
 import { once } from "node:events";
 import {
   copyFileSync,
   mkdirSync,
-  mkdtempSync,
-  rmSync,
+  mkdtempDisposableSync,
   writeFileSync
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -14,11 +14,11 @@ import { text } from "node:stream/consumers";
 import type { TestContext } from "node:test";
 
 export const fixtureDirectory = (t: TestContext, prefix: string) => {
-  const root = mkdtempSync(path.join(tmpdir(), prefix));
+  const directory = mkdtempDisposableSync(path.join(tmpdir(), prefix));
   t.after(() => {
-    rmSync(root, { force: true, recursive: true });
+    directory.remove();
   });
-  return root;
+  return directory.path;
 };
 
 const fixtureGitEnv = (): NodeJS.ProcessEnv => {
@@ -71,32 +71,35 @@ export const copyRepositoryFiles = (
   }
 };
 
-export const runNode = (args: string[], cwd = tmpdir()) =>
-  spawnSync(process.execPath, args, { cwd, encoding: "utf-8", timeout: 5000 });
-
-export const runNodeAsync = async (args: string[]) => {
+export const runNode = async (
+  args: string[],
+  options: Pick<SpawnOptions, "cwd" | "timeout" | "env"> = {}
+) => {
   const child = spawn(process.execPath, args, {
     cwd: tmpdir(),
-    stdio: ["ignore", "pipe", "pipe"],
-    timeout: 5000
+    timeout: 5000,
+    ...options,
+    stdio: ["ignore", "pipe", "pipe"]
   });
-  const [, stdout, stderr] = await Promise.all([
-    once(child, "close"),
-    text(child.stdout),
-    text(child.stderr)
-  ]);
-  return { status: child.exitCode, stdout, stderr };
+  const closed = once(child, "close");
+  try {
+    const [, stdout, stderr] = await Promise.all([
+      closed,
+      text(child.stdout),
+      text(child.stderr)
+    ]);
+    assert.notEqual(child.exitCode, null, child.signalCode ?? stderr);
+    return { status: child.exitCode, stdout, stderr };
+  } finally {
+    await closed;
+  }
 };
 
 export const assertCommand = (
-  result: Pick<
-    ReturnType<typeof runNode>,
-    "error" | "status" | "stdout" | "stderr"
-  >,
+  result: Awaited<ReturnType<typeof runNode>>,
   stdout: string,
   stderr = ""
 ) => {
-  assert.ifError(result.error);
   assert.equal(result.status, stderr ? 1 : 0, result.stderr);
   assert.equal(result.stdout, stdout);
   assert.equal(result.stderr, stderr);
