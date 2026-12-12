@@ -39,12 +39,10 @@ Run the existing hooks and CI checks without weakening test, security, or output
 
 ## Code style
 
-Use `const` for bindings that do not change and `let` only when reassignment is required.
+Follow the [JavaScript code style](javascript.md#code-style) for bindings, JSX, and semantic HTML.
 Use braces for every `if` and `else` branch, including guard returns.
 Use `readonly` for TypeScript properties and arrays that must not change.
 Preserve the binding's TypeScript type when inlining values.
-Keep JSX expressions small and move non-trivial decisions into named functions or values.
-Use semantic elements before adding ARIA roles.
 
 For values, exits, promises, and error boundaries, follow [JavaScript runtime behavior](javascript.md#javascript-runtime-behavior) and preserve TypeScript types.
 Use recursion only when the call bound is stack-safe and the recursive form is clearer.
