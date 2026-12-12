@@ -2,19 +2,19 @@
 
 Workgraph provides engineering coordination and development skills for coding agents.
 Choose a skill when you need it.
-Workgraph no longer loads role instructions when a session or subagent starts.
+Workgraph loads no instructions when a session or subagent starts.
 
 ## Install
 
 Follow the adapter for your host, then select a skill and describe the task.
 
-| Host | Start a task as Main | Work on an existing Worker assignment |
-| --- | --- | --- |
-| [Claude Code](docs/harness/claude-code.md) | `/workgraph:main-agent-contract` | `/workgraph:subagent-context` |
-| [Codex](docs/harness/codex.md) | `$workgraph:main-agent-contract` | `$workgraph:subagent-context` |
-| [ChatGPT](docs/harness/codex.md) | Choose Workgraph's `main-agent-contract` from `@`. | Choose `subagent-context` from `@`. |
-| [GitHub Copilot](docs/harness/copilot.md) | `/main-agent-contract` | `/subagent-context` |
-| [Cursor](docs/harness/cursor.md) | `/main-agent-contract` | `/subagent-context` |
+| Host | Start a task as Main |
+| --- | --- |
+| [Claude Code](docs/harness/claude-code.md) | `/workgraph:main-agent-contract` |
+| [Codex](docs/harness/codex.md) | `$workgraph:main-agent-contract` |
+| [ChatGPT](docs/harness/codex.md) | Choose Workgraph's `main-agent-contract` from `@`. |
+| [GitHub Copilot](docs/harness/copilot.md) | `/main-agent-contract` |
+| [Cursor](docs/harness/cursor.md) | `/main-agent-contract` |
 
 For example, in Claude Code:
 
@@ -29,8 +29,7 @@ Selecting a skill grants no permissions and creates no dispatch.
 ## Skill invocation
 
 [Main](skills/main-agent-contract/SKILL.md) coordinates the task and selects the procedures it needs.
-When Main delegates, it passes the [Worker contract](skills/subagent-context/SKILL.md) with the assignment rather than relying on the recipient's startup context.
-Each role reads its own reference for Claude Code or Codex and uses native tool descriptions on other hosts.
+Main delegates through the host’s tools and checks the result against the [assignment](skills/main-agent-contract/SKILL.md#assignments).
 
 You can also select a procedure directly, such as `/workgraph:development` in Claude Code or `$workgraph:development` in Codex.
 

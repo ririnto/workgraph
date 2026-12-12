@@ -38,8 +38,6 @@ For example:
 ```
 
 [Main Agent Contract](../../skills/main-agent-contract/SKILL.md) coordinates the task through Cursor's available tools.
-Select `/subagent-context` for an existing [Worker assignment](../../skills/subagent-context/SKILL.md).
-The roles follow native tool descriptions when no matching bundled host reference exists.
 
 Cursor honors the [manual invocation setting](https://cursor.com/docs/skills.md) in each skill.
 For a focused implementation task, select `/development` directly.

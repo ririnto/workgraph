@@ -184,7 +184,7 @@ It stops optional verification growth after required gates and changed risks hav
 The former test-design case illustrated a passing change for which extra helper tests added no coverage.
 
 Workgraph applies that guidance to its own checks.
-The package gate checks role entries and reference containment while the metadata validator checks YAML and invocation policy.
+The package gate checks the Main entry and reference containment while the metadata validator checks YAML and invocation policy.
 The new byte-boundary regression detects native content loss that those existing checks did not cover.
 
 The i-have-adhd [evaluation report](https://github.com/ayghri/i-have-adhd/blob/main/evals/RESULTS.md) records an August 2 run using Claude Code 2.1.220 and `claude-opus-4-8`, with three trials per case.
@@ -246,8 +246,8 @@ It recommends a clear task, relevant context, roles, restrictions, and an explic
 | State the task, context, constraints, output, and completion criteria explicitly. | Development instruction design requires these elements in agent-facing task contracts. |
 | Audit loaded instruction sources for conflicts and ambiguity. | Development instruction design audits loading points and replaces conflicting consumers. |
 | Use concise and explicit output expectations. | Development owns agent-facing contracts, not general source formatting. |
-| Scale checks to the change and keep initiative within scope. | Development and the role contracts route checks and authority. |
-| Keep rules short and aligned with real tool schemas. | Role bodies and host references match native loading formats and tool contracts. |
+| Scale checks to the change and keep initiative within scope. | Development and Main route checks and authority. |
+| Keep rules short and aligned with real tool schemas. | Main and its host references match native loading formats and tool contracts. |
 | Use examples where they clarify a decision boundary. | Development instruction design uses contrasting examples for decision boundaries. |
 | Avoid accumulating emphasis and repeated directives. | Development instruction design removes repeated rules while preserving requirements. |
 
@@ -261,7 +261,7 @@ The guides document different models and products, so their lessons remain unver
 The [GPT-6.2 API guide](https://developers.openai.com/api/docs/guides/latest-model) connects autonomous completion to explicit scope, reversible assumptions, verification, and a handback the reader can use on its own.
 The [Codex prompting guide](https://learn.chatgpt.com/guides/prompting-gpt-6-2-astra) relates effort to investigation depth and parallelism to independent questions.
 For visual work it recommends reviewing the result at its intended size and exercising its interactions.
-Workgraph applies these choices in the role contracts, the Codex Main reference, and Development's verification guidance.
+Workgraph applies these choices in Main, the Codex Main reference, and Development's verification guidance.
 The plugin supplies instructions to its host, which owns the model and API settings.
 
 [Using GPT-6 Astra](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra.md) recommends action within the user's scope.
@@ -295,13 +295,12 @@ The guide does not choose host tools for Workgraph tasks.
 The [Codex subagent guide](https://learn.chatgpt.com/docs/agent-configuration/subagents.md) recommends stating whether to wait for agents and what output to return.
 It does not set a minimum timeout or guarantee a native wait tool.
 Use suitable native host tools and name any authorized fallback's capability gap.
-The role skills leave native waiting and completion mechanics to the host.
+Main leaves native waiting and completion mechanics to the host.
 
 Workgraph keeps maintenance rules in `AGENTS.md` and runtime behavior in `skills/`.
-The selected role directs the agent to its matching host reference.
-Worker references omit Main orchestration and model policy.
+Main reads the reference for the active host.
 Main loads the separate Delivery skill for repository changes or delivery.
-The role contract sets no fixed agent count.
+The Main contract sets no fixed agent count.
 Checks can reuse valid evidence instead of restarting a fixed process after each change.
 
 ### Claude model guidance
@@ -313,7 +312,7 @@ The guide also reports unsolicited behavior changes after broad code-ownership p
 
 Development’s [instruction-design reference](../skills/development/references/instruction-design.md) covers carried reviewer conditions, action-specific approval exceptions, and the distinction between outcome ownership and change authority.
 The OpenAI skill guidance also informed its comparison of neighboring activation descriptions for conflicting or overly broad triggers.
-Existing role contracts retain completion, recovery, and assignment ownership, while Development retains proportional verification.
+Main retains completion, recovery, and assignment ownership, while Development retains proportional verification.
 These procedures need no duplicate model-specific reminders.
 
 Anthropic discusses reducing excessive delegation, while OpenAI discusses encouraging useful parallel delegation.
@@ -331,7 +330,7 @@ These recommendations support Workgraph's completion and native-callback instruc
 
 The guide recommends removing unnecessary thinking instructions and measuring the effects of older prompt workarounds.
 Workgraph keeps actionable scope, authority, and evidence requirements rather than prescribing reasoning steps.
-Role procedures remain inline, while host-specific orchestration loads only for the active environment.
+Main's procedures remain inline, while host-specific orchestration loads only for the active environment.
 We have not measured these prompt choices in Workgraph on the selected models.
 
 We fetched the official [Claude Fable 5.1](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1.md) and [Claude Sonnet 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5.md) prompting guides.
@@ -462,21 +461,21 @@ We reviewed the official [Claude Code skills documentation](https://code.claude.
 Claude uses descriptions to select skills and supports user-only invocation through frontmatter.
 The Agent Skills guidance recommends clear activation conditions, focused bodies, and conditional references.
 The specification recommends fewer than 500 lines per body and one level of references.
-Workgraph keeps role rules inline and links each role to its matching host reference.
+Main links to the reference for the active host.
 Delivery remains conditional, with its route in Main.
-Main and Worker route prose, instruction design, and source work to bundled task skills.
+Main routes instruction design and source work to bundled task skills.
 Those skills retain their own procedures and conditional language references.
 Consumer references remain inside their owning plugin so installation and activation do not depend on another plugin.
 Agents resolve links relative to the selected skill.
 All skills remain user-invocable and block model invocation, following the Agent Skills invocation boundary.
-Each frontmatter sets `disable-model-invocation: true`, and role bodies and references link the bundled `SKILL.md` files that models read directly.
+Each frontmatter sets `disable-model-invocation: true`, and skills and references link the bundled `SKILL.md` files that models read directly.
 Claude defaults `user-invocable` to `true`, so Workgraph omits that redundant frontmatter field.
 Their bodies define role and scope boundaries independently of invocation metadata.
 Claude's installed Skill loader strips YAML, preserves trailing body whitespace, and prepends a base-directory line.
 Its Read tool normalizes file text and adds tab-separated line numbers, including a final empty line.
 Codex's [versioned skill renderer](https://github.com/openai/codex/blob/rust-v0.157.1/codex-rs/ext/skills/src/fragments.rs) wraps the complete file with its name and path.
-Main and Worker inspect failures and partial effects before reasonable authorized retries or alternative supported forms.
-They preserve security controls and report each attempt honestly rather than applying a blanket no-retry rule.
+Main inspects failures and partial effects before reasonable authorized retries or alternative supported forms.
+Main preserves security controls and reports each attempt honestly rather than applying a blanket no-retry rule.
 We need behavioral evaluation to measure activation or model adherence for these structure choices.
 
 Workgraph keeps a stable Main mode entry, focused development playbooks, and host-specific user adapters.
@@ -494,9 +493,9 @@ The installed Claude binary supplied tool descriptions and prompt fragments, not
 | Native coverage | Observed evidence | Workgraph placement |
 | --- | --- | --- |
 | Native collaboration, model controls, and worktree tools. | Claude ships Agent, lifecycle, and worktree descriptions, while Codex renders its native collaboration schema, context controls, and model choices. | Follow the available tool descriptions rather than restating tool names, settings, or call sequences. |
-| Waiting and notifications. | Claude ships callback guidance that can allow an empty reply, and Codex's rendered agent wait covers a mailbox rather than a specified Worker. | Remove mandatory short replies and per-target wait rules, and accept results only on evidence. |
-| Reversible assumptions and independent authorized progress. | Codex's rendered instructions specify both while preserving approval boundaries. | Keep the complementary guidance in Claude's role references. |
-| Peer requests do not confer user authority. | Claude ships peer-message guidance distinguishing user consent from other agents' requests. | Keep the complementary guidance in Codex's role references. |
+| Waiting and notifications. | Claude ships callback guidance that can allow an empty reply, and Codex's rendered agent wait covers a mailbox rather than a specific agent. | Remove mandatory short replies and per-target wait rules, and accept results only on evidence. |
+| Reversible assumptions and independent authorized progress. | Codex's rendered instructions specify both while preserving approval boundaries. | Keep the complementary guidance in Main's Claude reference. |
+| Peer requests do not confer user authority. | Claude ships peer-message guidance distinguishing user consent from other agents' requests. | Keep the complementary guidance in Main's Codex reference. |
 
 The earlier comparison used Claude Code 2.1.287 and a local Codex checkout.
 It also identified the Claude Write tool's pre-read requirement and fuller delegation descriptions in older Codex tool variants.
@@ -509,9 +508,7 @@ Runtime references resolve supported models and effort settings through the acti
 Research records retain the measured releases so benchmark results keep their original meaning.
 They retain dependency routing, one writer per resource, delegated Git grants, publication privacy, and the shared-history restriction.
 They also retain independent review, blocker criteria, registered deferrals, evidence freshness, and cleanup ownership.
-Main and Worker load in separate sessions.
 Codex's [fork loader](https://github.com/openai/codex/blob/main/codex-rs/core/src/agent/control/spawn.rs) can retain Main's instructions from parent history.
-The Worker assignment sets the role boundary even when the session inherits other instructions.
 References provide their own details without explaining upper-level instructions.
 Benchmark tables, prices, and workload anecdotes remain in maintainer research.
 
@@ -606,7 +603,7 @@ We reviewed the abstract and retain its benchmark scope.
 [Agentless](https://arxiv.org/abs/2407.01489) uses localization, repair, and validation without an open-ended agent loop.
 Its abstract reports competitive results on SWE-bench Lite for the models and baseline systems tested at the time.
 The paper motivates a simple baseline, not a universal three-stage process.
-The role contract delegates when parallel work, specialization, or independent assessment helps, without fixing a reviewer or worker count.
+The Main contract delegates when parallel work, specialization, or independent assessment helps, without fixing a reviewer or worker count.
 
 [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system) describes scoped research delegation and compressed results.
 The authors discuss coordination cost and warn that coding work often offers less parallelism than research.
@@ -715,7 +712,7 @@ That layout provides a comparison for Workgraph's bundled references.
 | --- | --- |
 | Artifacts beat plausible explanations, and abstract review drifts into nitpicks. | Main prefers an executed reproduction for runtime findings, and the delivery verifier requests one when safe. |
 | Evidence should travel with the work it supports. | The delivery samples now pass exploration evidence to planning and return sweep evidence. |
-| Configured settings must reach every stage. | Main and Worker set model and effort for each dispatch, and the delivery samples accept per-stage effort. |
+| Configured settings must reach every stage. | Main honors requested model and effort settings, and the delivery samples accept per-stage effort. |
 | Encode recurring corrections in structure. | The skill metadata gate requires the invocation policy and each Codex policy file. |
 | pstack hides its skills from the model and reads them by path. | All Workgraph skills block model invocation and link their bundled files. |
 
@@ -761,7 +758,7 @@ Its prompt intervention did not significantly change final outcomes when it chan
 That result does not show that repository-required checks can be skipped.
 Workgraph keeps required checks in the consumer repository's validation process.
 
-The [role host references](design.md#separate-the-audiences) own execution timing and waiting recommendations.
+The [host references](design.md#separate-the-audiences) own execution timing and waiting recommendations.
 The [wait input schema](https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/code_mode/wait_spec.rs) identifies `yield_time_ms` and a ten-second default.
 The [wait handler](https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/code_mode/wait_handler.rs) uses that fixed default when the argument is omitted.
 The [configuration schema](https://github.com/openai/codex/blob/main/codex-rs/features/src/feature_configs.rs) exposes no default or minimum for Code Mode `functions.wait` yield timing.
@@ -769,7 +766,6 @@ Its `default_exec_yield_time_ms` setting controls the initial exec call, not lat
 The [Codex configuration default](https://github.com/openai/codex/blob/main/codex-rs/core/src/config/mod.rs) is thirty seconds for that initial exec call.
 The [runtime](https://github.com/openai/codex/blob/main/codex-rs/code-mode-runtime/src/service.rs) accepts a per-call duration, adds grace, and applies any host session cap.
 Completion or interruption can return before the requested duration.
-Each role loads its own execution reference so Worker waiting does not depend on Main forwarding instructions.
 The [child configuration](https://github.com/openai/codex/blob/main/codex-rs/core/src/agent/child_config.rs) inherits the parent's effective configuration.
 That includes the exec yield default, but existing sessions can retain their earlier configuration snapshot.
 Claude Code's [foreground timeout controls](https://code.claude.com/docs/en/env-vars) use `BASH_DEFAULT_TIMEOUT_MS` and `BASH_MAX_TIMEOUT_MS`.
@@ -780,7 +776,7 @@ The [background execution limit](https://code.claude.com/docs/en/tools-reference
 An explicit background command's timeout can stop the command when its background deadline applies.
 Foreground timeout, background execution duration, and wait yield duration are separate controls.
 The [Monitor tool](https://code.claude.com/docs/en/tools-reference#monitor-tool) can deliver command output or external events when the active host makes it available.
-The selected role reference defers pending operations to supported callback and wait controls.
+The selected host reference defers pending operations to supported callback and wait controls.
 The official [Claude Code tools reference](https://code.claude.com/docs/en/tools-reference) lists `TaskOutput` as deprecated.
 The official [changelog](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21277) records its removal in version 2.1.277.
 The installed Claude Code 2.1.288 settings schema states that `TaskOutput` was removed and `taskOutputMaxChars` has no effect.
@@ -792,7 +788,7 @@ We have not verified its availability in an active session.
 We found no equivalent blocking agent wait that accepts a four-minute timeout in this version.
 Reading a background command's output file does not wait for an agent or provide a wait timeout.
 Keep these Claude Agent restrictions separate from Codex's native wait policy.
-The role skills do not repeat restrictions already supplied by native tools.
+Workgraph skills do not repeat restrictions already supplied by native tools.
 The papers do not establish the effectiveness of Workgraph's waiting instructions.
 
 ### Harness2 verification evidence evaluation
@@ -982,7 +978,7 @@ The official [Claude Code subagent documentation](https://code.claude.com/docs/e
 Workgraph retains dependency selection, role ownership, evidence freshness, and delivery gates.
 Every Workgraph skill sets `disable-model-invocation: true`, so the `Skill` tool refuses it and `/workgraph:<name>` stays the user form.
 The [skills documentation](https://code.claude.com/docs/en/skills) states that a refused call also tells the model not to reproduce the steps another way.
-Roles therefore route model reads through bundled `SKILL.md` links, and each role's Claude reference names Read as the loading tool.
+Main links to bundled `SKILL.md` files and its Claude reference names Read as the loading tool.
 The control also removes descriptions from the model catalog and prevents subagent `skills:` preloading, which Workgraph does not use.
 The Codex [skill discovery loader](https://github.com/openai/codex/blob/rust-v0.166.0/codex-rs/ext/skills/src/loader/discovery.rs) reads `agents/openai.yaml` beside each `SKILL.md`, and its [metadata loader](https://github.com/openai/codex/blob/rust-v0.166.0/codex-rs/ext/skills/src/loader/metadata.rs) reads `policy.allow_implicit_invocation`.
 The previous plugin-root `agents/openai.yaml` was outside that path and had no effect, so each skill now carries its own file.
@@ -1081,11 +1077,11 @@ The follow-up review checked the Agent Skills specification, its skill-creation 
 | Source | Practice | Workgraph decision |
 | --- | --- | --- |
 | [Agent Skills specification](https://agentskills.io/specification) | A skill is a folder with `SKILL.md`, optional `references/`, `scripts/`, and `assets/`. | Each `skills/<name>/` folder follows that layout. |
-| [Agent Skills best practices](https://agentskills.io/skill-creation/best-practices) | Keep skills lean, use progressive disclosure, and bundle repeated work into `scripts/`. | Role bodies keep required procedures, references hold conditional detail, and repository validation stays outside skill folders. |
+| [Agent Skills best practices](https://agentskills.io/skill-creation/best-practices) | Keep skills lean, use progressive disclosure, and bundle repeated work into `scripts/`. | Skill bodies keep required procedures, references hold conditional detail, and repository validation stays outside skill folders. |
 | [Agent Skills using scripts](https://agentskills.io/skill-creation/using-scripts) | Reference bundled scripts by relative path, pin tool versions, and state prerequisites. | Skill-local `scripts/` is reserved for that skill's procedure, while repository gates live in `test/validation/`. |
 | [Markdownlint custom rules](https://github.com/DavidAnson/markdownlint/blob/main/doc/custom-rules.md) | Report `lineNumber`, `detail`, `context`, and optional `fixInfo`. | `rules/instruction-boundaries.ts` reports `file:line: message`, and check scripts provide no fixes. |
 | [pnpm catalog](https://pnpm.io/workspaces#catalog) | Keep dependency versions in the workspace catalog and use `catalog:` in manifests. | `test/validation/check-catalog-versions.ts` rejects inline dependency versions. |
-| [Claude Code hooks](https://code.claude.com/docs/en/hooks) and [Codex hooks](https://learn.chatgpt.com/docs/hooks.md) | Hosts own event delivery, permissions, and tool mechanics. | Workgraph prose keeps role contracts and host deltas, and omits native model, wait, and tool behavior. |
+| [Claude Code hooks](https://code.claude.com/docs/en/hooks) and [Codex hooks](https://learn.chatgpt.com/docs/hooks.md) | Hosts own event delivery, permissions, and tool mechanics. | Workgraph documents Main and host-specific guidance, and omits native model, wait, and tool behavior. |
 | Installed native prompts | Claude Code 2.1.340 covers concise communication and peer-message authority, while Codex CLI 0.175.0 covers reversible assumptions, model controls, and collaboration tools. | Claude references keep reversible assumptions and Read-based skill loading, and Codex references keep peer authority and cleanup routing. |
 
 Read-only validation follows the repository's existing `check:*` pattern.

@@ -23,7 +23,7 @@ See [CI timing](docs/verification-map.md#ci-timing) for the prepared budget and 
 ## Conventions
 
 Keep one rule in one owner.
-Put common role rules in `skills/<role>/SKILL.md`, Claude-only rules in its `references/claude-code.md`, and Codex-only rules in its `references/codex.md`.
+Put common Main rules in `skills/main-agent-contract/SKILL.md`, Claude-only rules in its `references/claude-code.md`, and Codex-only rules in its `references/codex.md`.
 Do not restate behavior that the active host's instructions or tool descriptions already cover.
 Name validation gates `check:*` and keep the checkout unchanged.
 Keep fixes in `fix:*` scripts outside the check path.
