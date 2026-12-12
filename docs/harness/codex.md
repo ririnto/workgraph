@@ -34,10 +34,8 @@ In ChatGPT, type `@` and select the bundled `main-agent-contract` skill.
 The Codex IDE extension does not support plugins, so use Codex CLI or the ChatGPT desktop app.
 
 [Main](../../skills/main-agent-contract/SKILL.md) reads its [Codex reference](../../skills/main-agent-contract/references/codex.md) when running in Codex.
-For an existing bounded assignment, select `$workgraph:subagent-context` or choose `subagent-context` in the skill picker.
-A dispatch carries the [Worker contract](../../skills/subagent-context/SKILL.md) or its path so the Worker can follow its own [Codex reference](../../skills/subagent-context/references/codex.md).
 Other hosts use their native tool descriptions.
-Role selection does not change permissions or create an assignment.
+Selecting a skill does not change permissions or create an assignment.
 
 For a focused task, select [Development](../../skills/development/SKILL.md) directly with `$workgraph:development`.
 The [skill map](../../README.md#skill-invocation) lists the remaining procedures and their triggers.
@@ -51,10 +49,9 @@ codex plugin list --json
 
 Check the installed version, enabled state, and marketplace identity.
 A catalog listing alone does not establish installation.
-In a fresh session, expect no Workgraph handlers in `/hooks` and no role instructions from Workgraph at startup.
+In a fresh session, expect no Workgraph handlers in `/hooks` and no instructions from Workgraph at startup.
 If an old handler remains, check for stale or duplicate installations without changing hook trust or managed policy.
 Select Main and check that its instructions and matching reference come from the intended version.
-Test Worker selection separately within a bounded assignment.
 
 The native `.codex-plugin/plugin.json` selects the shared `skills/` directory.
 Each skill's `agents/openai.yaml`, such as [the Development policy](../../skills/development/agents/openai.yaml), sets `policy.allow_implicit_invocation: false`.

@@ -37,7 +37,7 @@ claude --plugin-dir ./ plugin details workgraph
 
 Check the discovered components and reported source before comparing instruction changes.
 The report estimates description tokens loaded each turn and skill-body tokens loaded on invocation.
-Expect six skills and no Workgraph hooks.
+Expect five skills and no Workgraph hooks.
 Use `/context` in a fresh session to inspect actual context usage.
 Check actual triggering after shortening descriptions.
 The [cost and usage guide](https://code.claude.com/docs/en/plugins/measure) explains these estimates and their limits.
@@ -54,7 +54,6 @@ The public mode entry remains `/workgraph:main-agent-contract`.
 | Invocation | Purpose |
 | --- | --- |
 | `/workgraph:main-agent-contract` | Load Main Agent mode in the main session. |
-| `/workgraph:subagent-context` | Load the Worker role for an existing bounded dispatch. |
 | `/workgraph:delivery` | Load Main's repository delivery procedure. |
 | `/workgraph:development` | Select the matching development playbook and language references. |
 | `/workgraph:memory-maintenance` | Load authorized durable memory maintenance guidance. |
@@ -63,8 +62,6 @@ Every Workgraph skill blocks model invocation, so these slash forms stay the use
 Resolve linked files relative to the selected skill in the loaded plugin.
 
 [Main](../../skills/main-agent-contract/SKILL.md) reads its [Claude reference](../../skills/main-agent-contract/references/claude-code.md) at the start of the task.
-A dispatch includes the [Worker contract](../../skills/subagent-context/SKILL.md) or its path so the Worker can follow its own [Claude reference](../../skills/subagent-context/references/claude-code.md).
-Starting a subagent alone does not load that role.
 Invoking a skill does not create a dispatch, change the session's role, or grant permissions.
 The [skill map](../../README.md#skill-invocation) identifies each procedure's owner and trigger.
 Use the active host's tool descriptions for tool selection and supported options.
@@ -104,7 +101,7 @@ The [Claude loading reference](https://code.claude.com/docs/en/plugins/loading#v
 
 The [verification map](../verification-map.md) distinguishes source delivery, installed activation, interactive invocation, and model behavior.
 Passing plugin validation does not establish all four.
-Forked Workers can inherit Main context without acquiring Main authority.
+Forked agents can inherit Main context without acquiring Main authority.
 Installation does not configure models, change permissions, or activate an external review product.
 
 Return to the [Workgraph guide](../../README.md) for task routing, development setup, and release instructions.

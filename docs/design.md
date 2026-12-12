@@ -17,8 +17,6 @@ Start with the [README](../README.md) and use the adapter for your host when set
 | `docs/harness/cursor.md` | Cursor users | Users follow this adapter for repository installation and shared skill invocation. |
 | `skills/main-agent-contract/SKILL.md` | Main agents | Main agents follow role authority, planning, dispatch, reporting, and conditional skill routing. |
 | `skills/main-agent-contract/references/{claude-code,codex}.md` | Main agents on the selected host | Each reference supplies its host's execution and model guidance. |
-| `skills/subagent-context/SKILL.md` | Dispatched agents | Workers follow bounded assignments, evidence, and handbacks in one self-contained body. |
-| `skills/subagent-context/references/{claude-code,codex}.md` | Dispatched agents | Each reference supplements its host's defaults without Main orchestration or model guidance. |
 | `skills/delivery/SKILL.md` | Main agents doing repository changes or delivery | Main agents follow branch selection, publication, review, deferral, integration, and cleanup procedures. |
 | `skills/delivery/references/fix-queues.md` | Main agents handling or assessing assigned queues | The reference owns queue concurrency, issue acceptance, integration ownership, and closure evidence. |
 | `skills/delivery/references/plugin-updates.md` | Plugin maintainers | The reference selects account-release or marketplace update procedures and their readback evidence. |
@@ -35,34 +33,31 @@ Start with the [README](../README.md) and use the adapter for your host when set
 
 Keep each rule in the source responsible for its audience.
 Use links for supporting explanations instead of copying procedures across documents.
-Main and Worker embed their applicable role rules because their loading contexts are separate.
 Audience tables and adapters link to procedure owners rather than restating their checklists.
 
 ### Composition rules
 
 Repository guidance defines contributor constraints for these boundaries.
 Keep that guidance at its conventional location without directing agents to retrieve it.
-Role bodies remain self-contained, while role-specific references supply only the selected host's applicable guidance.
 Every skill keeps its always-required procedures in its body and uses references for conditional detail.
-Each role defines what it needs to accept delegated outcomes because the roles can load independently.
 Native tool descriptions govern async submission, callbacks, and waits.
-Common role bodies link to matching host references without embedding host commands.
+Main links to matching host references without embedding host commands.
 Hosts without a dedicated reference use their native tool descriptions.
 Delivery's plugin-update reference selects the requested host's commands without assuming both CLIs are installed.
 
 Main Agent mode remains the stable public entry at `skills/main-agent-contract/SKILL.md` under `/workgraph:main-agent-contract`.
 Its activation description identifies the mode without adding another public entry.
-Main and Worker read conditional skills through bundled `SKILL.md` links when their stated task scope applies, because every skill blocks model invocation.
+Main reads conditional skills through bundled `SKILL.md` links when their stated task scope applies, because every skill blocks model invocation.
 Leave shared host defaults and native tool usage to the active host, and put needed guidance missing from only one host in that host's role reference.
 Development's conditional loading keeps unrelated lifecycle and language guidance out of task context.
 Assigned queue handling and agent-instruction design each have a focused reference with an explicit read trigger.
 General prose style is outside Workgraph’s scope.
-Host adapters stay at user altitude and link to role references and sole policy owners.
+Host adapters link to the procedures users need.
 Contributor guidance identifies these directories and forbids duplicate same-context operational rules.
 
 ### User-directed defaults
 
-Role and task skills provide recommended procedures within the user's scope, host permissions, and explicit acceptance requirements.
+Workgraph skills provide recommended procedures within the user's scope, host permissions, and explicit acceptance requirements.
 Users can select supported alternatives for delegation, review staffing, delivery methods, and presentation without another approval ceremony.
 The owning skills distinguish these choices from actual access restrictions, conflicting writes, required checks, and security controls.
 Repository selection follows the requested scope without a fixed activity window or archive-status exclusion.
@@ -71,45 +66,41 @@ The [Delivery skill](../skills/delivery/SKILL.md#confirm-repository-access) owns
 ### Conditional loading
 
 Main loads [Delivery](../skills/delivery/SKILL.md) before repository edits, branch creation, implementation dispatch, commits, publication, or integration.
-Main and Worker conditionally load Development and Memory Maintenance for tasks within those skills' scopes.
-Task skills, playbooks, and language references stay conditional when a user selects a role.
+Main conditionally loads Development and Memory Maintenance for tasks within those skills' scopes.
 Consumer skills and their references stay inside this plugin so installation needs no other plugin.
 Development links to canonical language references and selects rule and verification procedures when the task calls for them.
 Its [instruction-design reference](../skills/development/references/instruction-design.md) owns agent-facing contracts and loading boundaries.
 The [Development skill](../skills/development/SKILL.md#select-and-adopt-lint-checks) owns the shared procedure for selecting and adopting lint checks.
 Skip retrieving conditional files whose complete content is already loaded.
 
-Each worker uses the task skill and supporting resources needed for its [assignment](../skills/main-agent-contract/SKILL.md#assignments).
-The assignment retains resource ownership and required acceptance evidence.
+Main states resource ownership and the evidence it needs in each [assignment](../skills/main-agent-contract/SKILL.md#assignments).
 The [engineering rule map](research.md#engineering-rule-map) records source research outside the skill loading path.
 
 Main remains the entry point for complete authorized outcomes, including review, integration, readback, and cleanup.
 Delivery defines authorized Git operations and current-unit integration gates without enlarging host permissions.
 Its [merge authority](../skills/delivery/SKILL.md#establish-merge-authority) separates preparing and publishing a candidate from user-authorized integration into the target branch.
 The [Delivery skill](../skills/delivery/SKILL.md) owns its sequence, scan, review, deferral, integration, and cleanup procedures.
-The role contracts and their references own autonomy, recovery, evidence freshness, and resource cleanup.
+Main and its host references cover autonomy, recovery, evidence freshness, and resource cleanup.
 The [orchestration section](#compose-work-through-the-host) describes graph composition without restating those procedures.
 
-Both role contracts classify communication by the initiating sender rather than a relayed message envelope.
+Main classifies communication by the initiating sender rather than a relayed message envelope.
 Agent assignments remain agent-originated when they relay a human request.
 Communication follows the user's language for user-facing replies and English for agent-to-agent assignments and handbacks.
 
 The host supplies general execution rules and tool mechanics.
-Role bodies contain no benchmark scores, prices, or source lists.
+Main contains no benchmark scores, prices, or source lists.
 The Main contract honors user and configuration settings within host restrictions.
 Main's Codex reference covers the decisions and corrections that fresh-context workers need.
 Native descriptions own context inheritance, continuation, and waiting.
-Worker model selection stays in the dispatch, without a model-policy reference.
-Each role has separate host references because Main and Worker load at different execution stages.
 Detailed model support, benchmarks, and workload reports remain in [maintainer research](research.md#model-effort-and-cost).
 
-Both Codex role references select [Codex Scoped Cleanup](../skills/codex-scoped-cleanup/SKILL.md) before resource retirement.
+Main's Codex reference selects [Codex Scoped Cleanup](../skills/codex-scoped-cleanup/SKILL.md) before resource retirement.
 The skill routes cleanup through the authorized resource owner and supported host operations.
 Its owner-mediated lifecycle procedure is inline because every cleanup inventory or lifecycle change needs it.
 Attachment details load when Worktree Artifact connections require changes.
 The retained [transport research](research.md#codex-native-cleanup) is historical and supplies no cleanup interface or fallback authority.
-Claude references contain no cleanup-skill routing.
-The bundled skill replaces the standalone user-level copy without repeating the common role cleanup contract.
+Main's Claude reference contains no cleanup-skill routing.
+The bundled skill replaces the standalone user-level copy without repeating Main's cleanup rules.
 
 Keep host mechanics in the host's tool descriptions.
 Retain task procedures and acceptance gates that the host does not supply.
@@ -123,7 +114,7 @@ Codex uses `.codex-plugin/plugin.json`, Claude uses `.claude-plugin/plugin.json`
 The package gate checks metadata and release parity across all four descriptors.
 Root `plugin.json` stays absent to avoid [shadowing native descriptors](research.md#codex-native-hook-discovery-and-trust).
 The package gate rejects hook registration and conventional hook paths.
-It checks that both role entries and their host references are present in the bundle.
+It checks that Main and its host references are present in the bundle.
 
 OpenAI uses `.agents/plugins/marketplace.json`, and Claude and Copilot share `.claude-plugin/marketplace.json`.
 Cursor uses `.cursor-plugin/marketplace.json`.
@@ -166,7 +157,6 @@ Main starts $v$ after accepting both results and starts $p$ after passing checks
 This example does not prescribe the same nodes for other goals.
 
 The [Main contract](../skills/main-agent-contract/SKILL.md) owns node selection, dispatch, evidence acceptance, and reporting rules.
-The [Worker contract](../skills/subagent-context/SKILL.md) owns bounded assignment execution and handbacks.
 The [Delivery skill](../skills/delivery/SKILL.md) owns repository tracking, exposure scans, review, current-unit deferrals, integration, and owned cleanup.
 The delivery skill's sequence and gates govern authorized repository delivery, and this design does not restate them.
 Workgraph contributor reviews follow the scoped policy in [docs/reviews.md](reviews.md).
@@ -179,14 +169,11 @@ An agent prompt cannot grant tool permissions or enlarge the user's authorizatio
 
 ## Support manual invocation
 
-Users choose the role directly through the [host adapters](../README.md#install).
-Main already routes task procedures, so a second routing skill would add a lookup without changing the decision.
-Each role reads its own matching host reference at the start of its task unless fully loaded.
-Other hosts retain their native tool mechanics while using the same role contracts.
+Users choose a skill directly through the [host adapters](../README.md#install).
+Main reads the matching host reference at the start of the task unless fully loaded.
+On other hosts, Main follows native tool descriptions.
 
-Main supplies the Worker contract or its path in a [bounded assignment](../skills/main-agent-contract/SKILL.md#assignments).
-A fresh Worker needs no Main context, and a fork that inherits Main's instructions gains no additional authority.
-Starting a session or subagent alone loads neither role from Workgraph.
+Starting a session or subagent does not load Workgraph instructions.
 
 Main reads Delivery when repository changes or delivery require its procedures.
 Inspection-only tasks do not require Delivery.

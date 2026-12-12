@@ -267,9 +267,6 @@ const copyPluginPackage = (
     "skills/main-agent-contract/SKILL.md",
     "skills/main-agent-contract/references/claude-code.md",
     "skills/main-agent-contract/references/codex.md",
-    "skills/subagent-context/SKILL.md",
-    "skills/subagent-context/references/claude-code.md",
-    "skills/subagent-context/references/codex.md",
     "test/validation/plugin-version.ts",
     "release/plugin-release.ts"
   ]);
@@ -604,20 +601,24 @@ await test("plugin command rejects shadowing manifests and conventional hook dis
   }
 });
 
-await test("plugin command requires role entries and nonempty bundled host references", (t) => {
+await test("plugin command validates Main and generic bundled skills", (t) => {
   const root = copyPluginPackage(t);
-  const reference = "./skills/subagent-context/references/codex.md";
+  const extraSkill = path.join(root, "skills/example/SKILL.md");
+  mkdirSync(path.dirname(extraSkill), { recursive: true });
+  writeFileSync(extraSkill, "# Example\n");
+  assertCommand(runValidation(root, "plugin-version.ts"), pluginPackageSuccess);
+  const reference = "./skills/main-agent-contract/references/codex.md";
   writeFileSync(path.join(root, reference), " \n");
   assertCommand(
     runValidation(root, "plugin-version.ts"),
     "",
     `Plugin version validation failed: ${reference} must contain host guidance.\n`
   );
-  rmSync(path.join(root, "skills/subagent-context/SKILL.md"));
+  rmSync(path.join(root, "skills/main-agent-contract/SKILL.md"));
   assertCommand(
     runValidation(root, "plugin-version.ts"),
     "",
-    "Plugin version validation failed: Missing role skill: subagent-context.\n"
+    "Plugin version validation failed: Missing Main skill: main-agent-contract.\n"
   );
 });
 

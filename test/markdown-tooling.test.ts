@@ -181,7 +181,7 @@ await test("generated and license documents preserve dashes, skill links, and ta
   }
 });
 
-await test("instruction boundaries keep role bodies host-neutral and host references host-pure", () => {
+await test("instruction boundaries keep Main host-neutral and references host-pure", () => {
   const rule = "docs/instruction-boundaries";
   checkSyntax(instructionBoundaries, rule, [
     [
@@ -204,7 +204,7 @@ await test("instruction boundaries keep role bodies host-neutral and host refere
       "Use Codex.\n",
       [1]
     ],
-    ["skills/subagent-context/references/codex.md", "Use Claude.\n", [1]],
+    ["skills/example/references/codex.md", "Use Claude.\n", [1]],
     ["README.md", "Run `claude plugin update`.\n", []]
   ]);
 });

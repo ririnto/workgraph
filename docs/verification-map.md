@@ -6,9 +6,8 @@ See [contributor checks](../AGENTS.md#build-and-checks) for setup and gate selec
 | User-visible behavior | Owning path | Check | Evidence and limits |
 | --- | --- | --- | --- |
 | Sessions and subagents start without Workgraph handlers. | Native manifests, catalogs, and `test/validation/plugin-version.ts`. | `pnpm check:plugin-version` or the macOS CI entry `pnpm test:hooks` | The package gate rejects registered hooks, default hook locations, and a shadowing root manifest. |
-| Users can select Main and Worker separately. | `skills/main-agent-contract/` and `skills/subagent-context/`. | `pnpm check:plugin-version` and `pnpm check:test` | Package checks require both entries and nonempty, contained Claude Code and Codex references. |
-| Main passes the Worker contract with the assignment. | [Assignments](../skills/main-agent-contract/SKILL.md#assignments) and [Worker guidance](../skills/subagent-context/SKILL.md#select-host-guidance). | [Worker completion case](#native-evaluation-cases) | Inspect the actual dispatch and distinguish inherited context from the assigned role. |
-| Common role bodies stay host-neutral and host references stay host-pure. | `skills/main-agent-contract/`, `skills/subagent-context/`, and `rules/instruction-boundaries.ts`. | `pnpm check:markdownlint-cli2` and `pnpm check:test` | Tests cover host commands in common bodies, model tier guidance, cross-host mentions, and out-of-scope files. |
+| Users can select Main directly. | `skills/main-agent-contract/`. | `pnpm check:plugin-version` and `pnpm check:test` | The package gate requires Main and nonempty Claude Code and Codex references inside the plugin. |
+| Main stays host-neutral and host references stay host-pure. | `skills/main-agent-contract/` and `rules/instruction-boundaries.ts`. | `pnpm check:markdownlint-cli2` and `pnpm check:test` | Tests cover host commands in common bodies, model tier guidance, cross-host mentions, and out-of-scope files. |
 | Agents rely on host-provided repository guidance without named retrieval instructions. | `skills/`, contributor entry documents, and `docs/reviews.md`. | Loading-context review and `pnpm check:markdownlint-cli2` | The Markdown gate checks link targets, while instruction placement remains a source-review claim rather than a prose test. |
 | Markdown references resolve to files and headings. | `README.md`, `skills/`, and `docs/`. | `pnpm check:markdownlint-cli2` | The Markdown gate checks repository file and heading links through the adopted rule. |
 | Issue templates follow Workgraph's supported schema. | `.github/ISSUE_TEMPLATE/*.yml` and `test/validation/issue-forms.ts`. | `pnpm check:issue-forms` | `pnpm check:test` covers required fields, unique names, field IDs, and invalid forms. |
@@ -64,4 +63,4 @@ Keep source-check results separate from measured behavioral evidence.
 | Host path | Case | Evidence |
 | --- | --- | --- |
 | Direct | [Source correction](../evals/development-natural-trigger/case.yaml) | Main loads Development and fixes the supplied bug without delegation. |
-| Agent | [Worker completion](../evals/agent-completion-callback/case.yaml) | Main passes the Worker contract or its path and uses the completed result. |
+| Agent | [Agent completion](../evals/agent-completion-callback/case.yaml) | Main delegates through the host and uses the completed result. |
