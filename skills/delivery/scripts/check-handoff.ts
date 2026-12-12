@@ -155,11 +155,11 @@ if (isObject(input)) {
   const findings = { contradictory, invalid, blocked, incomplete };
   const status =
     Object.entries(findings).find(([, items]) => items.length > 0)?.[0] ??
-    "complete";
+    "consistent";
   process.stdout.write(
-    `${JSON.stringify({ status, issues: Object.values(findings).flat() })}\n`
+    `${JSON.stringify({ scope: "delivery-evidence", status, issues: Object.values(findings).flat() })}\n`
   );
-  process.exitCode = status === "complete" ? 0 : 1;
+  process.exitCode = status === "consistent" ? 0 : 1;
 } else {
   process.stderr.write("Expected one handoff JSON object on stdin.\n");
   process.exitCode = 2;

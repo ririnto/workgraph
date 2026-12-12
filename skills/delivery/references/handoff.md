@@ -1,7 +1,8 @@
 # Check handoff evidence offline
 
 Use this optional check for a PR whose merge commit should now be the tip of `main`.
-It compares the evidence you supply.
+A consistent report only means the supplied delivery evidence agrees.
+Verify product acceptance separately by repeating the original task through the user-facing interface.
 It cannot confirm live state, grant permission, or perform cleanup.
 
 From the Delivery skill directory, run the [checker](../scripts/check-handoff.ts) with Node.js 24.23.0 and the [example](../assets/handoff.json).
@@ -10,7 +11,7 @@ From the Delivery skill directory, run the [checker](../scripts/check-handoff.ts
 node scripts/check-handoff.ts < assets/handoff.json
 ```
 
-The example prints `{"status":"complete","issues":[]}` and exits with code 0.
+The example prints `{"scope":"delivery-evidence","status":"consistent","issues":[]}` and exits with code 0.
 Copy the example outside the plugin and replace the placeholders with your observations.
 Omit unknown fields so the report identifies missing evidence.
 

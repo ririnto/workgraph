@@ -35,7 +35,7 @@ const cases = [
   {
     name: "accepts the bundled squash merge outside a checkout",
     input: sample,
-    status: "complete",
+    status: "consistent",
     issues: []
   },
   {
@@ -135,11 +135,15 @@ await suite("delivery handoff", { concurrency: 2 }, async () => {
         const result = await runHandoff(t, input);
         assert.equal(
           result.status,
-          status === "complete" ? 0 : 1,
+          status === "consistent" ? 0 : 1,
           result.stderr || result.stdout
         );
         assert.equal(result.stderr, "");
-        assert.deepEqual(JSON.parse(result.stdout), { status, issues });
+        assert.deepEqual(JSON.parse(result.stdout), {
+          scope: "delivery-evidence",
+          status,
+          issues
+        });
       });
     })
   );
