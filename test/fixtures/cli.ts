@@ -73,15 +73,19 @@ export const copyRepositoryFiles = (
 
 export const runNode = async (
   args: string[],
-  options: Pick<SpawnOptions, "cwd" | "timeout" | "env"> = {}
+  {
+    input,
+    ...options
+  }: Pick<SpawnOptions, "cwd" | "timeout" | "env"> & { input?: string } = {}
 ) => {
   const child = spawn(process.execPath, args, {
     cwd: tmpdir(),
     timeout: 5000,
     ...options,
-    stdio: ["ignore", "pipe", "pipe"]
+    stdio: "pipe"
   });
   const closed = once(child, "close");
+  child.stdin.end(input);
   try {
     const [, stdout, stderr] = await Promise.all([
       closed,

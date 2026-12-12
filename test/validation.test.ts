@@ -265,6 +265,10 @@ const copyPluginPackage = (
     ".agents/plugins/marketplace.json",
     ".cursor-plugin/marketplace.json",
     "package.json",
+    "skills/delivery/SKILL.md",
+    "skills/delivery/references/handoff.md",
+    "skills/delivery/scripts/check-handoff.ts",
+    "skills/delivery/assets/handoff.json",
     "skills/main-agent-contract/SKILL.md",
     "skills/main-agent-contract/references/claude-code.md",
     "skills/main-agent-contract/references/codex.md",
@@ -633,20 +637,32 @@ await test("plugin command validates Main and generic bundled skills", async (t)
   );
 });
 
-await test("plugin command rejects escaping package symlinks", async (t) => {
-  const root = copyPluginPackage(t);
-  const outside = fixtureDirectory(t, "workgraph-outside-");
-  const reference = "./skills/main-agent-contract/references/claude-code.md";
-  const target = path.join(outside, "reference.md");
-  writeFileSync(target, "Outside\n");
-  rmSync(path.join(root, reference));
-  symlinkSync(target, path.join(root, reference));
-  assertCommand(
-    await runValidation(root, "plugin-version.ts"),
-    "",
-    `Plugin version validation failed: ${reference} must resolve inside the plugin root.\n`
-  );
-});
+await suite(
+  "plugin command rejects escaping package symlinks",
+  { concurrency: 2 },
+  async () => {
+    await Promise.all(
+      [
+        "./skills/main-agent-contract/references/claude-code.md",
+        "./skills/delivery/scripts/check-handoff.ts"
+      ].map(async (reference) => {
+        await test(reference, async (t) => {
+          const root = copyPluginPackage(t);
+          const outside = fixtureDirectory(t, "workgraph-outside-");
+          const target = path.join(outside, "reference.md");
+          writeFileSync(target, "Outside\n");
+          rmSync(path.join(root, reference));
+          symlinkSync(target, path.join(root, reference));
+          assertCommand(
+            await runValidation(root, "plugin-version.ts"),
+            "",
+            `Plugin version validation failed: ${reference} must resolve inside the plugin root.\n`
+          );
+        });
+      })
+    );
+  }
+);
 
 await test(
   "validation entrypoints execute from unrelated directories through real and symlinked paths",

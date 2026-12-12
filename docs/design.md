@@ -114,7 +114,7 @@ Codex uses `.codex-plugin/plugin.json`, Claude uses `.claude-plugin/plugin.json`
 The package gate checks metadata and release parity across all four descriptors.
 Root `plugin.json` stays absent to avoid [shadowing native descriptors](research.md#codex-native-hook-discovery-and-trust).
 The package gate rejects hook registration and conventional hook paths.
-It checks that Main and its host references are present in the bundle.
+It checks that the bundle contains Main, its host references, and the [Delivery handoff checker](../skills/delivery/references/handoff.md) with its example.
 
 OpenAI uses `.agents/plugins/marketplace.json`, and Claude and Copilot share `.claude-plugin/marketplace.json`.
 Cursor uses `.cursor-plugin/marketplace.json`.

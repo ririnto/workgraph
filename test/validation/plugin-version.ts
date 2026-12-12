@@ -294,6 +294,14 @@ const validateBundledSkills = (root: string) => {
   if (!skills.includes(mainSkill)) {
     throw new Error(`Missing Main skill: ${mainSkill}.`);
   }
+  for (const file of [
+    "./skills/delivery/SKILL.md",
+    "./skills/delivery/references/handoff.md",
+    "./skills/delivery/scripts/check-handoff.ts",
+    "./skills/delivery/assets/handoff.json"
+  ]) {
+    bundledPath(root, file, file, "file");
+  }
   for (const host of ["claude-code", "codex"]) {
     const file = `./skills/${mainSkill}/references/${host}.md`;
     if (!readFileSync(bundledPath(root, file, file, "file"), "utf-8").trim()) {

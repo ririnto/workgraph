@@ -30,13 +30,10 @@ An unrequested merge is outside scope, not an implementation failure.
 
 ## Plan delivery
 
-Use cohesive, independently verifiable units when helpful.
-Keep coupled work together when splitting prevents verification or mergeability.
-Avoid tiny phases and stacked PRs needing repeated rebases.
+Split work only where each unit can be verified and merged independently.
+Avoid stacks that need repeated rebases.
 Publish and review each authorized ready unit.
-Do setup only when an authorized operation needs it.
-Configure new CI only when needed.
-Run applicable checks directly when appropriate.
+Set up tools or new CI only as needed for authorized work.
 Preserve existing CI unless changes are authorized.
 Satisfy required CI, protections, and approvals.
 Git delivery does not authorize deployment, credentials, live assets, forks, or upstream destinations.
@@ -125,9 +122,10 @@ Repeat syncs or rebases only for conflicts or invalidated evidence.
 
 Merge under the authority above once required checks pass, confirmed blockers resolve, and required deferrals are recorded.
 Main governs resource returns and base synchronization.
-Verify completed merge into the intended destination before claiming success.
+Verify the merge on the intended base before claiming success.
 Report successful auto-merge or queue requests as enabled or queued, with remaining conditions, until the merge is observed.
-After completed merge, read back the named authorized base and synchronize before dependent work.
+Read back and sync the authorized base before dependent work.
+Optionally [check handoff evidence offline](references/handoff.md).
 Before authorized account plugin releases or installed-plugin updates, read [plugin update guidance](references/plugin-updates.md) unless fully loaded.
 
 ### Retire owned resources
