@@ -20,10 +20,10 @@ Markdown endpoints were used when available, with extensionless official pages a
 | --- | --- |
 | [Agent Skills](https://agentskills.io/llms-full.txt), [OpenAI skill authoring](https://learn.chatgpt.com/docs/build-skills), and [Claude skills](https://code.claude.com/docs/en/skills) | Validate portable metadata while retaining deliberate host extensions and conditional references. |
 | [Agent Plugins specification](https://agent-plugins.org/specification) | Distinguish portable skills and MCP support from host-specific lifecycle capabilities. |
-| [ChatGPT plugins](https://learn.chatgpt.com/docs/plugins.md), [hooks](https://learn.chatgpt.com/docs/hooks.md), and [OpenAI plugin authoring](https://developers.openai.com/plugins/build/plugins) | Use native Codex hook registration while preserving the supported marketplace and execution boundaries. |
+| [ChatGPT plugins](https://learn.chatgpt.com/docs/plugins.md), [hooks](https://learn.chatgpt.com/docs/hooks.md), and [OpenAI plugin authoring](https://developers.openai.com/plugins/build/plugins) | Separate explicit skill selection from installation policy and host lifecycle events. |
 | [Claude overview](https://code.claude.com/docs/en/plugins/overview), [creation](https://code.claude.com/docs/en/plugins/create), and [components](https://code.claude.com/docs/en/plugins/components) | Preserve Claude's required descriptor, component directories, and namespaced skill invocation. |
 | [Claude dependencies](https://code.claude.com/docs/en/plugins/dependencies) and [publication](https://code.claude.com/docs/en/plugins/publish) | Keep bundled instructions self-contained and increment the manifest version for distributed changes. |
-| [Claude evaluations](https://code.claude.com/docs/en/plugin-evals) and [measurement](https://code.claude.com/docs/en/plugins/measure) | Check natural activation, keyword near misses, and outcomes separately, with optional paired baseline comparisons. |
+| [Claude evaluations](https://code.claude.com/docs/en/plugin-evals) and [measurement](https://code.claude.com/docs/en/plugins/measure) | Check task routing after explicit selection separately from the outcome. |
 | [Claude CLI hints](https://code.claude.com/docs/en/plugins/cli-hints) | Reserve the documented hint protocol for official Anthropic marketplace listings. |
 | [Common workflows](https://code.claude.com/docs/en/common-workflows) | Preserve native execution, permission boundaries, and explicit completion evidence. |
 | [Copilot plugins](https://docs.github.com/en/copilot/concepts/customizations/plugins) | Use portable skills and document the CLI's compatible marketplace installation route. |
@@ -31,13 +31,13 @@ Markdown endpoints were used when available, with extensionless official pages a
 | [Stop Slop](https://github.com/hardikpandya/stop-slop/blob/main/SKILL.md) | Keep human-facing prose style outside Workgraph. |
 
 Portable packaging standardizes shared skills and MCP configuration, not every host's execution tools or hooks.
-The [packaging design](design.md#package-for-each-host) records the decision to use native descriptors because the reviewed Codex portable loader omits hooks.
+The [packaging design](design.md#package-for-each-host) records how native descriptors select the shared skills.
 
-The metadata gate uses the existing YAML parser rather than adding a runtime dependency or interpreting frontmatter during hook startup.
+The metadata gate uses the existing YAML parser without adding a runtime dependency.
 It checks required fields, documented optional types, directory identity, character limits, and invocation policy.
 The standard's 500-line body guidance remains a recommendation rather than a rejection threshold.
 
-The direct source-correction case uses an ordinary request without naming the desired skill.
+The direct source-correction case explicitly selects Main without naming Development.
 Its trace grader checks that Main loads Development and fixes the supplied Python helper directly, even though the request mentions a GitHub Actions workflow.
 A smoke case runs once by default, and repeated comparisons report individual outcomes.
 Package checks, context measurements, native activation, and model outcomes remain separate evidence.
@@ -82,23 +82,19 @@ The guard agrees between the 2026-10-31 main branch and the reviewed release tag
 The [packaging guide](https://developers.openai.com/plugins/build/plugins) advertises the OpenAI hook extension, but that declaration does not make this caller reach it.
 This explains how the former package could expose skills while omitting every hook.
 Adding a native manifest beside that root would leave the precedence problem intact.
-Workgraph therefore removes the root manifest and selects its existing hook configuration through `.codex-plugin/plugin.json`.
+Workgraph still omits the root manifest so `.codex-plugin/plugin.json` controls skill discovery.
 
 The [bundle fingerprint](https://github.com/openai/codex/blob/main/codex-rs/hooks/src/engine/plugin_fingerprint.rs) includes ordinary file paths and contents.
 The [execution-time trust check](https://github.com/openai/codex/blob/main/codex-rs/hooks/src/engine/plugin_trust.rs) compares that fingerprint as well as the declaration hash.
 Consequently, documentation or release-metadata changes can require renewed approval even when the hook command is unchanged.
-The Codex adapter keeps installed-copy readback, current trust, and observed event execution distinct.
+These trust requirements apply to versions that registered hooks.
 
 The native migration preserves the other clients' documented entry points.
 The [Copilot CLI reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference) and [VS Code authoring reference](https://code.visualstudio.com/docs/agents/reference/agent-plugin-reference) support `.plugin/plugin.json`, while the [Cursor reference](https://cursor.com/docs/reference/plugins) supports `.cursor-plugin/plugin.json`.
 VS Code, as of 2026-10-31 on its main branch, [checks OpenPlugin before Claude](https://github.com/microsoft/vscode/blob/main/src/vs/platform/agentPlugins/common/pluginParsers.ts) and [includes default hook paths before explicit paths](https://github.com/microsoft/vscode/blob/main/src/vs/platform/agentPlugins/common/pluginParsers.ts).
 Its [hook reader](https://github.com/microsoft/vscode/blob/main/src/vs/platform/agentPlugins/common/pluginParsers.ts) accepts the first readable JSON configuration.
-Workgraph moves Claude's configuration to an explicit path and leaves generic hook paths absent, so the native skills-only descriptors do not discover Claude instructions.
-Their shared empty hook file uses the versioned envelope documented by the [Copilot hooks reference](https://docs.github.com/en/copilot/reference/hooks-reference).
-The [Claude manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference) supports its explicit hook path.
-
-Existing command probes establish complete emitted role context, not native discovery or delivery.
-The package gate now protects native selection and hook separation, while the command tests follow those native descriptors.
+The current package omits both explicit and default hook configurations across all four hosts.
+The [package gate](verification-map.md) checks these boundaries independently of installation.
 Actual installed activation and model adherence still require target-host evidence.
 
 ## Dated plugin comparisons
@@ -122,19 +118,16 @@ Its package version is source metadata, not a separately dated GitHub release.
 Superpowers [v6.1.0](https://github.com/obra/superpowers/releases/tag/v6.1.0) removed its Codex startup hook intentionally.
 Its [v6.1.1 release](https://github.com/obra/superpowers/releases/tag/v6.1.1) then set an explicit empty hooks object to prevent fallback discovery of the Claude hook.
 This product choice does not establish that Codex lacks hooks.
-Workgraph retains its explicit OpenAI hook configuration and role-specific context delivery.
-The [native discovery review](#codex-native-hook-discovery-and-trust) selects the hook-capable package path, while the [hooks reference](https://learn.chatgpt.com/docs/hooks.md) separately defines trust and runtime availability.
-The [Codex adapter](harness/codex.md#confirm-hook-activation) now distinguishes installation, registration, trust, and event execution.
+Workgraph ships no startup handler on any host, so there is no shared hook file for another loader to discover.
 
 The i-have-adhd [hook history on main](https://github.com/ayghri/i-have-adhd/commits/main/hooks/hooks.json), reviewed on 2026-10-31, records an August 18 timeout fix reporting a 6,549 ms Node cold start under concurrent hooks that exceeded its former five-second deadline.
-Workgraph increases its context-hook ceiling to 30 seconds to allow startup under contention.
+Workgraph previously used a 30-second timeout to allow startup under contention.
 The upstream report is not a reproduction of missing Workgraph context or proof of startup performance on another host.
 The [Claude hooks reference](https://code.claude.com/docs/en/hooks) describes event timing and timeout handling.
 
 Ponytail's [main branch history](https://github.com/DietrichGebert/ponytail/commits/main/), reviewed on 2026-10-31, records an October 18 timeout fix that raised lifecycle deadlines from five to fifteen seconds after reports of slow Windows startup.
-Workgraph's existing thirty-second context ceiling already accommodates that rationale.
 Ponytail's optional codebase map and persistent personal mode do not create corresponding Workgraph requirements.
-Workgraph retains canonical skill files rather than duplicating fallback instructions in its injector.
+Workgraph keeps one canonical file per skill.
 Pstack's current manifests declare no lifecycle hooks, and its dependency bootstrap script is not a session-start hook.
 
 ### Conditional references and compaction
@@ -144,17 +137,13 @@ Its [size test](https://github.com/obra/superpowers/blob/main/tests/skill-size/t
 The current official [Claude skill lifecycle](https://code.claude.com/docs/en/skills#skill-content-lifecycle) instead documents reattaching up to 5,000 tokens per invoked skill within a combined 25,000-token budget, newest first.
 Bytes, characters, and tokens are not interchangeable, and neither policy proves complete retention of all previously loaded skills.
 Workgraph keeps always-required guidance inline and genuinely conditional material in references, without adding an unsupported universal size gate.
-Native skill reattachment and Workgraph's startup-hook delivery remain separate mechanisms.
-The existing [hook delivery checks](design.md#deliver-context) cover their own output contract.
 
 ### Native skill selection
 
-We compared actual Workgraph hook output with Claude Code `2.1.305` and the [Codex main branch](https://github.com/openai/codex/tree/main) as of 2026-10-31.
+We compared the former Workgraph hook output with Claude Code `2.1.305` and the [Codex main branch](https://github.com/openai/codex/tree/main) as of 2026-10-31.
 Claude's loaded skill fragment begins with its base directory and parsed body without YAML.
 Codex's [skill fragment](https://github.com/openai/codex/blob/main/codex-rs/ext/skills/src/fragments.rs) wraps the qualified name, source path, and full file in `<skill>`.
-Workgraph now starts each context with that native fragment and puts its provenance labels afterward.
-The comparison covers content formatting, not native invocation state, skill-scoped permissions, frontmatter hook registration, or message-role equivalence.
-The [delivery design](design.md#deliver-context) records those host-owned boundaries.
+Workgraph now relies on the host's native invocation rather than reproducing those fragments.
 
 The reviewed Codex main branch sets [an 8,000-byte main-prompt limit](https://github.com/openai/codex/blob/main/codex-rs/ext/skills/src/render.rs) for selected skill contents.
 Its [host loader](https://github.com/openai/codex/blob/main/codex-rs/ext/skills/src/host_prompt.rs) applies that limit to portable Agent Plugin skills, including their YAML, and warns while injecting the UTF-8-safe prefix.
@@ -167,7 +156,6 @@ Delivery, Development, and Codex Scoped Cleanup previously exceeded that limit, 
 They now keep required procedures inline through concise wording and removal of duplicated same-context rules.
 The existing skill gate checks complete-file bytes, with exact-boundary, multibyte, BOM, and CRLF fixtures.
 This check protects a documented host implementation boundary rather than imposing a universal Agent Skills size rule.
-Hook output remains complete and does not pass through that selected-skill renderer.
 
 The Development skill keeps required instructions in its body and links conditional references, following the [Agent Skills specification](https://agentskills.io/specification).
 
@@ -196,7 +184,7 @@ It stops optional verification growth after required gates and changed risks hav
 The former test-design case illustrated a passing change for which extra helper tests added no coverage.
 
 Workgraph applies that guidance to its own checks.
-Hook tests retain reference containment and exact emitted context while the existing metadata validator owns YAML and invocation checks.
+The package gate checks role entries and reference containment while the metadata validator checks YAML and invocation policy.
 The new byte-boundary regression detects native content loss that those existing checks did not cover.
 
 The i-have-adhd [evaluation report](https://github.com/ayghri/i-have-adhd/blob/main/evals/RESULTS.md) records an August 2 run using Claude Code 2.1.220 and `claude-opus-4-8`, with three trials per case.
@@ -310,9 +298,9 @@ Use suitable native host tools and name any authorized fallback's capability gap
 The role skills leave native waiting and completion mechanics to the host.
 
 Workgraph keeps maintenance rules in `AGENTS.md` and runtime behavior in `skills/`.
-Each hook delivers the selected role and its active host reference without model-side retrieval.
-Worker references contain execution timing without Main orchestration or model policy.
-Main loads the separate Delivery skill for repository changes or delivery, while hooks retain role and host guidance.
+The selected role directs the agent to its matching host reference.
+Worker references omit Main orchestration and model policy.
+Main loads the separate Delivery skill for repository changes or delivery.
 The role contract sets no fixed agent count.
 Checks can reuse valid evidence instead of restarting a fixed process after each change.
 
@@ -361,7 +349,7 @@ Effort settings, token limits, response-block parsing, progress-update display, 
 Time signals require host-supplied measurements, and pasted-content tags require application support.
 The guide's broad context search targets multi-app workflows rather than every repository edit.
 Workgraph does not implement those integrations or change model settings through instruction text.
-Its runtime delivers context through Claude Code hooks, and its instructions use the host's existing completion lifecycle.
+Its skills use the host's existing completion lifecycle.
 
 ### Model effort and cost
 
@@ -436,7 +424,7 @@ Anthropic's [pricing guide](https://platform.claude.com/docs/en/about-claude/pri
 Compare acceptance results with the same workload, harness, tools, fallback, service tier, caching, and pricing conditions.
 Include workers, retries, and tool charges in total workflow cost.
 Effort names do not define equal compute across models or fixed cost multipliers.
-Local hook checks establish instruction delivery and leave model quality and effort curves unmeasured.
+Local package checks do not measure model quality or effort curves.
 
 ### Host model selection
 
@@ -474,12 +462,12 @@ We reviewed the official [Claude Code skills documentation](https://code.claude.
 Claude uses descriptions to select skills and supports user-only invocation through frontmatter.
 The Agent Skills guidance recommends clear activation conditions, focused bodies, and conditional references.
 The specification recommends fewer than 500 lines per body and one level of references.
-Workgraph keeps role rules inline and injects each role's matching host reference during startup.
+Workgraph keeps role rules inline and links each role to its matching host reference.
 Delivery remains conditional, with its route in Main.
 Main and Worker route prose, instruction design, and source work to bundled task skills.
 Those skills retain their own procedures and conditional language references.
 Consumer references remain inside their owning plugin so installation and activation do not depend on another plugin.
-The hook names loaded source paths so the model can locate references and recognize content already present.
+Agents resolve links relative to the selected skill.
 All skills remain user-invocable and block model invocation, following the Agent Skills invocation boundary.
 Each frontmatter sets `disable-model-invocation: true`, and role bodies and references link the bundled `SKILL.md` files that models read directly.
 Claude defaults `user-invocable` to `true`, so Workgraph omits that redundant frontmatter field.
@@ -487,9 +475,6 @@ Their bodies define role and scope boundaries independently of invocation metada
 Claude's installed Skill loader strips YAML, preserves trailing body whitespace, and prepends a base-directory line.
 Its Read tool normalizes file text and adds tab-separated line numbers, including a final empty line.
 Codex's [versioned skill renderer](https://github.com/openai/codex/blob/rust-v0.157.1/codex-rs/ext/skills/src/fragments.rs) wraps the complete file with its name and path.
-The hooks match these instruction text fragments and identify already-loaded sources outside them.
-They cannot reproduce native message roles or tool-call envelopes.
-The [delivery design](design.md#deliver-context) records this boundary.
 Main and Worker inspect failures and partial effects before reasonable authorized retries or alternative supported forms.
 They preserve security controls and report each attempt honestly rather than applying a blanket no-retry rule.
 We need behavioral evaluation to measure activation or model adherence for these structure choices.
@@ -525,8 +510,8 @@ Research records retain the measured releases so benchmark results keep their or
 They retain dependency routing, one writer per resource, delegated Git grants, publication privacy, and the shared-history restriction.
 They also retain independent review, blocker criteria, registered deferrals, evidence freshness, and cleanup ownership.
 Main and Worker load in separate sessions.
-Codex's [fork loader](https://github.com/openai/codex/blob/main/codex-rs/core/src/agent/control/spawn.rs) can retain Main's hook context from parent history.
-Worker isolation therefore describes newly injected content rather than the complete inherited session.
+Codex's [fork loader](https://github.com/openai/codex/blob/main/codex-rs/core/src/agent/control/spawn.rs) can retain Main's instructions from parent history.
+The Worker assignment sets the role boundary even when the session inherits other instructions.
 References provide their own details without explaining upper-level instructions.
 Benchmark tables, prices, and workload anecdotes remain in maintainer research.
 
@@ -657,7 +642,7 @@ Tan describes banning comments in Dune after agents used them to justify workaro
 Workgraph's [comment policy](../skills/development/SKILL.md#documentation-and-comments) permits declaration documentation and preserves required directives, licenses, existing suppressions, and documented safety invariants.
 Workgraph treats such transformations as behavior-sensitive changes requiring task authority and targeted validation before automation.
 Her talk supplies no controlled Workgraph evaluation, proof of universal comment harm, or automatic-merge acceptance policy.
-Runtime observation does not establish formal correctness, and hook delivery does not establish model adherence.
+Runtime observation does not establish formal correctness, and skill discovery does not establish model adherence.
 
 ### All Code Is Slop (Except Mine)
 
@@ -759,7 +744,7 @@ Workgraph scales review to the task and refreshes it when changed scope or inval
 The article's fixed round count and voting system do not become universal Workgraph requirements.
 Project-wide lint, mandatory harness rules, CI enforcement, and repository approval configuration remain outside this agent-workflow change.
 Cloud review, merge queues, flags, staged releases, telemetry, and incident datasets require separate product needs and authority.
-Source validation and hook inspection establish instruction delivery, while installed activation and model adherence remain separate acceptance.
+Source validation establishes package structure, while installed activation and model adherence require separate evidence.
 
 [When Agents Do Not Stop: Uncovering Infinite Agentic Loops in LLM Agents](https://arxiv.org/abs/2607.01641v1) studies unbounded feedback paths in agent systems.
 The authors report 68 confirmed failures across 47 repositories among 6,549 examined repositories.
@@ -807,7 +792,7 @@ We have not verified its availability in an active session.
 We found no equivalent blocking agent wait that accepts a four-minute timeout in this version.
 Reading a background command's output file does not wait for an agent or provide a wait timeout.
 Keep these Claude Agent restrictions separate from Codex's native wait policy.
-The injected skills do not repeat restrictions already supplied by native tools.
+The role skills do not repeat restrictions already supplied by native tools.
 The papers do not establish the effectiveness of Workgraph's waiting instructions.
 
 ### Harness2 verification evidence evaluation
@@ -1005,34 +990,22 @@ The [selection code](https://github.com/openai/codex/blob/rust-v0.166.0/codex-rs
 The Codex [skill parser](https://github.com/openai/codex/blob/rust-v0.166.0/codex-rs/skills/src/parser.rs) ignores `disable-model-invocation`.
 A Codex CLI `0.166.0` run in a temporary repository listed a repository skill without the policy file in the model's skill list and omitted a matching skill with this policy.
 Explicit `$name` selection still loaded the hidden skill.
-Plugin-qualified selection remains unconfirmed until an installed Workgraph release carries the per-skill files.
+That experiment did not test plugin-qualified selection in an installed Workgraph release.
 
 The [Claude skills lifecycle](https://code.claude.com/docs/en/skills#skill-content-lifecycle) documents full-body loading on invocation and subagent preloading.
 Invocation controls do not select a host or role, and `compatibility` is informational.
 The [Cursor skill directories](https://cursor.com/docs/skills.md#skill-directories) also include Claude-compatible locations.
-Hook-selected host references and direct skill invocation have separate loading paths.
 
 [Semantic Line Breaks](https://sembr.org/) explains using source line breaks without changing rendered Markdown paragraphs.
 Workgraph uses sentence-level source lines for all documents, including table explanations.
 Required syntax and exact quotations retain their original form.
 
-We checked the event definitions and error behavior in the [Claude Code hooks reference](https://code.claude.com/docs/en/hooks).
-It defines context delivery for SessionStart and SubagentStart and confirms that failures do not block startup.
-The same reference caps each `additionalContext` field at 10,000 characters without a setting to raise the limit.
-Larger fields become file paths with previews of up to 2,000 characters.
-The host does not ask the model to read those files.
-Workgraph keeps Claude contexts within the cap and tests long paths and line-ending variations.
-We use that contract for [automatic delivery](design.md#deliver-context).
-
 The [Codex skill parser](https://github.com/openai/codex/blob/main/codex-rs/skills/src/parser.rs) recognizes delimiter lines whose trimmed content equals `---`.
-Workgraph uses that boundary rule without interpreting or repairing YAML values.
+The metadata validator uses that boundary rule when locating the YAML to parse.
 Inline dashes remain in frontmatter, while indented delimiter lines end it.
-Claude receives the remaining text, and Codex retains the complete original skill file.
-The inspected Claude Code 2.1.289 Skill loader consumes whitespace after the closing frontmatter delimiter.
-Workgraph removes that leading body whitespace while preserving trailing whitespace and Codex's raw skill file.
 
 The [Claude Code skills reference](https://code.claude.com/docs/en/skills) documents skill invocation controls and `${CLAUDE_PLUGIN_ROOT}` substitution in skill Markdown.
-We use the invocation controls for [manual invocation](design.md#support-manual-invocation), and the hook-delivered role bodies need no extra file reads for their contracts.
+Workgraph uses these controls for [manual invocation](design.md#support-manual-invocation).
 The [Agent Skills specification](https://agentskills.io/specification) defines optional per-skill references and assets.
 The [Agent Skills best practices](https://agentskills.io/skill-creation/best-practices) recommend keeping core guidance inline and naming when to read a focused reference.
 We read the complete [combined Agent Skills source](https://agentskills.io/llms-full.txt) rather than a generated summary.
@@ -1040,7 +1013,7 @@ Its discovery guidance builds a catalog from validated `name` and `description` 
 Activation supplies the selected `SKILL.md` instructions.
 The source says the model "loads specific files on demand" when those instructions reference material in `references/`, `assets/`, or `scripts/` by relative path.
 Workgraph applies that separation in its [conditional loading design](design.md#conditional-loading).
-Source and delivery checks cannot establish interactive invocation or model adherence.
+Source checks cannot establish interactive invocation or model adherence.
 
 ## Document and release validation
 
@@ -1057,9 +1030,8 @@ Go 1.23 added `maps.Values` and `slices.Values` iterators for value-only collect
 See the official [Go 1.23 release notes](https://go.dev/doc/go1.23), [`maps.Values`](https://pkg.go.dev/maps#Values), and [`slices.Values`](https://pkg.go.dev/slices#Values).
 Use these APIs only when the declared Go version supports them and key or index iteration is unnecessary.
 
-The official [setup-node version-file guidance](https://github.com/actions/setup-node/blob/main/docs/advanced-usage.md#node-version-file) supports selecting the development range from `package.json`.
-The workflow uses current [checkout](https://github.com/actions/checkout) and [setup-node](https://github.com/actions/setup-node) major releases.
-The full Linux suite exercises the declared runtime floor, and the macOS job exercises the hooks without development dependencies.
+The [Check workflow](../.github/workflows/check.yaml) uses `pnpm/setup` on Linux and macOS.
+Linux installs frozen dependencies, while the macOS package check uses Node built-ins without installing development dependencies.
 These checks establish source validation and runtime evidence, while model adherence requires a separate behavioral run.
 
 ## Loop conditions
@@ -1081,7 +1053,7 @@ Verification checks the actual artifact rather than a proxy.
 Delivery checks that review verdicts still cover the current candidate.
 
 Main and Delivery retain orchestration, publication authority, evidence freshness, and cleanup.
-Source and hook checks establish bundled instruction delivery, not universal model adherence.
+Package checks establish bundled instruction availability, not universal model adherence.
 
 ## pnpm and Git hook tooling
 

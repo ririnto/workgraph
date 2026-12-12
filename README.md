@@ -1,74 +1,56 @@
 # Workgraph
 
-Workgraph supplies engineering coordination and development instructions for coding agents.
-Main Agent mode routes each task to the relevant skills, lifecycle playbooks, and host references.
-Claude Code and supported Codex runtimes can load the selected Main or Worker role through native hooks.
-
-The host controls execution, model settings, permissions, and completion notifications.
-The hook runtime uses Node built-ins and needs no npm dependencies.
+Workgraph provides engineering coordination and development skills for coding agents.
+Choose a skill when you need it.
+Workgraph no longer loads role instructions when a session or subagent starts.
 
 ## Install
 
-Native host manifests share the same skills across ChatGPT, Codex, Claude Code, GitHub Copilot, and Cursor.
-Codex and Claude Code select their own hook configurations explicitly.
+Follow the adapter for your host, then select a skill and describe the task.
 
-> [!IMPORTANT]
->
-> Hooks require Node.js 24.23.0 or later within major version 24.
-
-Choose the adapter for your execution host.
-
-| Host | Setup and usage |
-| --- | --- |
-| Claude Code | Follow the [Claude Code adapter](docs/harness/claude-code.md) for installation, development loading, invocation, and updates. |
-| ChatGPT / Codex | Follow the [OpenAI adapter](docs/harness/codex.md) for marketplace installation, manual invocation, and supported hook activation. |
-| GitHub Copilot | Follow the [Copilot adapter](docs/harness/copilot.md) for CLI marketplace installation and shared skill usage. |
-| Cursor | Follow the [Cursor adapter](docs/harness/cursor.md) for repository installation, invocation, and distribution options. |
-
-The adapters describe user-facing setup, not role policy.
-[Main and Worker host references](docs/design.md#separate-the-audiences) remain the injected execution adapters.
-All host manifests declare the same release version through [Version Updates](#version-updates).
-
-## Automatic instructions
-
-The following events apply to the bundled Claude Code and Codex hook adapters.
-Use the matching [host adapter](#install) to confirm native activation or load a role manually.
-
-| Event | Recipient | Loaded sources |
+| Host | Start a task as Main | Work on an existing Worker assignment |
 | --- | --- | --- |
-| SessionStart | Main session | The hook loads [Main Agent mode](skills/main-agent-contract/SKILL.md) and its selected host reference. |
-| SubagentStart | Dispatched agent | The hook loads the [Worker contract](skills/subagent-context/SKILL.md) and its selected host reference. |
+| [Claude Code](docs/harness/claude-code.md) | `/workgraph:main-agent-contract` | `/workgraph:subagent-context` |
+| [Codex](docs/harness/codex.md) | `$workgraph:main-agent-contract` | `$workgraph:subagent-context` |
+| [ChatGPT](docs/harness/codex.md) | Choose Workgraph's `main-agent-contract` from `@`. | Choose `subagent-context` from `@`. |
+| [GitHub Copilot](docs/harness/copilot.md) | `/main-agent-contract` | `/subagent-context` |
+| [Cursor](docs/harness/cursor.md) | `/main-agent-contract` | `/subagent-context` |
 
-See [how the injector delivers context](docs/design.md#deliver-context) for event details and output formats.
+For example, in Claude Code:
+
+```text
+/workgraph:main-agent-contract Fix the parser's escaped-quote bug and verify the original trigger.
+```
+
+If you previously relied on startup hooks, update the plugin and start a fresh session before trying the command.
+The host controls execution, model settings, permissions, and completion notifications.
+Selecting a skill grants no permissions and creates no dispatch.
 
 ## Skill invocation
 
-All skills remain user-invocable and block model invocation.
-Roles and procedures link each bundled `SKILL.md`, so models read the linked file instead of invoking the skill.
-Users keep the explicit forms, such as `/workgraph:development` in Claude Code or `$workgraph:development` in Codex.
+[Main](skills/main-agent-contract/SKILL.md) coordinates the task and selects the procedures it needs.
+When Main delegates, it passes the [Worker contract](skills/subagent-context/SKILL.md) with the assignment rather than relying on the recipient's startup context.
+Each role reads its own reference for Claude Code or Codex and uses native tool descriptions on other hosts.
+
+You can also select a procedure directly, such as `/workgraph:development` in Claude Code or `$workgraph:development` in Codex.
+
+| Skill | When to use it |
+| --- | --- |
+| [Development](skills/development/SKILL.md) | Select the playbook and language references for source work or verification. |
+| [Delivery](skills/delivery/SKILL.md) | Manage repository changes and authorized publication as Main. |
+| [Memory Maintenance](skills/memory-maintenance/SKILL.md) | Update durable memory within the authorized scope. |
+| [Codex Scoped Cleanup](skills/codex-scoped-cleanup/SKILL.md) | Retire authorized Codex resources. |
+
+All skills allow user invocation and block implicit model invocation.
 Claude Code, Cursor, and Copilot read `disable-model-invocation: true`, and Codex reads each skill's `agents/openai.yaml` policy.
-Conditional skills load only when their stated task scope matches and their complete content is not already present.
-
-[Development](skills/development/SKILL.md) routes source work to the relevant playbook and language reference.
-[Delivery](skills/delivery/SKILL.md) covers repository changes and publication.
-[The design](docs/design.md#separate-the-audiences) maps the remaining instruction and procedure owners.
-Manual role loading does not change a session's role or permissions.
-
-## Hook errors
-
-Invalid hook arguments exit with code 2.
-Missing, unreadable, or empty instruction files exit with code 1 and produce no context.
-Missing or unclosed skill frontmatter and empty skill bodies also exit with code 1.
-These failures do not prevent Claude Code from starting a session or subagent.
-Inspect the hook error notice if instructions fail to load.
-For missing Codex hooks or update-time trust errors, follow [Confirm hook activation](docs/harness/codex.md#confirm-hook-activation).
+Once selected, a skill directs agents to read linked files from the same plugin as needed.
 
 ## Development
 
 [AGENTS.md](AGENTS.md) lists contributor setup and checks.
 [CONTRIBUTING.md](CONTRIBUTING.md) covers issue, commit, and pull request formats.
 The [verification map](docs/verification-map.md) explains CI timing and native evaluation.
-Read [the design](docs/design.md) for instruction ownership and hook mechanics.
+Read [the design](docs/design.md) for instruction ownership and host packaging.
 [Third-party notices](THIRD_PARTY_NOTICES.md) retain attribution and link to supporting research.
 
 ## Version updates
@@ -79,14 +61,14 @@ Write the sequence as a positive decimal integer without leading zeros.
 Start the sequence at `1` on a new date and increment it for another release that day.
 Claude Code reads the plugin manifest version before an optional marketplace entry version.
 Set the catalog's version only on the Workgraph plugin entry and omit it from the private development package.
-Root `plugin.json` is intentionally absent because the reviewed Codex loader prioritizes that portable manifest and skips its hooks.
+Keep root `plugin.json` absent so it cannot shadow the native manifests.
 
 1. Run `pnpm version:sync <version>` to update all four host manifests and three marketplace entries.
 2. Verify the package with the [contributor checks](AGENTS.md#build-and-checks).
 3. Commit the changes and versions together.
 
-PR CI compares shipped skills, hooks, manifests, and catalogs with the merge candidate's base parent and requires a newer release for changes to those files.
-Hook tests alone do not require a release.
+PR CI compares shipped skills, manifests, and catalogs with the merge candidate's base parent and requires a newer release for changes to those files.
+Test changes alone do not require a release.
 
 A working-branch push reaches installed users only when their marketplace source tracks that branch.
 Follow the authorized repository release process to update the distribution branch.

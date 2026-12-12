@@ -29,15 +29,14 @@ Start an engineering task by invoking Workgraph's [Main Agent Contract](../../sk
 Workgraph skills set `disable-model-invocation: true`, so Copilot does not select them from a plain request.
 The [VS Code agent skills guide](https://code.visualstudio.com/docs/copilot/customization/agent-skills) documents this manual-only behavior.
 
-For an assigned worker task, select [Subagent Context](../../skills/subagent-context/SKILL.md).
+For an assigned worker task, select [Subagent Context](../../skills/subagent-context/SKILL.md) with `/subagent-context`.
 The role uses the active host's tool descriptions when no matching bundled host reference exists.
 
-Use [Development](../../skills/development/SKILL.md) for implementation.
+Use `/development` to select [Development](../../skills/development/SKILL.md) directly for implementation.
 The [skill map](../../README.md#skill-invocation) lists the other task procedures.
 
-Workgraph uses manual role activation in Copilot.
-Its manifest selects the empty `hooks/skills-only.json` configuration.
-The package omits conventionally discovered hook files, so clients do not pick up Claude's separate configuration.
+Use `copilot skill list` to inspect available skills.
+To check a development checkout without installing it, run `copilot --plugin-dir ./ skill list --json` from its root.
 
 Project or personal skills with the same name can take precedence over plugin skills.
 Check the selected skill's source path if instructions differ from the installed Workgraph package.

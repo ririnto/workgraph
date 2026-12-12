@@ -108,6 +108,9 @@ const validateInvocation = (
   metadata: Record<string, unknown>,
   report: (message: string) => void
 ) => {
+  if (Object.hasOwn(metadata, "hooks")) {
+    report("skill frontmatter must not register hooks.");
+  }
   const settings: [string, (string | number | boolean)[], string][] = [
     [
       "disable-model-invocation",

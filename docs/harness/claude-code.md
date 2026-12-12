@@ -2,11 +2,6 @@
 
 ## Install and load
 
-> [!IMPORTANT]
->
-> Hooks require Node.js 24.23.0 or later within major version 24.
-> Claude Code 2.1.139 or later is required for [exec-form hooks](https://code.claude.com/docs/en/hooks#exec-form-and-shell-form), which pass plugin paths directly to Node without a shell.
-
 Add the marketplace and install the plugin.
 
 ```sh
@@ -20,7 +15,7 @@ For development, load the checkout in a new session.
 claude --plugin-dir ./
 ```
 
-Use `/hooks` to confirm that the SessionStart and SubagentStart handlers are active.
+Use `/hooks` to confirm that Workgraph registers no session or subagent handlers.
 Marketplace installations and development checkouts can contain different versions.
 Check the loaded plugin version and actual source paths before evaluating changed instructions.
 
@@ -42,25 +37,10 @@ claude --plugin-dir ./ plugin details workgraph
 
 Check the discovered components and reported source before comparing instruction changes.
 The report estimates description tokens loaded each turn and skill-body tokens loaded on invocation.
-Those estimates exclude context emitted by Workgraph's startup hooks.
+Expect six skills and no Workgraph hooks.
 Use `/context` in a fresh session to inspect actual context usage.
 Check actual triggering after shortening descriptions.
 The [cost and usage guide](https://code.claude.com/docs/en/plugins/measure) explains these estimates and their limits.
-
-## Automatic loading
-
-SessionStart loads [Main Agent mode](../../skills/main-agent-contract/SKILL.md) with its [Claude reference](../../skills/main-agent-contract/references/claude-code.md).
-SubagentStart loads the [Worker contract](../../skills/subagent-context/SKILL.md) with its [Claude reference](../../skills/subagent-context/references/claude-code.md).
-The native tool descriptions govern execution timing.
-The Claude manifest selects `hooks/claude-hooks.json` explicitly.
-The role references supply guidance specific to Workgraph that the native descriptions do not cover.
-This user adapter does not replace them.
-
-The hook context starts with the native base-directory line and the skill body without YAML frontmatter.
-Its reference fragment uses native Read line numbering.
-Source labels follow the skill fragment and identify complete content already loaded, so agents need no startup retrieval for those files.
-This matches loaded instruction text while the host retains its hook message envelope, invocation records, and permissions.
-The [delivery design](../design.md#deliver-context) describes whitespace handling, envelope differences, inline limits, and failure behavior.
 
 ## Manual invocation
 
@@ -80,9 +60,11 @@ The public mode entry remains `/workgraph:main-agent-contract`.
 | `/workgraph:memory-maintenance` | Load authorized durable memory maintenance guidance. |
 
 Every Workgraph skill blocks model invocation, so these slash forms stay the user entries and models read the linked `SKILL.md` files directly.
-Locate a file by a search ending in `skills/<name>/SKILL.md` when no path is known.
+Resolve linked files relative to the selected skill in the loaded plugin.
 
-Manual role invocation reads its Claude reference unless that complete content is already present.
+[Main](../../skills/main-agent-contract/SKILL.md) reads its [Claude reference](../../skills/main-agent-contract/references/claude-code.md) at the start of the task.
+A dispatch includes the [Worker contract](../../skills/subagent-context/SKILL.md) or its path so the Worker can follow its own [Claude reference](../../skills/subagent-context/references/claude-code.md).
+Starting a subagent alone does not load that role.
 Invoking a skill does not create a dispatch, change the session's role, or grant permissions.
 The [skill map](../../README.md#skill-invocation) identifies each procedure's owner and trigger.
 Use the active host's tool descriptions for tool selection and supported options.
@@ -98,7 +80,7 @@ For example, this case checks whether Main handles a bounded source request dire
 claude plugin eval ./ --case development-natural-trigger --runs 1 --ablation none --no-publish --output-dir ../workgraph-eval-results
 ```
 
-For a paired no-plugin comparison, omit `--ablation none`.
+Keep `--ablation none` for cases that require a Workgraph slash command.
 Pin `--model` and `--judge-model` to supported identifiers when comparing versions.
 Use matching prompts, tool grants, inputs, and run counts.
 Inspect individual outcomes, failed requests, timing, and usage before claiming an improvement.
@@ -113,7 +95,7 @@ claude plugin update workgraph@workgraph
 ```
 
 Run `/reload-plugins` to make downloaded files available to new plugin loads, or start a new session.
-Reloading does not prove that previously injected instructions were replaced in the current context.
+Reloading does not remove earlier instructions from the current context.
 Use a fresh session and confirm its plugin version and source paths when evaluating changed instructions.
 Development directories load current files on reload or session startup without requiring a version change.
 The [Claude loading reference](https://code.claude.com/docs/en/plugins/loading#versions-and-updates) describes cache and update behavior.
@@ -121,8 +103,8 @@ The [Claude loading reference](https://code.claude.com/docs/en/plugins/loading#v
 ## Evidence limits
 
 The [verification map](../verification-map.md) distinguishes source delivery, installed activation, interactive invocation, and model behavior.
-Passing hook tests or plugin validation does not establish all four.
-Forked Workers can inherit Main context despite receiving Worker-only hook output.
+Passing plugin validation does not establish all four.
+Forked Workers can inherit Main context without acquiring Main authority.
 Installation does not configure models, change permissions, or activate an external review product.
 
 Return to the [Workgraph guide](../../README.md) for task routing, development setup, and release instructions.

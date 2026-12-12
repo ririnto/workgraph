@@ -264,17 +264,15 @@ const copyPluginPackage = (
     ".agents/plugins/marketplace.json",
     ".cursor-plugin/marketplace.json",
     "package.json",
-    "hooks/codex-hooks.json",
-    "hooks/claude-hooks.json",
-    "hooks/skills-only.json",
+    "skills/main-agent-contract/SKILL.md",
+    "skills/main-agent-contract/references/claude-code.md",
+    "skills/main-agent-contract/references/codex.md",
+    "skills/subagent-context/SKILL.md",
+    "skills/subagent-context/references/claude-code.md",
+    "skills/subagent-context/references/codex.md",
     "test/validation/plugin-version.ts",
     "release/plugin-release.ts"
   ]);
-  mkdirSync(path.join(root, "skills/example"), { recursive: true });
-  writeFileSync(
-    path.join(root, "skills/example/SKILL.md"),
-    "---\nname: example\ndescription: Exercise shared skill discovery.\n---\n# Example\n"
-  );
   return root;
 };
 
@@ -289,7 +287,7 @@ await test("release sync updates only plugin versions and rejects invalid dates"
   execFileSync("git", ["add", "README.md"], fixture);
   assertCommand(checkRelease(), pluginPackageSuccess);
   writeFileSync(
-    path.join(root, "skills/example/SKILL.md"),
+    path.join(root, "skills/main-agent-contract/SKILL.md"),
     "# Changed skill\n"
   );
   assertCommand(
@@ -422,12 +420,10 @@ const cursor = ".cursor-plugin/plugin.json";
 const claudeCatalog = ".claude-plugin/marketplace.json";
 const cursorCatalog = ".cursor-plugin/marketplace.json";
 const openaiCatalog = ".agents/plugins/marketplace.json";
-const otherHooks = "./hooks/claude-hooks.json";
 const openaiGit = { repo: "ririnto/workgraph", source: "github" };
 const openaiLocal = { path: "./", source: "local" };
 const required = { authentication: "ON_INSTALL", installation: "REQUIRED" };
 const plugin = { name: "workgraph", source: "./" };
-const conventional = "node hooks/inject-context.ts";
 const shape = "must use a ./-prefixed package path without traversal.";
 const fixtureOwner = "FixtureAuthor7";
 const withManifest = (
@@ -445,7 +441,7 @@ const packageCases: [string, Record<string, unknown>, string, string?][] = [
       "native manifest must omit the schema field."
     ],
     [
-      { extensions: { "com.openai": { hooks: "./hooks/codex-hooks.json" } } },
+      { extensions: { "com.openai": { hooks: "./hooks.json" } } },
       "manifest must contain only supported native fields."
     ],
     [{ name: "work--graph" }, "manifest must contain a valid plugin name."],
@@ -453,10 +449,8 @@ const packageCases: [string, Record<string, unknown>, string, string?][] = [
       { author: "fixture-author" },
       "author must contain valid author metadata."
     ],
-    [{ hooks: "../hooks.json" }, `hooks ${shape}`],
-    [{ hooks: "./skills" }, "hooks must resolve to a file."],
-    [{ hooks: otherHooks }, "hooks must select ./hooks/codex-hooks.json."],
-    [{ skills: "./hooks" }, "skills must select the shared skills directory."]
+    [{ skills: "./package.json" }, "skills must resolve to a directory."],
+    [{ skills: "./release" }, "skills must select the shared skills directory."]
   ]),
   [
     codex,
@@ -475,15 +469,22 @@ const packageCases: [string, Record<string, unknown>, string, string?][] = [
     { version: "2026.10.31-1" },
     "Native plugin versions must match across all hosts."
   ],
+  ...(
+    [
+      [codex, "Codex"],
+      [claude, "Claude"],
+      [cursor, "Cursor"],
+      [".plugin/plugin.json", "Copilot"]
+    ] as const
+  ).map(([file, host]): [string, Record<string, unknown>, string] => [
+    file,
+    { hooks: "./hooks.json" },
+    `${host} manifest must contain only supported native fields.`
+  ]),
   [
-    cursor,
-    { hooks: otherHooks },
-    "Cursor hooks must select ./hooks/skills-only.json."
-  ],
-  [
-    "hooks/skills-only.json",
-    { hooks: { sessionStart: [{ command: conventional }] } },
-    "Skills-only hook configuration must contain no handlers."
+    claudeCatalog,
+    { plugins: [{ ...plugin, hooks: { SessionStart: [] } }] },
+    "Claude marketplace must not register plugin hooks."
   ],
   ...(
     [
@@ -585,42 +586,53 @@ await test(
 
 await test("plugin command rejects shadowing manifests and conventional hook discovery", (t) => {
   const root = copyPluginPackage(t);
-  const files: [string, Record<string, unknown>][] = [
-    [
-      "plugin.json",
-      {
-        $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-        extensions: { "com.openai": { hooks: "./hooks/codex-hooks.json" } },
-        name: "workgraph"
-      }
-    ],
-    ["hooks.json", { hooks: {} }],
-    ["hooks/hooks.json", { hooks: {} }]
-  ];
-  for (const [filename, content] of files) {
+  for (const filename of [
+    "plugin.json",
+    "hooks.json",
+    "hooks/hooks.json",
+    ".cursor/hooks.json"
+  ]) {
     const file = path.join(root, filename);
-    writeFileSync(file, JSON.stringify(content));
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, "{}");
     assertCommand(
       runValidation(root, "plugin-version.ts"),
       "",
-      `Plugin version validation failed: Remove ${filename}; native manifests must select the host-specific hooks.\n`
+      `Plugin version validation failed: Remove ${filename}; Workgraph ships native skills only.\n`
     );
     rmSync(file);
   }
 });
 
-await test("plugin command rejects escaping package symlinks", (t) => {
+await test("plugin command requires role entries and nonempty bundled host references", (t) => {
   const root = copyPluginPackage(t);
-  const outside = fixtureDirectory(t, "workgraph-outside-");
-  const outsideHooks = path.join(outside, "hooks.json");
-  writeFileSync(outsideHooks, "{}");
-  const bundledHooks = path.join(root, "hooks/codex-hooks.json");
-  rmSync(bundledHooks);
-  symlinkSync(outsideHooks, bundledHooks);
+  const reference = "./skills/subagent-context/references/codex.md";
+  writeFileSync(path.join(root, reference), " \n");
   assertCommand(
     runValidation(root, "plugin-version.ts"),
     "",
-    "Plugin version validation failed: Codex hooks must resolve inside the plugin root.\n"
+    `Plugin version validation failed: ${reference} must contain host guidance.\n`
+  );
+  rmSync(path.join(root, "skills/subagent-context/SKILL.md"));
+  assertCommand(
+    runValidation(root, "plugin-version.ts"),
+    "",
+    "Plugin version validation failed: Missing role skill: subagent-context.\n"
+  );
+});
+
+await test("plugin command rejects escaping package symlinks", (t) => {
+  const root = copyPluginPackage(t);
+  const outside = fixtureDirectory(t, "workgraph-outside-");
+  const reference = "./skills/main-agent-contract/references/claude-code.md";
+  const target = path.join(outside, "reference.md");
+  writeFileSync(target, "Outside\n");
+  rmSync(path.join(root, reference));
+  symlinkSync(target, path.join(root, reference));
+  assertCommand(
+    runValidation(root, "plugin-version.ts"),
+    "",
+    `Plugin version validation failed: ${reference} must resolve inside the plugin root.\n`
   );
 });
 

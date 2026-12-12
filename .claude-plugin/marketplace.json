@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "workgraph",
-  "description": "Engineering coordination and development skills for coding agents.",
+  "description": "Coordinate an engineering task with main-agent-contract or select a development skill directly.",
   "owner": {
     "name": "ririnto"
   },
@@ -9,13 +9,13 @@
     {
       "name": "workgraph",
       "source": "./",
-      "description": "Engineering coordination and development skills for coding agents.",
+      "description": "Coordinate an engineering task with main-agent-contract or select a development skill directly.",
       "category": "development",
       "author": {
         "name": "ririnto"
       },
       "license": "MIT",
-      "version": "2026.12.10-1"
+      "version": "2026.12.12-1"
     }
   ]
 }

@@ -38,11 +38,11 @@ For example:
 ```
 
 [Main Agent Contract](../../skills/main-agent-contract/SKILL.md) coordinates the task through Cursor's available tools.
-An assigned worker uses [Subagent Context](../../skills/subagent-context/SKILL.md).
+Select `/subagent-context` for an existing [Worker assignment](../../skills/subagent-context/SKILL.md).
 The roles follow native tool descriptions when no matching bundled host reference exists.
 
-Workgraph uses manual role activation in Cursor.
-Its manifest selects the empty `hooks/skills-only.json` configuration, and the package omits conventionally discovered hook files.
+Cursor honors the [manual invocation setting](https://cursor.com/docs/skills.md) in each skill.
+For a focused implementation task, select `/development` directly.
 The [skill map](../../README.md#skill-invocation) lists focused development and delivery procedures.
 
 ## Update

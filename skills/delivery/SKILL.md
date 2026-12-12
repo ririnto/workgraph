@@ -6,7 +6,8 @@ disable-model-invocation: true
 
 # Repository delivery
 
-Use in main under Main Agent Contract.
+Use only as Main.
+Read the [Main contract](../main-agent-contract/SKILL.md) unless fully loaded.
 
 ## Confirm repository access
 

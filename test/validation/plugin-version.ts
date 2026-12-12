@@ -9,7 +9,6 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { isDeepStrictEqual } from "node:util";
 
 import {
   marketplacePaths,
@@ -28,7 +27,7 @@ const metadataFields = [
   "license",
   "keywords"
 ];
-const nativeFields = new Set(["$schema", ...metadataFields, "skills", "hooks"]);
+const nativeFields = new Set(["$schema", ...metadataFields, "skills"]);
 
 /**
  * @param value Input value.
@@ -234,6 +233,9 @@ const validateMarketplace = (
       `${name} must list Workgraph once under the matching marketplace name.`
     );
   }
+  if (Object.hasOwn(plugin, "hooks")) {
+    throw new Error(`${name} must not register plugin hooks.`);
+  }
   const isOpenAI = name === "OpenAI marketplace";
   let { source } = plugin;
   if (isOpenAI) {
@@ -270,72 +272,7 @@ const validateMarketplace = (
   }
 };
 
-const run = () => {
-  const root = realpathSync(fileURLToPath(new URL("../../", import.meta.url)));
-  for (const filename of ["plugin.json", "hooks.json", "hooks/hooks.json"]) {
-    if (lstatSync(path.join(root, filename), { throwIfNoEntry: false })) {
-      throw new Error(
-        `Remove ${filename}; native manifests must select the host-specific hooks.`
-      );
-    }
-  }
-  const codex = readManifest(root, nativeManifestPaths.codex);
-  const claude = readManifest(root, nativeManifestPaths.claude);
-  const cursor = readManifest(root, nativeManifestPaths.cursor);
-  const copilot = readManifest(root, nativeManifestPaths.copilot);
-  const manifests: [string, Record<string, unknown>, string][] = [
-    ["Codex", codex, "codex-hooks.json"],
-    ["Claude", claude, "claude-hooks.json"],
-    ["Cursor", cursor, "skills-only.json"],
-    ["Copilot", copilot, "skills-only.json"]
-  ];
-  const packageManifest = readManifest(root, "package.json");
-  const marketplaces: [string, Record<string, unknown>][] = [
-    ["Claude marketplace", readManifest(root, marketplacePaths.claude)],
-    ["OpenAI marketplace", readManifest(root, marketplacePaths.openai)],
-    ["Cursor marketplace", readManifest(root, marketplacePaths.cursor)]
-  ];
-  validatePluginVersions(
-    codex.version,
-    claude.version,
-    cursor.version,
-    copilot.version
-  );
-  for (const [host, manifest, hookFile] of manifests) {
-    validateNativeManifest(manifest, host);
-    if (codex.name !== manifest.name) {
-      throw new Error(`Codex and ${host} name metadata must match.`);
-    }
-    if (
-      bundledPath(root, manifest.hooks, `${host} hooks`, "file") !==
-      path.join(root, "hooks", hookFile)
-    ) {
-      throw new Error(`${host} hooks must select ./hooks/${hookFile}.`);
-    }
-    if (
-      bundledPath(
-        root,
-        host === "Claude" ? (manifest.skills ?? "./skills/") : manifest.skills,
-        `${host} skills`,
-        "directory"
-      ) !== path.join(root, "skills")
-    ) {
-      throw new Error(
-        `${host} skills must select the shared skills directory.`
-      );
-    }
-  }
-  if (packageManifest.name !== codex.name) {
-    throw new Error("Private package name must match the native plugin.");
-  }
-  if (
-    !isDeepStrictEqual(readManifest(root, "hooks/skills-only.json"), {
-      hooks: {},
-      version: 1
-    })
-  ) {
-    throw new Error("Skills-only hook configuration must contain no handlers.");
-  }
+const validateBundledSkills = (root: string) => {
   const skillsRoot = bundledPath(
     root,
     "./skills",
@@ -353,6 +290,79 @@ const run = () => {
   for (const skill of skills) {
     bundledPath(root, `./skills/${skill}/SKILL.md`, "Shared skill", "file");
   }
+  for (const role of ["main-agent-contract", "subagent-context"]) {
+    if (!skills.includes(role)) {
+      throw new Error(`Missing role skill: ${role}.`);
+    }
+    for (const host of ["claude-code", "codex"]) {
+      const file = `./skills/${role}/references/${host}.md`;
+      if (
+        !readFileSync(bundledPath(root, file, file, "file"), "utf-8").trim()
+      ) {
+        throw new Error(`${file} must contain host guidance.`);
+      }
+    }
+  }
+};
+
+const run = () => {
+  const root = realpathSync(fileURLToPath(new URL("../../", import.meta.url)));
+  for (const filename of [
+    "plugin.json",
+    "hooks.json",
+    "hooks/hooks.json",
+    ".cursor/hooks.json"
+  ]) {
+    if (lstatSync(path.join(root, filename), { throwIfNoEntry: false })) {
+      throw new Error(
+        `Remove ${filename}; Workgraph ships native skills only.`
+      );
+    }
+  }
+  const codex = readManifest(root, nativeManifestPaths.codex);
+  const claude = readManifest(root, nativeManifestPaths.claude);
+  const cursor = readManifest(root, nativeManifestPaths.cursor);
+  const copilot = readManifest(root, nativeManifestPaths.copilot);
+  const manifests: [string, Record<string, unknown>][] = [
+    ["Codex", codex],
+    ["Claude", claude],
+    ["Cursor", cursor],
+    ["Copilot", copilot]
+  ];
+  const packageManifest = readManifest(root, "package.json");
+  const marketplaces: [string, Record<string, unknown>][] = [
+    ["Claude marketplace", readManifest(root, marketplacePaths.claude)],
+    ["OpenAI marketplace", readManifest(root, marketplacePaths.openai)],
+    ["Cursor marketplace", readManifest(root, marketplacePaths.cursor)]
+  ];
+  validatePluginVersions(
+    codex.version,
+    claude.version,
+    cursor.version,
+    copilot.version
+  );
+  for (const [host, manifest] of manifests) {
+    validateNativeManifest(manifest, host);
+    if (codex.name !== manifest.name) {
+      throw new Error(`Codex and ${host} name metadata must match.`);
+    }
+    if (
+      bundledPath(
+        root,
+        host === "Claude" ? (manifest.skills ?? "./skills/") : manifest.skills,
+        `${host} skills`,
+        "directory"
+      ) !== path.join(root, "skills")
+    ) {
+      throw new Error(
+        `${host} skills must select the shared skills directory.`
+      );
+    }
+  }
+  if (packageManifest.name !== codex.name) {
+    throw new Error("Private package name must match the native plugin.");
+  }
+  validateBundledSkills(root);
   validateVersionPlacement(marketplaces, packageManifest);
   for (const [name, marketplace] of marketplaces) {
     validateMarketplace(root, name, marketplace, codex);
@@ -368,8 +378,6 @@ const run = () => {
       base,
       "--",
       "skills",
-      "hooks",
-      ":(exclude,glob)hooks/**/*.test.*",
       ...Object.values(nativeManifestPaths),
       ...Object.values(marketplacePaths)
     ]);

@@ -228,5 +228,5 @@ Earlier Writing versions adapted communication guidance from [i-have-adhd](https
 The source repository declares the MIT license and identifies 2026 copyright.
 Workgraph no longer bundles the Writing skill, and no version redistributed the source skill verbatim.
 We reviewed the [main branch](https://github.com/ayghri/i-have-adhd/tree/main) as of 2026-10-31, when it matched release tag [v0.4.1](https://github.com/ayghri/i-have-adhd/tree/v0.4.1), including its earlier timeout fix and recorded evaluation.
-These sources still inform Workgraph's context-hook startup allowance.
+These sources informed the former startup hook's timeout.
 The [dated comparison](docs/research.md#dated-plugin-comparisons) distinguishes upstream observations from Workgraph validation.
