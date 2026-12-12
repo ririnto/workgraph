@@ -3,18 +3,17 @@
   "author": {
     "name": "ririnto"
   },
-  "description": "Engineering coordination and development skills for coding agents.",
+  "description": "Coordinate an engineering task with main-agent-contract or select a development skill directly.",
   "homepage": "https://github.com/ririnto/workgraph",
-  "hooks": "./hooks/claude-hooks.json",
   "keywords": [
     "engineering",
     "instructions",
-    "hooks",
+    "coordination",
     "skills",
     "context-contracts"
   ],
   "license": "MIT",
   "name": "workgraph",
   "repository": "https://github.com/ririnto/workgraph",
-  "version": "2026.12.10-1"
+  "version": "2026.12.12-1"
 }

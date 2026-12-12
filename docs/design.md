@@ -1,4 +1,4 @@
-# Instruction and hook design
+# Instruction and skill design
 
 ## Separate the audiences
 
@@ -10,9 +10,9 @@ Start with the [README](../README.md) and use the adapter for your host when set
 | [AGENTS.md](../AGENTS.md) | Contributors | Contributors follow repository conventions, validation, and publication requirements. |
 | `docs/reviews.md` | Workgraph contributors | Contributors follow the scoped Workgraph pull-request review policy. |
 | `CONTRIBUTING.md` | Contributors | Contributors follow issue, commit, and pull request formats. |
-| `README.md` | Plugin users | Users find installation, invocation, errors, and release guidance here. |
-| `docs/harness/claude-code.md` | Claude Code users | Users follow this adapter for installation, loading formats, manual invocation, updates, and host evidence limits. |
-| `docs/harness/codex.md` | Codex users | Users follow this adapter for supported activation, loading formats, manual invocation, updates, and host evidence limits. |
+| `README.md` | Plugin users | Users find installation, invocation, and release guidance here. |
+| `docs/harness/claude-code.md` | Claude Code users | Users follow this adapter for installation, manual invocation, updates, and host evidence limits. |
+| `docs/harness/codex.md` | Codex users | Users follow this adapter for installation, manual invocation, updates, and host evidence limits. |
 | `docs/harness/copilot.md` | Copilot users | Users follow this adapter for marketplace installation and shared skills across supported surfaces. |
 | `docs/harness/cursor.md` | Cursor users | Users follow this adapter for repository installation and shared skill invocation. |
 | `skills/main-agent-contract/SKILL.md` | Main agents | Main agents follow role authority, planning, dispatch, reporting, and conditional skill routing. |
@@ -40,13 +40,13 @@ Audience tables and adapters link to procedure owners rather than restating thei
 
 ### Composition rules
 
-Auto-injected repository guidance defines contributor constraints for these boundaries.
+Repository guidance defines contributor constraints for these boundaries.
 Keep that guidance at its conventional location without directing agents to retrieve it.
 Role bodies remain self-contained, while role-specific references supply only the selected host's applicable guidance.
 Every skill keeps its always-required procedures in its body and uses references for conditional detail.
-Each role defines what it needs to accept delegated outcomes because automatic role contexts load independently.
+Each role defines what it needs to accept delegated outcomes because the roles can load independently.
 Native tool descriptions govern async submission, callbacks, and waits.
-Common role bodies select an available host reference without naming another host or its CLI.
+Common role bodies link to matching host references without embedding host commands.
 Hosts without a dedicated reference use their native tool descriptions.
 Delivery's plugin-update reference selects the requested host's commands without assuming both CLIs are installed.
 
@@ -72,7 +72,7 @@ The [Delivery skill](../skills/delivery/SKILL.md#confirm-repository-access) owns
 
 Main loads [Delivery](../skills/delivery/SKILL.md) before repository edits, branch creation, implementation dispatch, commits, publication, or integration.
 Main and Worker conditionally load Development and Memory Maintenance for tasks within those skills' scopes.
-Hooks inject only the selected role and host reference, leaving task skills, playbooks, and language references conditional.
+Task skills, playbooks, and language references stay conditional when a user selects a role.
 Consumer skills and their references stay inside this plugin so installation needs no other plugin.
 Development links to canonical language references and selects rule and verification procedures when the task calls for them.
 Its [instruction-design reference](../skills/development/references/instruction-design.md) owns agent-facing contracts and loading boundaries.
@@ -108,7 +108,7 @@ The skill routes cleanup through the authorized resource owner and supported hos
 Its owner-mediated lifecycle procedure is inline because every cleanup inventory or lifecycle change needs it.
 Attachment details load when Worktree Artifact connections require changes.
 The retained [transport research](research.md#codex-native-cleanup) is historical and supplies no cleanup interface or fallback authority.
-Claude references contain no cleanup-skill routing, and neither hook injects the conditional cleanup procedure.
+Claude references contain no cleanup-skill routing.
 The bundled skill replaces the standalone user-level copy without repeating the common role cleanup contract.
 
 Keep host mechanics in the host's tool descriptions.
@@ -121,86 +121,17 @@ Each supported host selects a native manifest and the same shared `skills/` tree
 When a checkout uses `.agents/skills` and `.claude/skills` aliases, point both at that same directory.
 Codex uses `.codex-plugin/plugin.json`, Claude uses `.claude-plugin/plugin.json`, Cursor uses `.cursor-plugin/plugin.json`, and Copilot uses `.plugin/plugin.json`.
 The package gate checks metadata and release parity across all four descriptors.
-Root `plugin.json` stays absent because the reviewed Codex loader gives its portable format precedence and then skips hook discovery.
-The [source review](research.md#codex-native-hook-discovery-and-trust) records the complete selection path.
-
-Codex and Claude declare `hooks/codex-hooks.json` and `hooks/claude-hooks.json` respectively.
-Cursor and Copilot declare the shared empty `hooks/skills-only.json` configuration.
-The package omits `hooks.json` and `hooks/hooks.json` so clients that also inspect default locations cannot load another host's commands.
-The gate validates these boundaries alongside contained paths and shared skill discovery.
+Root `plugin.json` stays absent to avoid [shadowing native descriptors](research.md#codex-native-hook-discovery-and-trust).
+The package gate rejects hook registration and conventional hook paths.
+It checks that both role entries and their host references are present in the bundle.
 
 OpenAI uses `.agents/plugins/marketplace.json`, and Claude and Copilot share `.claude-plugin/marketplace.json`.
 Cursor uses `.cursor-plugin/marketplace.json`.
 Each catalog points to this repository's root plugin and repeats its manifest version on the plugin entry.
 Catalog discovery and plugin installation remain separate host operations.
 
-Copilot and Cursor consume shared skills without Workgraph's Claude or Codex lifecycle hooks.
-Their setup adapters explain manual role loading and native execution controls.
-The package adds no host-independent hook protocol.
-
-## Deliver context
-
-Claude Code selects `hooks/claude-hooks.json` through its native manifest and locates the injector through `CLAUDE_PLUGIN_ROOT`.
-Codex selects `hooks/codex-hooks.json` through its native manifest and uses `PLUGIN_ROOT`.
-Both hosts run the same Node injector with an explicit host argument.
-The script resolves bundled paths against `import.meta.url`, independent of the working directory.
-It reports actual source paths after resolving symbolic links.
-Each output names the execution host from the hook argument without inferring it from the model family.
-
-The hook runtime uses built-ins and language features available in Node.js 24.
-Development tools follow the separate engine range in `package.json`.
-
-The script accepts a hook event and an explicit host name.
-The events are `SessionStart` and `SubagentStart`, and the hosts are `claude` and `codex`.
-It selects the corresponding role shown in the [README](../README.md#automatic-instructions).
-It validates the leading skill frontmatter block without interpreting YAML values.
-Delimiter lines follow Codex's trimmed-line comparison.
-
-Claude delivery excludes frontmatter and consumes leading body whitespace, matching native Skill loading.
-It preserves trailing whitespace and separators within the body.
-The context begins with its native Skill fragment and base-directory line.
-Codex delivery uses the native `<skill>` wrapper with the qualified plugin name, actual path, and complete file.
-That native fragment also starts the Codex context, before Workgraph's source labels.
-It accepts LF and CRLF line endings and preserves separators inside the body.
-Claude references follow native full-file Read normalization and line numbering, including a final empty line.
-Codex references preserve raw file text, as ordinary file-read stdout does.
-
-Separate metadata identifies the complete loaded content and its actual path.
-Claude source labels resolve from the canonical skill base directory to avoid repeating long installation paths.
-Codex source labels retain absolute paths.
-For each role, it also loads the matching host reference and identifies that source path.
-Worker references contain only the supplemental guidance their role needs on the selected host.
-This guarantee covers new hook output, not context inherited from a parent session.
-Codex full-history forks can retain Main's hook context before receiving the Worker hook.
-
-It emits one JSON object containing `hookSpecificOutput.additionalContext` and the matching `hookEventName`.
-Native Skill and Read message envelopes differ from hook envelopes, despite matching instruction text.
-Codex delivers hook context as a developer message, while native Skill instructions use a user message.
-Claude wraps SessionStart context in a system reminder, while native Skill and Read use their tool and user messages.
-The hook cannot change those roles or fabricate native tool calls.
-It also cannot register a native invocation, install frontmatter hooks, or grant skill-scoped tool permissions.
-
-The reviewed Codex portable-plugin selection path truncates complete skill files after 8,000 UTF-8 bytes.
-Workgraph retains that complete-file portability budget, including frontmatter.
-The native Codex manifest selects a different loading path that supplies the complete file.
-The [source review](research.md#native-skill-selection) records the reviewed branch and date and distinguishes this limit from metadata budgets and hook delivery.
-Hook output always retains complete selected files.
-
-Claude Code spills fields over 10,000 characters to files without requesting a read.
-Keep each Claude context within that limit so the host delivers its complete instructions inline.
-Reserve headroom for paragraph spacing and later instruction changes without shortening required native wrappers or omitting selected files.
-Measure complete contexts with long source paths and CRLF before accepting injected prose changes.
-Path length affects every repeated source path, so an ordinary-path measurement alone does not establish inline delivery.
-
-The script reads every selected instruction file before producing stdout.
-On a file or frontmatter error, it identifies the failing file without emitting partial instructions.
-The [README](../README.md#hook-errors) lists exit codes and the effect on startup.
-This context-loading hook cannot enforce permissions.
-
-The host determines which delegated executions emit hook events.
-Do not assume that every orchestration system creates a Claude Code subagent.
-Dispatch prompts must carry the constraints needed by a receiver whose context is unknown.
-Assignments carry Workgraph model choices and acceptance requirements, and the host applies its model, effort, and fork controls.
+Workgraph retains an 8,000-byte complete-file portability budget for each skill, including frontmatter.
+The [source review](research.md#native-skill-selection) distinguishes the portable Codex path from native selection.
 
 ## Compose work through the host
 
@@ -248,11 +179,14 @@ An agent prompt cannot grant tool permissions or enlarge the user's authorizatio
 
 ## Support manual invocation
 
-Each role keeps its own procedures inline.
-Main reads its matching host reference before dispatch, and Worker reads its reference before execution, unless already loaded.
+Users choose the role directly through the [host adapters](../README.md#install).
+Main already routes task procedures, so a second routing skill would add a lookup without changing the decision.
+Each role reads its own matching host reference at the start of its task unless fully loaded.
 Other hosts retain their native tool mechanics while using the same role contracts.
-Worker needs no other role's instructions.
-The host adapters list the manual invocation forms for each host.
+
+Main supplies the Worker contract or its path in a [bounded assignment](../skills/main-agent-contract/SKILL.md#assignments).
+A fresh Worker needs no Main context, and a fork that inherits Main's instructions gains no additional authority.
+Starting a session or subagent alone loads neither role from Workgraph.
 
 Main reads Delivery when repository changes or delivery require its procedures.
 Inspection-only tasks do not require Delivery.
@@ -260,8 +194,6 @@ Main resolves the linked file from its loaded skill directory, regardless of the
 No asset or helper script exists without a concrete output or repeated operation that needs one.
 
 The [skill invocation settings](../README.md#skill-invocation) control skill loading, not role ownership or permissions.
-Automatic hooks read the selected role and its host reference without invoking skills or requiring model-side retrieval.
-Keep one injector and one configuration per host, without runtime host detection or fallback implementations.
 
 ## Verify delivery and behavior
 

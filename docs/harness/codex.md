@@ -12,7 +12,7 @@ codex plugin marketplace list
 Open `/plugins` in Codex CLI, select the `workgraph` marketplace, and install `workgraph`.
 In the ChatGPT desktop app, open Plugins and choose the same marketplace.
 Start a new session after installation.
-Before relying on automatic instructions, follow [Confirm hook activation](#confirm-hook-activation).
+Use [explicit skill selection](#start-a-task) for local and cloud tasks.
 
 For local development, run `codex plugin marketplace add .` from the Workgraph checkout.
 The repository catalog is `.agents/plugins/marketplace.json`.
@@ -21,90 +21,45 @@ Its source path selects the complete plugin at the repository root.
 Workspace administrators can import a GitHub marketplace through their workspace plugin controls.
 See the official [plugin guide](https://learn.chatgpt.com/docs/plugins.md) for supported surfaces and workspace installation.
 
-## Choose a loading mode
+## Start a task
 
-| Surface | Workgraph loading |
-| --- | --- |
-| Local Codex or local-only Work with plugin hooks enabled and trusted | SessionStart loads Main, and SubagentStart loads Worker. |
-| Cloud orchestration, including threads whose tools execute locally | Invoke the role skill explicitly at the start of its task. |
-| Codex IDE extension | Plugins are unavailable on this surface, so use Codex CLI or the ChatGPT desktop app for plugin installation. |
-| Other supported skill clients | Use the client's skill picker or name the required Workgraph skill. |
+In Codex, type `$` and select Workgraph's `main-agent-contract` skill.
+For example:
 
-The native `.codex-plugin/plugin.json` selects the shared `skills/` directory and `hooks/codex-hooks.json`.
-Each skill's `agents/openai.yaml`, such as [the Development policy](../../skills/development/agents/openai.yaml), sets `policy.allow_implicit_invocation: false`.
-Codex then hides Workgraph skills from the model prompt while explicit selection still loads them.
-Main and Worker read the linked bundled files instead, as the [source review](../research.md#native-skill-and-subagent-contracts) describes.
-The [OpenAI hooks reference](https://learn.chatgpt.com/docs/hooks.md#plugin-bundled-hooks) documents this native hook registration.
-Root `plugin.json` is intentionally absent because Codex `0.166.0` and the reviewed main source skip hook discovery for its portable Agent Plugins format.
-See the [source review](../research.md#codex-native-hook-discovery-and-trust) for the difference between advertised extension support and the actual loader path.
+```text
+$workgraph:main-agent-contract Fix the parser's escaped-quote bug and verify the original trigger.
+```
 
-Hook execution requires Node.js 24.23.0 or later within major version 24.
-The commands use `PLUGIN_ROOT` and keep complete context inline through `additionalContextLimit: 0`.
-Following the [large hook output guidance](https://learn.chatgpt.com/docs/hooks.md#large-hook-output), the injector rejects assembled context over 12 KiB of UTF-8 with a role-specific error and no partial output.
-Each context starts with the native `<skill>` fragment containing the qualified name, source path, and complete skill file with frontmatter.
-Source labels and the selected host reference follow it.
-The host still delivers a hook message, so matching the skill text does not create a user invocation or grant its permissions.
+In ChatGPT, type `@` and select the bundled `main-agent-contract` skill.
+The Codex IDE extension does not support plugins, so use Codex CLI or the ChatGPT desktop app.
 
-Main receives its [Codex reference](../../skills/main-agent-contract/references/codex.md).
-Worker receives its [Codex reference](../../skills/subagent-context/references/codex.md).
-Those references supplement the active host's execution and delegation instructions.
+[Main](../../skills/main-agent-contract/SKILL.md) reads its [Codex reference](../../skills/main-agent-contract/references/codex.md) when running in Codex.
+For an existing bounded assignment, select `$workgraph:subagent-context` or choose `subagent-context` in the skill picker.
+A dispatch carries the [Worker contract](../../skills/subagent-context/SKILL.md) or its path so the Worker can follow its own [Codex reference](../../skills/subagent-context/references/codex.md).
+Other hosts use their native tool descriptions.
+Role selection does not change permissions or create an assignment.
 
-## Confirm hook activation
+For a focused task, select [Development](../../skills/development/SKILL.md) directly with `$workgraph:development`.
+The [skill map](../../README.md#skill-invocation) lists the remaining procedures and their triggers.
 
-First identify the client and installed copy:
+## Verify the loaded copy
 
 ```sh
 codex --version
 codex plugin list --json
 ```
 
-Check the installed version, enabled state, and marketplace identity, such as `workgraph@sinon` or `workgraph@workgraph`.
-A catalog entry listed as available is not an installed plugin.
-An older cached portable package can expose skills while contributing no hooks.
+Check the installed version, enabled state, and marketplace identity.
+A catalog listing alone does not establish installation.
+In a fresh session, expect no Workgraph handlers in `/hooks` and no role instructions from Workgraph at startup.
+If an old handler remains, check for stale or duplicate installations without changing hook trust or managed policy.
+Select Main and check that its instructions and matching reference come from the intended version.
+Test Worker selection separately within a bounded assignment.
 
-In a supported local Codex session, open `/hooks` and check that the Workgraph source lists SessionStart and SubagentStart.
-Review and trust the current plugin through the host controls if you intend to run its hooks.
-Installation and enablement alone do not grant trust.
-Codex also checks plugin contents, so skill, documentation, or version changes can require renewed approval even when hook commands are unchanged.
-The error `plugin contents changed; hook approval required` occurs before the command runs.
-Preserve deliberately disabled hooks and managed policy.
-
-A listed handler establishes registration, not execution or delivery.
-Directly running the Node script checks its payload but does not establish any installed-host lifecycle result.
-
-For a reproducible smoke check, record the Codex version, plugin version or source revision, and each observation separately:
-
-1. In a fresh session, observe a successful SessionStart and its `workgraph:main-agent-contract` context identifying Codex.
-2. Start one native subagent with a read-only task and observe a successful SubagentStart and its `workgraph:subagent-context` context.
-3. Explicitly select Development using the invocation below and observe that Codex loads the installed skill.
-
-Record unavailable events, required trust approval, and failures instead of inferring them from the other observations.
-Do not change account settings or bypass hook trust to obtain a result.
-
-If Workgraph is missing from `/hooks`, verify the installed native manifest and refreshed files first.
-If a registered command fails, inspect its error and confirm the supported Node executable is available in the host's environment.
-The [OpenAI hooks reference](https://learn.chatgpt.com/docs/hooks.md) explains disabled hooks and managed policy.
-Use the manual role entry below when the host cannot run local plugin hooks or its policy excludes them.
-
-## Start a task
-
-In Codex clients supporting dollar-prefixed skill invocation:
-
-```text
-$workgraph:main-agent-contract Fix the parser's escaped-quote bug and verify the original trigger.
-```
-
-In ChatGPT, select Workgraph from the `@` menu and ask it to use Main Agent Contract for the task.
-An existing bounded worker assignment uses [Subagent Context](../../skills/subagent-context/SKILL.md).
-Role invocation applies the role's instructions within the current host's tools and permissions.
-
-For a focused task, select [Development](../../skills/development/SKILL.md) directly.
-The [skill map](../../README.md#skill-invocation) lists the remaining procedures and their triggers.
-
-Workgraph retains an 8,000-byte complete-file portability budget derived from Codex's reviewed portable-plugin selection path.
-The current native package does not select that portable path.
-The [source review](../research.md#native-skill-selection) identifies the revision and this distinction.
-The compatibility check does not truncate hook output.
+The native `.codex-plugin/plugin.json` selects the shared `skills/` directory.
+Each skill's `agents/openai.yaml`, such as [the Development policy](../../skills/development/agents/openai.yaml), sets `policy.allow_implicit_invocation: false`.
+Codex can still load explicitly selected skills, as the [skills guide](https://learn.chatgpt.com/docs/build-skills.md) describes.
+Workgraph retains an 8,000-byte complete-file portability budget from the [reviewed portable loader](../research.md#native-skill-selection), not a limit on the native package.
 
 ## Update
 
@@ -135,8 +90,8 @@ Codex CLI 0.166.0 has no separate local refresh command that preserves disabled 
 Its `marketplace upgrade` command applies only to configured Git marketplaces.
 Verify the installed copy and state after refreshing it.
 Check the installed files when local edits retain the same manifest version.
-After either update path, follow [Confirm hook activation](#confirm-hook-activation) to review current trust and verify a fresh session's hook result.
+After either update path, [verify the loaded copy](#verify-the-loaded-copy) in a fresh session.
 The [marketplace source review](../research.md#codex-marketplace-resolution-and-updates) records these version-specific behaviors.
 
 Check the installed version against [version updates](../../README.md#version-updates) when diagnosing stale instructions.
-The [verification map](../verification-map.md) describes package, hook, and behavior checks.
+The [verification map](../verification-map.md) describes package, invocation, and behavior checks.

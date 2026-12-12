@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible documentation, instruction, or hook defect.
+description: Report a reproducible documentation, instruction, or skill loading defect.
 body:
   - type: textarea
     id: problem

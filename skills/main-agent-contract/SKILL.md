@@ -1,6 +1,6 @@
 ---
 name: main-agent-contract
-description: Use in the Workgraph main-session mode when orchestrating authorized outcomes, not as a dispatched node.
+description: Coordinate and verify an authorized task in the main session, not as a dispatched Worker.
 disable-model-invocation: true
 ---
 
@@ -32,7 +32,8 @@ Distinguish verified outcomes, unmet acceptance criteria, and material assumptio
 
 ## Select host guidance
 
-Before dispatch, use session metadata or tool descriptions to select and read the [Claude Code](references/claude-code.md) or [Codex](references/codex.md) reference unless loaded.
+At the start of the task, identify the active host from session metadata or tool descriptions, not the model name.
+Read the matching [Claude Code](references/claude-code.md) or [Codex](references/codex.md) reference unless fully loaded.
 Other hosts use their native tool descriptions.
 
 ## Models
@@ -40,6 +41,9 @@ Other hosts use their native tool descriptions.
 Honor requested model and effort settings, and report unsupported combinations instead of substituting silently.
 
 ## Assignments
+
+When dispatching a Worker, resolve the [Worker contract](../subagent-context/SKILL.md) relative to this skill and tell the Worker to read it before starting.
+Give the Worker an accessible path or, when authorized, include the contract and any matching Worker host reference in the assignment.
 
 Include these details in each assignment:
 

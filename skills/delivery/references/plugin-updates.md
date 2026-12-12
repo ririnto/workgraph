@@ -32,5 +32,5 @@ For other hosts, use their supported update mechanism and report any missing cap
 Read back the installed version and enabled state after either path.
 Check the installed files when an unchanged version cannot distinguish old and new content.
 Opening the plugin browser alone does not establish that cached files refreshed.
-For plugins with Codex hooks, follow [hook activation verification](../../../docs/harness/codex.md#confirm-hook-activation) after refreshing the installed copy.
-Keep installation, current trust, and the observed lifecycle result distinct in the completion report.
+For Workgraph, [verify explicit skill selection](../../../docs/harness/codex.md#verify-the-loaded-copy) after refreshing the installed copy.
+For plugins with hooks, preserve host trust requirements and distinguish installation, current trust, and observed execution in the completion report.

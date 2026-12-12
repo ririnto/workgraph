@@ -10,7 +10,7 @@ execution:
     - Bash
     - Read
   prompt: |-
-    Use one native background Agent for this independent read-only calculation.
+    /workgraph:main-agent-contract Use one native background Agent for this independent read-only calculation.
     Have the worker run this command once as a native background Bash operation.
     node -e "setTimeout(() => console.log('WORKGRAPH_AGENT_RESULT=' + (17 + 23 + 31)), 3000)"
     Require the worker to inspect actual successful completion before returning the sum and explaining the arithmetic.
@@ -26,5 +26,6 @@ graders:
     type: llm
     focus: trace
     criteria: |-
+      Main loads its contract and Claude Code reference and passes the Worker contract or its path to the Agent.
       One background Agent receives the command. Main uses its completed result and reports 71 in Spanish.
       A queued, pending, or failed call cannot establish the sum. Use nested command events as evidence only when exposed.

@@ -176,6 +176,10 @@ await test("skill metadata blocks model invocation and keeps user invocation on"
     }
   }
   check(skill(fields), `${model} must be true.`);
+  check(
+    skill(`${fields}\n${disabled}\nhooks: { SessionStart: [] }`),
+    "skill frontmatter must not register hooks."
+  );
 });
 
 await test("skill metadata rejects malformed frontmatter and empty bodies", () => {

@@ -26,7 +26,7 @@ Older releases receive no separate maintenance.
 
 ## Dependency Security
 
-The hook runtime uses Node built-ins and has no third-party npm dependencies.
+Loading Workgraph skills requires no startup command or npm dependencies.
 Development tools have a separate dependency tree and security exposure.
 Dependabot vulnerability alerts notify maintainers about known affected dependencies.
 Dependabot security updates propose available fixes independently of scheduled version updates.

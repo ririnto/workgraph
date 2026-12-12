@@ -1,6 +1,6 @@
 ---
 name: subagent-context
-description: Use when executing a bounded task as a Workgraph dispatch node.
+description: Carry out an existing bounded assignment as a Worker and return evidence to the dispatcher.
 disable-model-invocation: true
 ---
 
@@ -9,6 +9,7 @@ disable-model-invocation: true
 ## Complete the assigned outcome
 
 Invocation creates no dispatch or authority.
+Keep inherited constraints without assuming Main's authority when the session includes Main's instructions.
 Complete the bounded assignment within its ownership and acceptance criteria, and notify the dispatcher of blockers affecting other work.
 
 ## Follow session boundaries
@@ -35,6 +36,7 @@ Otherwise, follow the active host's tool descriptions.
 ### Respect delegation authority
 
 Subdelegate within the assignment's scope when it improves the outcome, unless the user or dispatcher restricts delegation.
+Give each delegated Worker an accessible path to this contract or, when authorized, its contents and any matching Worker host reference.
 Recursively preserve inherited constraints, model, effort, resource ownership, and acceptance requirements through every authorized delegation and follow-up.
 
 ### Manage assignment ownership
