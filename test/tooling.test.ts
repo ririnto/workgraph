@@ -45,9 +45,18 @@ await test("pre-commit rejects staged whitespace but ignores unstaged edits", (t
 
 await test("the script suffix check reports indexed and untracked JavaScript in scripts", async (t) => {
   const fixture = createGitFixture(t, "workgraph-script-suffix-");
+  const indexed = [
+    "release/nested/indexed.js",
+    "scripts/indexed.js",
+    "skills/delivery/scripts/indexed.js",
+    "test/validation/nested/indexed.js"
+  ];
   const invalid = [
+    ...indexed,
     "legacy.mjs",
-    "test/validation/nested/indexed.js",
+    "release/untracked.js",
+    "skills/delivery/scripts/nested/untracked.js",
+    "test/consumer/untracked.js",
     "test/validation/untracked.js"
   ];
   writeFixtureFiles(fixture.cwd, {
@@ -56,12 +65,14 @@ await test("the script suffix check reports indexed and untracked JavaScript in 
       [
         ...invalid,
         "example.js",
+        "skills/development/assets/nodejs/src/labels.js",
+        "skills/development/assets/example/scripts/tool.js",
         "test/validation/ignored.js",
         "test/validation/valid.ts"
       ].map((filename) => [filename, "export {};\n"])
     )
   });
-  execFileSync("git", ["add", "test/validation/nested/indexed.js"], fixture);
+  execFileSync("git", ["add", "--", ...indexed], fixture);
   const result = await runNode(
     [
       path.resolve(
@@ -74,10 +85,12 @@ await test("the script suffix check reports indexed and untracked JavaScript in 
   assert.equal(result.status, 1);
   assert.deepEqual(
     result.stderr.trimEnd().split("\n").toSorted(),
-    invalid.map(
-      (filename) =>
-        `${JSON.stringify(filename)}: use a TypeScript script or record the reason in test/validation/typescript-script-allowlist.json.`
-    )
+    invalid
+      .toSorted()
+      .map(
+        (filename) =>
+          `${JSON.stringify(filename)}: use a TypeScript script or record the reason in test/validation/typescript-script-allowlist.json.`
+      )
   );
 });
 
