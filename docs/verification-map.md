@@ -25,8 +25,12 @@ Do not report those outcomes as verified from passing repository checks.
 
 ## CI timing
 
-The Check workflow runs Core, Go toolchain, and Kotlin gates on separate Linux runners.
-The Go toolchain gate also runs the shell and workflow checks that use Go commands.
+The Check workflow splits `pnpm check` across three Linux runners.
+Core runs `pnpm check:test:core`, `pnpm check:test:node-consumer` and the Node.js validation checks.
+Toolchain runs `pnpm check:test:toolchain` and the Go, shell, shfmt and workflow checks.
+Kotlin runs `pnpm check:kotlin`.
+For all three test scopes together, run `pnpm check:test`.
+Core also runs `pnpm claude:check` separately.
 Each validation step reports its duration without runner setup, dependency installation, or the separate Claude package check.
 For the combined Linux validation window, compare the earliest validation-step start with the latest validation-step finish on the same run.
 Use the job timestamps for the end-to-end runner time and keep that metric separate from the 30-second validation goal.

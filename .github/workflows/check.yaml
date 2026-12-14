@@ -58,13 +58,25 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Run validation
         env:
-          CHECK_SCRIPT: ${{ matrix.suite == 'all' && 'check' || format('check:{0}', matrix.suite) }}
+          SUITE: ${{ matrix.suite }}
         run: |
+          case "$SUITE" in
+            core)
+              set -- exec run-p check:test:core check:test:node-consumer \
+                check:issue-forms check:catalog check:yaml check:markdownlint-cli2 \
+                check:plugin-version check:production-audit check:skill-metadata \
+                check:typescript check:lint-rule-ownership check:typescript-scripts check:ultracite
+              ;;
+            toolchain) set -- exec run-p check:test:toolchain check:go check:shell check:shfmt check:workflows ;;
+            kotlin) set -- check:kotlin ;;
+            all) set -- check ;;
+            *) exit 1 ;;
+          esac
           started=$(date +%s%3N)
           status=0
-          pnpm "$CHECK_SCRIPT" || status=$?
+          pnpm "$@" || status=$?
           elapsed=$(($(date +%s%3N) - started))
-          printf 'Initial `pnpm %s`: **%s ms**, exit **%s**.\n\n' "$CHECK_SCRIPT" "$elapsed" "$status" | tee -a "$GITHUB_STEP_SUMMARY"
+          printf 'Initial `pnpm %s`: **%s ms**, exit **%s**.\n\n' "$*" "$elapsed" "$status" | tee -a "$GITHUB_STEP_SUMMARY"
           exit "$status"
       - name: Check pull request changes against the base
         if: github.event_name == 'pull_request' && matrix.suite == 'core'
@@ -73,7 +85,7 @@ jobs:
           pnpm check:plugin-version HEAD^1
       - name: Validate Claude plugin package and manifest
         if: matrix.suite == 'core' || matrix.suite == 'all'
-        run: pnpm check:claude
+        run: pnpm claude:check
       - name: Measure prepared validation
         if: inputs.measure
         run: |
