@@ -41,7 +41,9 @@ Remove empty JSDoc blocks and tags added solely to satisfy a lint requirement.
 For a standalone project, copy the Node sample directory containing its [manifest](../assets/nodejs/package.json), [catalog](../assets/nodejs/pnpm-workspace.yaml), [lockfile](../assets/nodejs/pnpm-lock.yaml), [Oxlint config](../assets/nodejs/oxlint.config.sample.ts), [Oxfmt config](../assets/nodejs/oxfmt.config.ts), and [TypeScript project config](../assets/nodejs/tsconfig.json).
 Rename `oxlint.config.sample.ts` to `oxlint.config.ts` when adopting the sample.
 Keep the [comment plugin](../assets/nodejs/plugins/comments.ts) in `plugins/` and the [renderer](../assets/nodejs/src/render.ts) and [session example](../assets/nodejs/src/session.ts) in `src/`.
-Run the commands from the consumer root with the Node runtime the project supports.
+The standalone sample targets Node.js 24.
+For another runtime, align `engines.node`, the TypeScript preset and `@types/node` with the consumer's supported versions.
+Run these commands from the consumer root.
 
 ```sh
 pnpm install --frozen-lockfile

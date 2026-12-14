@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { readFileSync } from "node:fs";
 
 const isAllowlist = (value: unknown): value is Record<string, string> =>
   typeof value === "object" &&
@@ -33,7 +33,7 @@ export const validateYamlExtensions = (
   return errors;
 };
 
-const run = () => {
+if (import.meta.main) {
   const allowlist: unknown = JSON.parse(
     readFileSync(
       new URL("yaml-extension-allowlist.json", import.meta.url),
@@ -71,12 +71,4 @@ const run = () => {
   } else {
     process.stdout.write("Validated maintained YAML extensions.\n");
   }
-};
-
-if (
-  process.argv[1] &&
-  existsSync(process.argv[1]) &&
-  realpathSync(import.meta.filename) === realpathSync(process.argv[1])
-) {
-  run();
 }

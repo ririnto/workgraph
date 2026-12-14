@@ -10,14 +10,12 @@ import (
 )
 
 func init() {
-	register.Plugin("comments", newPlugin)
+	register.Plugin("comments", func(any) (register.LinterPlugin, error) {
+		return plugin{}, nil
+	})
 }
 
 type plugin struct{}
-
-func newPlugin(any) (register.LinterPlugin, error) {
-	return plugin{}, nil
-}
 
 func (plugin) BuildAnalyzers() ([]*analysis.Analyzer, error) {
 	return []*analysis.Analyzer{{

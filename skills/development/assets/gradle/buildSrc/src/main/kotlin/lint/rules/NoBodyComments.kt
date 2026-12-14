@@ -50,13 +50,13 @@ internal class NoBodyComments :
         ) {
             return
         }
-        val inBody =
+        if (
             generateSequence(node) { it.treeParent }.zipWithNext().any { (child, parent) ->
                 val owner = parent.psi
                 owner is KtFunctionLiteral ||
                     (owner is KtDeclarationWithBody && owner.bodyExpression?.node == child)
             }
-        if (inBody) {
+        ) {
             emit(
                 node.startOffset,
                 "Delete comments that restate code. Remove dead code and fix workarounds. Use declaration docs for contracts the code cannot express.",

@@ -7,8 +7,7 @@ plugins {
     alias(libs.plugins.ktlint)
 }
 
-val provider = checkNotNull(javaClass.classLoader.getResource("lint/rules/LintRules.class"))
-val archive = provider.openConnection() as JarURLConnection
+val archive = checkNotNull(javaClass.classLoader.getResource("lint/rules/LintRules.class")).openConnection() as JarURLConnection
 
 dependencies {
     ktlintRuleset(files(archive.jarFileURL.toURI()))

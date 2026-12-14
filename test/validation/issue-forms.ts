@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -248,7 +248,7 @@ const validateIssueForms = (
   return errors;
 };
 
-const run = () => {
+if (import.meta.main) {
   const root = fileURLToPath(new URL("../../", import.meta.url));
   const directory = path.join(root, ".github/ISSUE_TEMPLATE");
   const files = readdirSync(directory, { withFileTypes: true })
@@ -259,14 +259,15 @@ const run = () => {
     )
     .map((entry) => path.join(directory, entry.name))
     .toSorted();
-  const forms = files.map((file) => ({
-    content: readFileSync(file, "utf-8"),
-    source: path.relative(root, file)
-  }));
   const errors =
     files.length === 0
       ? [".github/ISSUE_TEMPLATE: no .yaml or .yml issue forms were found."]
-      : validateIssueForms(forms);
+      : validateIssueForms(
+          files.map((file) => ({
+            content: readFileSync(file, "utf-8"),
+            source: path.relative(root, file)
+          }))
+        );
   if (errors.length > 0) {
     for (const error of errors) {
       process.stderr.write(`${error}\n`);
@@ -275,12 +276,4 @@ const run = () => {
   } else {
     process.stdout.write(`Validated ${files.length} GitHub issue forms.\n`);
   }
-};
-
-if (
-  process.argv[1] &&
-  existsSync(process.argv[1]) &&
-  realpathSync(import.meta.filename) === realpathSync(process.argv[1])
-) {
-  run();
 }

@@ -5,7 +5,7 @@
   "scripts": {
     "check": "run-p check:*",
     "check:lint": "ultracite check --disable-nested-config src",
-    "check:typescript": "tsc"
+    "check:typecheck": "tsc"
   },
   "devDependencies": {
     "@oxlint/plugins": "catalog:",
@@ -18,6 +18,9 @@
     "oxlint-tsgolint": "catalog:",
     "typescript": "catalog:",
     "ultracite": "catalog:"
+  },
+  "engines": {
+    "node": "^24.15.0"
   },
   "packageManager": "pnpm@12.29.0"
 }

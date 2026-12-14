@@ -1,4 +1,4 @@
-import { existsSync, globSync, readFileSync, realpathSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -47,7 +47,7 @@ export const validateCatalogVersions = (
   return errors;
 };
 
-const run = () => {
+if (import.meta.main) {
   const root = fileURLToPath(new URL("../../", import.meta.url));
   const errors = [
     "package.json",
@@ -66,12 +66,4 @@ const run = () => {
   } else {
     process.stdout.write("Validated dependency catalog versions.\n");
   }
-};
-
-if (
-  process.argv[1] &&
-  existsSync(process.argv[1]) &&
-  realpathSync(import.meta.filename) === realpathSync(process.argv[1])
-) {
-  run();
 }
