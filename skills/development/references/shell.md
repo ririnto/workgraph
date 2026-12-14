@@ -14,8 +14,10 @@ Preserve required exit status and meet functional requirements when changing con
 
 ## Inline variables
 
-Before inlining a command substitution, check evaluation order, exit status, and `errexit` behavior.
-A receiving command can mask a failure that a standalone assignment would return.
+Before inlining a command substitution in a script or workflow, check evaluation order, exit status and `errexit` behavior.
+For example, `echo "version=$(read_version)"` can succeed and write an empty value when `read_version` fails.
+Prefer the tool's own `key=value` output mode when available.
+Verify the successful output and confirm that a failed command returns a nonzero status without publishing a value.
 
 ## Task commands
 

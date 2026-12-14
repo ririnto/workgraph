@@ -7,10 +7,14 @@ Migrate existing `.js`, `.mjs`, `.cjs` and `.jsx` files with their callers, keep
 If a runtime requires JavaScript, generate it from TypeScript at build or package time and preserve the module format and minimum runtime version.
 Test the native loader and the packaged entry point on the minimum supported runtime.
 
-For a new Node project with TypeScript, copy the [TypeScript config example](../assets/typescript/tsconfig.json) over the `tsconfig.json` in the [shared Node lint project](javascript.md#adopt-the-oxlint-groups).
-It extends the catalog-owned Node LTS preset and includes TypeScript files anywhere in the project, including dotfiles and files in dot directories.
+For Node.js 24 checks, start with `@tsconfig/node-lts` 24.x.
+For a Vite + React browser project, start with `@tsconfig/vite-react`.
+First compare the current config with one that contains only `extends` for the selected preset.
+Keep only the overrides needed to preserve source coverage, emitted output and the strength of existing checks.
+
+For a new Node.js 24 project with TypeScript, copy the [TypeScript config example](../assets/typescript/tsconfig.json) over the `tsconfig.json` in the [shared Node lint project](javascript.md#adopt-the-oxlint-groups).
+It adds `noEmit` and includes TypeScript files anywhere in the project, including dotfiles and files in dot directories.
 Run `pnpm check` for both checks or select `pnpm check:typecheck` for type checking and `pnpm check:lint` for type-aware linting of `src`.
-For an existing project, merge the relevant include patterns and keep its compiler options.
 
 For each source extension already eligible in the project, use these four `include` patterns, replacing `E` with that extension.
 
