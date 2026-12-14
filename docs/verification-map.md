@@ -5,7 +5,7 @@ See [contributor checks](../AGENTS.md#build-and-checks) for setup and gate selec
 
 | User-visible behavior | Owning path | Check | Evidence and limits |
 | --- | --- | --- | --- |
-| Sessions and subagents start without Workgraph handlers. | Native manifests, catalogs, and `test/validation/plugin-version.ts`. | `pnpm check:plugin-version` or the macOS CI entry `pnpm test:hooks` | The package gate rejects registered hooks, default hook locations, and a shadowing root manifest. |
+| Sessions and subagents start without Workgraph handlers. | Native manifests, catalogs, and `test/validation/plugin-version.ts`. | `pnpm check:plugin-version` | The package gate rejects registered hooks, default hook locations, and a shadowing root manifest. |
 | All four direct skills and the offline handoff checker ship together. | `skills/` and `test/validation/plugin-version.ts` | `pnpm check:plugin-version` and `pnpm check:test` | The package gate checks required entry points and rejects paths that escape the plugin. |
 | Markdown references resolve to files and headings. | `README.md`, `skills/`, and `docs/`. | `pnpm check:markdownlint-cli2` | The Markdown gate checks repository file and heading links through the adopted rule. |
 | Issue templates follow Workgraph's supported schema. | `.github/ISSUE_TEMPLATE/*.yml` and `test/validation/issue-forms.ts`. | `pnpm check:issue-forms` | `pnpm check:test` covers required fields, unique names, field IDs, and invalid forms. |
