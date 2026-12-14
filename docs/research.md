@@ -256,11 +256,15 @@ The guides document different models and products, so their lessons remain unver
 
 ### OpenAI guidance
 
-The [GPT-6.2 API guide](https://developers.openai.com/api/docs/guides/latest-model) connects autonomous completion to explicit scope, reversible assumptions, verification, and a handback the reader can use on its own.
+The [GPT-6.2 Astra API guide](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.2-astra.md) connects autonomous completion to explicit scope, reversible assumptions, verification, and a handback the reader can use on its own.
 The [Codex prompting guide](https://learn.chatgpt.com/guides/prompting-gpt-6-2-astra) relates effort to investigation depth and parallelism to independent questions.
 For visual work it recommends reviewing the result at its intended size and exercising its interactions.
 Development's verification guidance applies these choices to engineering work.
 The plugin supplies instructions to its host, which owns the model and API settings.
+
+The [latest guide](https://developers.openai.com/api/docs/guides/latest-model) and its [Markdown view](https://developers.openai.com/api/docs/guides/latest-model.md) change with the current model.
+Both matched the [GPT-6.3 Astra guide](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra.md) for this review.
+Its prompting guidance informs how we compare instruction changes and inspect motion between frames.
 
 [Using GPT-6 Astra](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra.md) recommends action within the user's scope.
 It calls for explicit completion criteria, clear instruction priority, and checks proportional to the change.
