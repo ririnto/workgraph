@@ -47,11 +47,15 @@ const copyValidation = (t: TestContext, script: string) => {
   return root;
 };
 
-const runValidation = async (root: string, filename: string) =>
-  await runNode([path.join(root, "test/validation", filename)]);
+const workflowInputScript = ".github/scripts/check-workflow-inputs.ts";
+const issueFormScript = ".github/scripts/issue-forms.ts";
+const pluginVersionScript = "test/validation/plugin-version.ts";
+
+const runValidation = async (root: string, script: string) =>
+  await runNode([path.join(root, script)]);
 
 await test("workflow input defaults require registered remote actions and reject repeated literals", async (t) => {
-  const root = copyValidation(t, "test/validation/check-workflow-inputs.ts");
+  const root = copyValidation(t, workflowInputScript);
   const workflow = ".github/workflows/check.yaml";
   mkdirSync(path.dirname(path.join(root, workflow)), { recursive: true });
   copyRepositoryFiles(root, [".github/action-inputs.json"]);
@@ -111,7 +115,7 @@ await test("workflow input defaults require registered remote actions and reject
       `name: Check inputs\non: push\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n${steps.join("")}`
     );
     assertCommand(
-      await runValidation(root, "check-workflow-inputs.ts"),
+      await runValidation(root, workflowInputScript),
       "",
       failures
         .flatMap(([action, , inputs], index) =>
@@ -130,13 +134,12 @@ await test("workflow input defaults require registered remote actions and reject
     "name: Missing action snapshot\non: push\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: pnpm/setup@v2\n"
   );
   assertCommand(
-    await runValidation(root, "check-workflow-inputs.ts"),
+    await runValidation(root, workflowInputScript),
     "",
     `${workflow}: job check, step 1 [R35] Record the action inputs for pnpm/setup@v2.\n`
   );
 });
 
-const issueFormScript = "test/validation/issue-forms.ts";
 const issueTemplates = ".github/ISSUE_TEMPLATE";
 const pluginPackageSuccess =
   "Validated four native manifests, release versions, bundled paths, and three marketplace catalogs.\n";
@@ -154,7 +157,7 @@ await test("issue form CLI discovers YAML forms and reports exact schema and dup
     markdown("Valid markdown", "      value: '## Before you begin'\n")
   );
   assertCommand(
-    await runValidation(root, "issue-forms.ts"),
+    await runValidation(root, issueFormScript),
     "Validated 2 GitHub issue forms.\n"
   );
   const fieldType =
@@ -239,7 +242,7 @@ await test("issue form CLI discovers YAML forms and reports exact schema and dup
     writeFileSync(path.join(directory, filename), content);
   }
   assertCommand(
-    await runValidation(root, "issue-forms.ts"),
+    await runValidation(root, issueFormScript),
     "",
     [
       ...invalid.flatMap(([filename, , diagnostics]) =>
@@ -272,7 +275,7 @@ const copyPluginPackage = (
     "skills/delivery/references/handoff.md",
     "skills/delivery/scripts/check-handoff.ts",
     "skills/delivery/assets/handoff.json",
-    "test/validation/plugin-version.ts",
+    pluginVersionScript,
     "release/plugin-release.ts"
   ]);
   return root;
@@ -290,7 +293,7 @@ await test("release sync preserves other fields and checks calendar and sequence
   execFileSync("git", ["add", "."], fixture);
   const base = execFileSync("git", ["write-tree"], fixture).trim();
   const checkRelease = async () =>
-    await runNode([path.join(root, "test/validation/plugin-version.ts"), base]);
+    await runNode([path.join(root, pluginVersionScript), base]);
   writeFileSync(path.join(root, "README.md"), "# Documentation only\n");
   execFileSync("git", ["add", "README.md"], fixture);
   assertCommand(await checkRelease(), pluginPackageSuccess);
@@ -585,9 +588,7 @@ await suite(
               writeFileSync(target, JSON.stringify({ ...manifest, ...fields }));
             }
             assertCommand(
-              await runNode([
-                path.join(root, "test/validation/plugin-version.ts")
-              ]),
+              await runValidation(root, pluginVersionScript),
               diagnostic ? "" : pluginPackageSuccess,
               diagnostic
                 ? `Plugin version validation failed: ${diagnostic}\n`
@@ -617,7 +618,7 @@ await test(
           mkdirSync(path.dirname(file), { recursive: true });
           writeFileSync(file, "{}");
           assertCommand(
-            await runValidation(root, "plugin-version.ts"),
+            await runValidation(root, pluginVersionScript),
             "",
             `Plugin version validation failed: Remove ${filename}; Workgraph ships native skills only.\n`
           );
@@ -631,7 +632,7 @@ await test("plugin command rejects a missing skill directory", async (t) => {
   const root = copyPluginPackage(t);
   rmSync(path.join(root, "skills/development"), { recursive: true });
   assertCommand(
-    await runValidation(root, "plugin-version.ts"),
+    await runValidation(root, pluginVersionScript),
     "",
     "Plugin version validation failed: Missing bundled skill: development.\n"
   );
@@ -654,7 +655,7 @@ await suite(
           rmSync(path.join(root, reference));
           symlinkSync(target, path.join(root, reference));
           assertCommand(
-            await runValidation(root, "plugin-version.ts"),
+            await runValidation(root, pluginVersionScript),
             "",
             `Plugin version validation failed: ${reference} must resolve inside the plugin root.\n`
           );
@@ -671,12 +672,12 @@ await test(
     const root = fixtureDirectory(t, "workgraph-entrypoints-");
     await Promise.all(
       [
-        ["issue-forms.ts", "Validated 2 GitHub issue forms.\n"],
-        ["plugin-version.ts", pluginPackageSuccess]
-      ].flatMap(([filename, expected]) => {
-        const source = fileURLToPath(
-          new URL(`../test/validation/${filename}`, import.meta.url)
-        );
+        [workflowInputScript, ""],
+        [issueFormScript, "Validated 2 GitHub issue forms.\n"],
+        [pluginVersionScript, pluginPackageSuccess]
+      ].flatMap(([script, expected]) => {
+        const source = fileURLToPath(new URL(`../${script}`, import.meta.url));
+        const filename = path.basename(script);
         const alias = path.join(root, filename);
         symlinkSync(source, alias, "file");
         return [source, alias].map(async (entrypoint) => {

@@ -71,6 +71,8 @@ Prefer `check` over `verify` or `validate` when naming project-controlled comman
 Update all callers when renaming an entry point and use the same command locally and in CI.
 Preserve tool-defined names and terms that describe domain validation.
 For logic the tools cannot express, prefer the project's primary language, existing libraries, build system and test runner.
+Put GitHub Actions helpers and GitHub-only checks in `.github/scripts/`.
+Keep shared tools with their owners and verify that type checks, lint and tests still discover moved files under hidden directories.
 Use `compose.yaml` for Docker Compose.
 For [lint rules and failing checks](references/lint.md), put mechanical rules in the existing configuration and leave judgment to review.
 

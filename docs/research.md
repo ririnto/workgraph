@@ -1053,7 +1053,7 @@ The follow-up review checked the Agent Skills specification, its skill-creation 
 | --- | --- | --- |
 | [Agent Skills specification](https://agentskills.io/specification) | A skill is a folder with `SKILL.md`, optional `references/`, `scripts/`, and `assets/`. | Each `skills/<name>/` folder follows that layout. |
 | [Agent Skills best practices](https://agentskills.io/skill-creation/best-practices) | Keep skills lean, use progressive disclosure, and bundle repeated work into `scripts/`. | Skill bodies keep required procedures, references hold conditional detail, and repository validation stays outside skill folders. |
-| [Agent Skills using scripts](https://agentskills.io/skill-creation/using-scripts) | Reference bundled scripts by relative path, pin tool versions, and state prerequisites. | Skill-local `scripts/` is reserved for that skill's procedure, while repository gates live in `test/validation/`. |
+| [Agent Skills using scripts](https://agentskills.io/skill-creation/using-scripts) | Reference bundled scripts by relative path, pin tool versions, and state prerequisites. | Skill-local `scripts/` is reserved for that skill's procedure. |
 | [Markdownlint custom rules](https://github.com/DavidAnson/markdownlint/blob/main/doc/custom-rules.md) | Report `lineNumber`, `detail`, `context`, and optional `fixInfo`. | The [table separator rule](../rules/table-separators.ts) supplies diagnostics and optional fixes. |
 | [pnpm catalog](https://pnpm.io/workspaces#catalog) | Keep dependency versions in the workspace catalog and use `catalog:` in manifests. | `test/validation/check-catalog-versions.ts` rejects inline dependency versions. |
 | [Claude Code hooks](https://code.claude.com/docs/en/hooks) and [Codex hooks](https://learn.chatgpt.com/docs/hooks.md) | Hosts own event delivery, permissions, and tool mechanics. | Workgraph omits native model, wait, and tool behavior. |
@@ -1065,5 +1065,5 @@ Check scripts read files and Git metadata without writing, and fixes stay in sep
 The [verification map](verification-map.md) records those limits.
 
 The shared `skills/` root remains host-neutral for the multi-host package.
-Each skill folder follows the Agent Skills layout, and repository validation lives in `test/validation/`.
+GitHub metadata checks live in `.github/scripts/` and general repository checks in `test/validation/`.
 A root `scripts/` directory would mix repository tooling with skill procedures.
