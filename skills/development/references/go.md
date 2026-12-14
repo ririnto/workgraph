@@ -119,7 +119,7 @@ The [command's plugin import](../assets/golang/cmd/golangci-lint/plugins.go) reg
 Run the commands from the copied module root to check the [example package](../assets/golang/example/status.go).
 
 ```sh
-GOWORK=off go tool golangci-lint run --config .golangci.yaml ./example/...
+CGO_ENABLED=0 GOWORK=off go tool golangci-lint run --config .golangci.yaml ./example/...
 GOWORK=off go tool shfmt -i 2 -d example/
 ```
 

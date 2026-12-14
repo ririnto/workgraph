@@ -27,12 +27,12 @@ Use docstrings to describe caller contracts and semantic constraints beyond the 
 
 For a Python project with repeatable tasks, use Poe the Poet in `pyproject.toml`.
 Run `uv add --dev poethepoet` to record it in the development dependency group.
-Move the existing command into `[tool.poe.tasks]` and call `uv run poe <task>` from the repository's Taskfile or CI.
-Remove superseded wrappers and verify that arguments and failures reach callers.
+Move the existing command into `[tool.poe.tasks]` and call it from the repository's Taskfile or CI.
+For read-only checks, enforce the lockfile once at the `uv run` entry point.
 
-For example, a project that already uses unittest discovery can run `uv run poe test` with this entry.
+For example, run `uv run --locked poe check:test:unit` to select a project's unit tests.
 
 ```toml
 [tool.poe.tasks]
-test = "python -m unittest discover"
+"check:test:unit" = "python -m unittest discover -s tests/unit"
 ```

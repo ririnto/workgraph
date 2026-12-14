@@ -15,6 +15,6 @@ Choose the path that matches the request.
 | Work through assigned issues | Use the [fix queue](references/fix-queues.md) to coordinate independent changes and verify closure. |
 | Update an account plugin or marketplace installation | Follow the [plugin update procedure](references/plugin-updates.md) for the intended installation. |
 
-For an existing request, identify the repository, destination, current head and outstanding conditions before repeating work.
+Before assigning project work, sharing a checkout or creating a worktree, [verify the owner and checkout](references/project-ownership.md).
 Distinguish a proposed change, an observed merge and a working installation.
 Report which result you verified, the evidence for it and any remaining decision or blocker.

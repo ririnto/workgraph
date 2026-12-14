@@ -13,7 +13,7 @@ Use JDK 21 or later for the Kotlin checks.
 ## Build and checks
 
 Run the narrowest `check:*` gate in `package.json` that covers the change, or `pnpm check` for the full gate.
-Use `pnpm check:plugin-version` for the skills-only package, `pnpm check:skill-metadata` for invocation policy, and `pnpm check:claude` for Claude plugin validation.
+Use `pnpm check:plugin-version` for the skills-only package, `pnpm check:skill-metadata` for invocation policy, and `pnpm claude:check` for separate Claude plugin validation.
 The macOS job runs the package check without development dependencies.
 
 See [the audit scope](docs/lint-standards.md#dependency-audit) before interpreting the audit result.
@@ -25,7 +25,8 @@ See [CI timing](docs/verification-map.md#ci-timing) for the prepared budget and 
 Keep one rule in one owner.
 Keep each skill usable on its own and link conditional procedures where the caller needs them.
 Do not restate behavior that the active host's instructions or tool descriptions already cover.
-Name validation gates `check:*` and keep the checkout unchanged.
+Name independent checks `check:*` and keep the checkout unchanged.
+Keep separate commands outside that match and assign each new check to one Linux suite in the Check workflow.
 Keep fixes in `fix:*` scripts outside the check path.
 Keep allowlists beside the checks that use them and record the reason for each entry.
 Keep each skill folder compliant with the Agent Skills specification, with `SKILL.md`, `references/`, `scripts/`, and `assets/` as needed.

@@ -3,6 +3,7 @@ catalog:
   "@tsconfig/node-lts": ^24.0.1
   "@types/node": ^24.19.5
   eslint-plugin-regexp: ^3.3.3
+  npm-run-all2: ^9.1.0
   oxfmt: ^0.82.0
   oxlint: ^1.97.0
   oxlint-tsgolint: ^7.0.2009

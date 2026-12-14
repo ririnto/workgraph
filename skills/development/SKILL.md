@@ -14,7 +14,8 @@ Skip migrations for undeployed intermediate revisions.
 
 Make reversible decisions within scope and start implementing once the evidence supports a choice.
 Ask only when a decision changes the requested outcome, needs missing authority, or could lose user data.
-When work can proceed in parallel, separate the resources each writer owns and wait only for results the next change needs.
+For a named host, project thread, shared checkout or new worktree, [confirm who can write where](../delivery/references/project-ownership.md).
+When blocked, record the failure, try another permitted route and continue independent work.
 
 ## Choose the relevant guidance
 
@@ -27,7 +28,7 @@ Use the references for the files or decisions you change.
 | --- | --- |
 | JVM code or tests | [Java](references/java.md), [Kotlin and Kotest](references/kotlin.md), [persistence and JPA](references/persistence.md) |
 | JavaScript applications or UI | [JavaScript](references/javascript.md), [TypeScript](references/typescript.md), [React and Electron](references/react-electron.md) |
-| Python, shell or tooling | [Dependency versions](references/dependencies.md), [Node.js tooling and advisories](references/nodejs.md), [Python and Poe](references/python.md), [shell](references/shell.md) |
+| Python, shell or tooling | [Dependency versions](references/dependencies.md), [Node.js tooling and advisories](references/nodejs.md), [Python and Poe](references/python.md), [shell and task commands](references/shell.md) |
 | Go or Rust | [Go](references/go.md), [Rust](references/rust.md) |
 | Documentation or agent instructions | [Markdown](references/markdown.md), [instruction design](references/instruction-design.md) |
 | Shared code, fixtures or loops | [Structure and abstractions](references/structure.md), [control flow](references/control-flow.md) |
@@ -52,9 +53,9 @@ Follow the [comment guidance](references/code-comments.md) when moving, adding o
 
 Start with the repository's Taskfile targets when available, or the ecosystem's native commands.
 Prefer `check` for a project's verification command and use the same entry point locally and in CI.
-Keep project-specific scripts for behavior the tools cannot express.
+For logic the tools cannot express, prefer the project's primary language, existing libraries, build system and test runner.
 Use `compose.yaml` for Docker Compose.
-For [lint checks](references/lint.md), put mechanical rules in the existing configuration and leave judgment to review.
+For [lint rules and failing checks](references/lint.md), put mechanical rules in the existing configuration and leave judgment to review.
 
 ## Verify the result
 

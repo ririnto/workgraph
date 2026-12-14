@@ -1,5 +1,15 @@
 # Node.js tooling and dependency security
 
+## Check scripts
+
+With npm-run-all2, use `"check": "run-p check:*"` for independent checks.
+Give each check one matching entry.
+Call the test runner directly unless separate suites need their own setup or selective runs.
+For split suites, use `"check:test": "run-p check:test:*"` with a direct runner per suite.
+Keep prerequisites in order and optional, preparatory or CI-only commands outside the wildcard.
+Compare the commands the installed runner starts before and after a change, including hook and CI callers.
+Verify that a failing check fails the aggregate.
+
 ## Tooling
 
 For authorized Node.js lint automation with Ultracite, prefer supported built-in Oxlint rules and Oxfmt formatting.

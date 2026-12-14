@@ -1,5 +1,9 @@
 # Select and adopt lint checks
 
+When lint or tests fail, diagnose and fix the cause.
+Do not disable a rule, relax a threshold or add a suppression to make a run pass.
+If the user asks to change a rule, update its definition and verify both allowed and rejected cases.
+
 Use compatible built-in rules before adding custom rules.
 Keep formatters and linters within their own language.
 Scope a custom rule to the recurring syntax or path it checks and name the violation and its fix in the diagnostic.

@@ -4,8 +4,10 @@
 
 Identify who loads the instructions, what they already know and which decision they need to make.
 Trace one real request from invocation to its observable result.
-Resolve conflicting guidance where the decision belongs.
-Keep repository conventions in the repository and tool mechanics with the host.
+When root instructions, nested skills and memory overlap, consolidate duplicates only in sources you may edit.
+Keep project rules in the project, task exceptions with the skill and tool mechanics with the host.
+Write user memory only for an authorized update to a preference that applies across projects.
+Flag unresolved conflicts in read-only sources.
 
 Describe the task in the skill description and distinguish it from neighboring tasks.
 Keep the essential decisions in the entry point.
