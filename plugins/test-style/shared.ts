@@ -1,4 +1,4 @@
-import type { ESTree, Context, Scope, Span } from "@oxlint/plugins";
+import type { ESTree, Context, Span } from "@oxlint/plugins";
 
 export type SourceRange = Pick<Span, "start" | "end">;
 
@@ -25,9 +25,12 @@ const registrations = new Set([
   "beforeAll",
   "afterAll"
 ]);
-const frameworks = new Set(["node:test"]);
 
-const registrationCallee = (node: ESTree.Node): ESTree.Node | undefined => {
+const registrationCallee = (
+  expression: ESTree.Node
+): ESTree.Expression | undefined => {
+  const node =
+    expression.type === "AwaitExpression" ? expression.argument : expression;
   if (node.type === "CallExpression") {
     let { callee } = node;
     if (
@@ -52,65 +55,100 @@ const registrationCallee = (node: ESTree.Node): ESTree.Node | undefined => {
   return undefined;
 };
 
+const runnerImport = (
+  binding: ESTree.Expression,
+  context: Context
+): string | undefined => {
+  if (binding.type !== "Identifier") {
+    return undefined;
+  }
+  const definitions = context.sourceCode
+    .getScope(binding)
+    .references.find((ref) => ref.identifier === binding)?.resolved?.defs;
+  const definition = definitions?.length === 1 ? definitions[0] : undefined;
+  if (
+    definition?.type !== "ImportBinding" ||
+    definition.parent?.type !== "ImportDeclaration" ||
+    definition.parent.source.value !== "node:test" ||
+    definition.parent.importKind === "type"
+  ) {
+    return undefined;
+  }
+  const specifier = definition.node;
+  if (specifier.type === "ImportNamespaceSpecifier") {
+    return "*";
+  }
+  if (specifier.type === "ImportDefaultSpecifier") {
+    return "test";
+  }
+  if (
+    specifier.type === "ImportSpecifier" &&
+    specifier.importKind !== "type" &&
+    specifier.imported.type === "Identifier"
+  ) {
+    const { name } = specifier.imported;
+    return name === "default" ? "test" : name;
+  }
+  return undefined;
+};
+
 const registration = (
   node: ESTree.Node,
   context: Context
 ): string | undefined => {
   const callee = registrationCallee(node);
-  if (callee?.type === "Identifier") {
-    let scope: Scope | null = context.sourceCode.getScope(callee);
-    while (scope) {
-      const variable = scope.variables.find(({ name }) => name === callee.name);
-      if (variable) {
-        const definition =
-          variable.defs.length === 1 ? variable.defs[0] : undefined;
-        const specifier = definition?.node;
-        const source = definition?.parent;
-        if (
-          definition?.type === "ImportBinding" &&
-          specifier?.type === "ImportSpecifier" &&
-          source?.type === "ImportDeclaration" &&
-          frameworks.has(source.source.value) &&
-          specifier.imported.type === "Identifier" &&
-          registrations.has(specifier.imported.name)
-        ) {
-          return specifier.imported.name;
-        }
-        return undefined;
-      }
-      scope = scope.upper;
-    }
+  if (!callee) {
+    return undefined;
   }
-  return undefined;
+  let name: string | undefined;
+  if (callee.type === "MemberExpression") {
+    const runner = runnerImport(callee.object, context);
+    if (
+      (runner !== "*" && runner !== "test" && runner !== "it") ||
+      callee.computed ||
+      callee.property.type !== "Identifier"
+    ) {
+      return undefined;
+    }
+    name = callee.property.name;
+  } else {
+    name = runnerImport(callee, context);
+  }
+  return name && registrations.has(name) ? name : undefined;
 };
 
 export const siblingGaps = (
   node: ESTree.Node,
   context: Context
 ): SourceRange[] => {
-  const { parent } = node;
-  const call = parent?.parent;
-  const suite =
-    node.type === "BlockStatement" &&
-    parent !== undefined &&
-    parent !== null &&
-    isFunctionNode(parent) &&
-    call?.type === "CallExpression" &&
-    call.arguments.includes(parent) &&
-    ["describe", "suite"].some((name) => name === registration(call, context));
-  const gaps: SourceRange[] = [];
-  if (node.type === "Program" || (node.type === "BlockStatement" && suite)) {
-    for (const [index, statement] of node.body.entries()) {
-      const previous = node.body[index - 1];
-      if (
-        previous?.type === "ExpressionStatement" &&
-        statement.type === "ExpressionStatement" &&
-        registration(previous.expression, context) !== undefined &&
-        registration(statement.expression, context) !== undefined
-      ) {
-        gaps.push({ end: statement.start, start: previous.end });
-      }
+  if (node.type === "BlockStatement") {
+    const { parent } = node;
+    const call = parent.parent;
+    const suite =
+      isFunctionNode(parent) &&
+      call?.type === "CallExpression" &&
+      call.arguments.includes(parent) &&
+      registration(call, context);
+    if (suite !== "describe" && suite !== "suite") {
+      return [];
     }
+  } else if (node.type !== "Program") {
+    return [];
+  }
+  const gaps: SourceRange[] = [];
+  let previous: ESTree.ExpressionStatement | undefined;
+  for (const statement of node.body) {
+    if (
+      statement.type !== "ExpressionStatement" ||
+      registration(statement.expression, context) === undefined
+    ) {
+      previous = undefined;
+      continue;
+    }
+    if (previous) {
+      gaps.push({ end: statement.start, start: previous.end });
+    }
+    previous = statement;
   }
   return gaps;
 };

@@ -237,6 +237,22 @@ const makeLabels = (lengthLimit = 6) => {
 makeLabels();
 `;
   const accepted = {
+    "awaited.test.ts": `import assert from "node:assert/strict";
+import { suite as group, test as check } from "node:test";
+
+await group("labels", async () => {
+  await check("preserves line breaks", () => {
+    const label = \`first
+
+last\`;
+    assert.equal(label, "first\\n\\nlast");
+  });
+
+  await check("trims spaces", () => {
+    assert.equal(" label ".trim(), "label");
+  });
+});
+`,
     "source.ts": `export const internalLabel = "active";
 
 /**
@@ -271,6 +287,59 @@ export const trimLabel = (label) => label.trim();
   const rejected = {
     "matching.test.mjs": matching,
     "nonmatching.test.mjs": nonmatching,
+    "aliases.test.ts": `import { suite as group, test as check } from "node:test";
+
+await group.only("suite", async () => {
+  await check.skip("one");
+  await check.todo("two");
+});
+`,
+    "members.test.ts": `import register, * as runner from "node:test";
+
+await register("one");
+
+
+await runner.test("two");
+
+await runner.describe("suite", () => {
+  runner.beforeEach(() => {});
+
+  register.it("three");
+});
+`,
+    "shadowed.test.ts": `import { suite, test as check } from "node:test";
+
+suite("local", () => {
+  const check = (value: string) => value.trim();
+  check("one");
+  check("two");
+
+  check("three");
+});
+`,
+    "unrelated.test.ts": `import { test } from "./other.ts";
+import type { it } from "node:test";
+
+test("one");
+test("two");
+it("three");
+it("four");
+`,
+    "template.ts": `export function render() {
+  /* first
+
+  last */
+  return \`first
+
+\${(() => {
+    const value = 1;
+
+    return value;
+  })()}
+
+last\`;
+}
+`,
     "malformed.ts":
       '/** Stable label serialized to the local cache. */\nexport const state = "active";\n',
     "blank.js": "/**\n *\n */\nexport const blank = 1;\n",
@@ -288,7 +357,7 @@ export const unjustified: string = 2;
   writeFixtureFiles(directory, { ...accepted, ...rejected });
   await Promise.all([
     t.test(
-      "accepts internal exports, concise JSDoc and clean comments",
+      "accepts awaited tests, internal exports, concise JSDoc and clean comments",
       async () => {
         assert.deepEqual(
           await runUltraciteFixture(directory, Object.keys(accepted)),
@@ -305,13 +374,17 @@ export const unjustified: string = 2;
       await rulesTest.test(
         "Ultracite checks function spacing and adjacent node:test registrations",
         () => {
-          const rules = [
-            "test-style(no-blank-lines-in-functions)",
-            "test-style-spacing(sibling-test-spacing)"
-          ];
+          const blank = "test-style(no-blank-lines-in-functions)";
+          const spacing = "test-style-spacing(sibling-test-spacing)";
+          const rules = [blank, spacing];
           for (const [file, expected] of [
             ["matching.test.mjs", rules],
-            ["nonmatching.test.mjs", []]
+            ["nonmatching.test.mjs", []],
+            ["aliases.test.ts", [spacing]],
+            ["members.test.ts", [spacing]],
+            ["shadowed.test.ts", [blank]],
+            ["unrelated.test.ts", []],
+            ["template.ts", [blank]]
           ] as const) {
             assert.deepEqual(
               result.diagnostics
@@ -321,7 +394,8 @@ export const unjustified: string = 2;
                 )
                 .map(({ code }) => code)
                 .toSorted(),
-              expected
+              expected,
+              file
             );
           }
         }

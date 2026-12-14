@@ -2,6 +2,11 @@
 
 ## Project configuration
 
+Use TypeScript for first-party JavaScript configuration, scripts, tests and application source.
+Migrate existing `.js`, `.mjs`, `.cjs` and `.jsx` files with their callers, keeping fixtures that test a specific file format.
+If a runtime requires JavaScript, generate it from TypeScript at build or package time and preserve the module format and minimum runtime version.
+Test the native loader and the packaged entry point on the minimum supported runtime.
+
 For a new Node project with TypeScript, copy the [TypeScript config example](../assets/typescript/tsconfig.json) over the `tsconfig.json` in the [shared Node lint project](javascript.md#adopt-the-oxlint-groups).
 It extends the catalog-owned Node LTS preset and includes TypeScript files anywhere in the project, including dotfiles and files in dot directories.
 Run `pnpm check` for both checks or select `pnpm check:typecheck` for type checking and `pnpm check:lint` for type-aware linting of `src`.
