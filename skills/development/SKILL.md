@@ -40,7 +40,9 @@ Use the references for the files or decisions you change.
 Replace superseded interfaces and their callers together, then remove obsolete paths.
 Correct conflicting rules at their source.
 Use the library or framework's supported API and let it reject invalid input when it already provides the required failure.
-Keep style fixes within the change and leave externally maintained files alone.
+Limit style changes to project-owned source within scope.
+Exclude upstream, vendored and generated files from style changes.
+If you edited a wrapper by hand, regenerate it with the project's native generator at the pinned version, review all outputs and check that a second run produces no changes.
 
 Prefer immutable bindings.
 Leave variables declared inside each test in place, even when used once.
