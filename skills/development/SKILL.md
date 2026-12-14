@@ -22,7 +22,9 @@ Skip migrations for undeployed intermediate revisions.
 Make reversible decisions within scope and start implementing once the evidence supports a choice.
 Ask only when a decision changes the requested outcome, needs missing authority, or could lose user data.
 For a named host, project thread, shared checkout or new worktree, [confirm who can write where](../delivery/references/project-ownership.md).
-When blocked, record the failure, try another permitted route and continue independent work.
+When new evidence challenges a conclusion, check it against the original observation and correct any mistake.
+When blocked, record the failure, try another permitted route and finish independent work.
+Use progress updates for findings or changes of direction the user can act on.
 
 ## Choose the relevant guidance
 
@@ -93,5 +95,6 @@ For visual flows, interleavings, proofs or release checks, use [runtime and form
 Fix in-scope failures and repeat the affected checks.
 Keep passing evidence while its inputs, toolchain and behavior remain valid.
 When the assignment includes repository delivery, follow the [pull request procedure](../delivery/references/pull-requests.md) through the authorized endpoint.
-Finish when the requested outcome and checks are covered or no permitted step can resolve a remaining blocker.
-Report what you observed, any material assumption and what remains unverified.
+Finish when you verify the original outcome or exhaust the permitted routes.
+Explain what remains unverified and why.
+Give the intended reader the result, evidence and material assumptions they need, omitting internal notes.

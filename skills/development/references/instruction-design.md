@@ -27,4 +27,6 @@ Check what the caller can select and whether a representative request reaches th
 For upgrades, check the active package for superseded files as well as new ones.
 
 Validate structure mechanically and evaluate decisions through the resulting behavior.
+Start from the current prompt and remove one redundant role or formatting instruction at a time.
+Compare the same representative tasks at the same reasoning effort and preserve the behavior, style and output formats callers rely on.
 For model comparisons, hold inputs and permissions constant, calibrate graders against known outcomes and report failed or ungraded runs separately.
