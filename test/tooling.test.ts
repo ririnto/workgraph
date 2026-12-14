@@ -100,7 +100,12 @@ const createUltraciteFixture = (
 ): string => {
   const root = path.resolve(import.meta.dirname, "..");
   const directory = fixtureDirectory(t, "ultracite-fixture-");
-  copyRepositoryFiles(directory, ["oxlint.config.ts", "oxfmt.config.ts"]);
+  copyRepositoryFiles(directory, [
+    "oxlint.config.ts",
+    "oxfmt.config.ts",
+    "package.json",
+    "tsconfig.json"
+  ]);
   for (const entry of ["plugins", "skills/development/assets/nodejs/plugins"]) {
     cpSync(path.join(root, entry), path.join(directory, entry), {
       recursive: true
@@ -239,17 +244,17 @@ makeLabels();
 `;
   const accepted = {
     "awaited.test.ts": `import assert from "node:assert/strict";
-import { suite as group, test as check } from "node:test";
+import { suite as group, test as register } from "node:test";
 
 await group("labels", async () => {
-  await check("preserves line breaks", () => {
+  await register("preserves line breaks", () => {
     const label = \`first
 
 last\`;
     assert.equal(label, "first\\n\\nlast");
   });
 
-  await check("trims spaces", () => {
+  await register("trims spaces", () => {
     assert.equal(" label ".trim(), "label");
   });
 });
