@@ -21,6 +21,18 @@ Keep locked resolutions when changing only the declared ranges.
 Regenerate affected lockfiles with the package manager and inspect versions and integrity changes.
 For a published package, inspect the packed manifest and install the artifact in a clean consumer outside the workspace.
 
+## Hashes and wrappers
+
+Select dependencies, tools, images and archives by supported version or tag from an official source.
+Do not pin checksums or Git hashes by hand because they can drift from the selected release.
+Keep generated lockfiles and integrity data, revision records, fixture checksums and runtime verification.
+Preserve signatures, authentication and required trust checks.
+
+Omit `distributionSha256Sum` from Gradle and Maven wrapper properties before regeneration.
+Regenerate wrappers at the selected version with the project's native tool.
+Review all outputs and confirm that a second run produces identical files.
+Write the literal `https://` prefix in `distributionUrl` last because Gradle escapes the colon.
+
 ## Upstream sources
 
 Prefer an existing upstream checkout and use `git show <tag-or-commit>:<path>` to read the release without switching branches.
