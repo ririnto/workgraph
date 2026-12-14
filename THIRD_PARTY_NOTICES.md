@@ -63,7 +63,8 @@ Its feature, bug-fix, refactoring, performance, TDD, verification, and shipping 
 Workgraph adapts those decisions without bundling pstack source or importing Cursor tools, models, or stack operations.
 We also inspected the installed pstack `0.15.29` mode, leaf principle skills, worker, guide, and host adapters as read-only organization references.
 They informed Workgraph's mode entry, focused lifecycle playbooks, conditional principles, user host adapters, and guide-first README structure.
-This restructure uses pstack's organization without copying its text, adopting its policies, or adding a dependency.
+We reviewed the installed pstack `0.15.51` skill index, task entry points, playbooks, principles and verification guides when organizing Workgraph's direct skills.
+Workgraph links conditional procedures from their callers without copying pstack's text or requiring its tools.
 The [research notes](docs/research.md#skill-structure) record the structure evidence and its limits.
 We reviewed package `0.15.36` on the [main branch](https://github.com/cursor/plugins/tree/main/pstack) as of 2026-10-31.
 Its Babysit and Shipping playbooks informed explicit merge authority and distinguishing queued requests from completed integration.
@@ -124,7 +125,7 @@ These adaptations retain model-specific evidence limits and do not redistribute 
 
 We read the complete original [How the Claude Code team does code review](https://claude.dev/blog/solving-code-review-at-anthropic.md).
 The article credits Addy Osmani, Morgan Westlee Lunt, and Qing Wang.
-Its layered review, verified findings, risk selection, and convergence lessons informed Workgraph's Delivery procedure and Main review staffing guidance.
+Its layered review, verified findings, risk selection, and convergence lessons informed Workgraph's Delivery procedure and contributor review guidance.
 Workgraph adapts those workflow decisions without redistributing the article or activating Anthropic review products.
 
 We read the complete official [Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2.md) guide.

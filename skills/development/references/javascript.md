@@ -18,8 +18,6 @@ Remove unnecessary terminal `return undefined` statements when fallthrough prese
 Keep required early exits and inferred or declared return types.
 Preserve required exits, labels, `finally` behavior, loop effects, and async contracts.
 
-Review single-condition early returns for condition inversion and apply it when functional requirements and readability are satisfied.
-Keep guards where inversion would harm either.
 Within the requested change, replace `void` used solely to discard a function call with an appropriate form such as `await`.
 Preserve required callback return contracts, async signatures, and concurrency.
 Propagate rejections to the caller or handle them explicitly without ignoring them, including in background work.
@@ -60,7 +58,6 @@ The Node sample checks JSDoc types through `pnpm check:typescript`.
 Scope additional JSDoc tag checks to the files whose type-checking or published API workflow needs them.
 The comments check needs the local rule.
 The indexed named capture check needs `eslint-plugin-regexp`.
-Use the same project-owned `pnpm check` locally, in hooks, and in CI.
 Let CI select pnpm from `packageManager` and provision Node where the project needs it.
 
 ## JavaScript body comments

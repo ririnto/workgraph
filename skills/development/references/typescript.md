@@ -35,18 +35,15 @@ Combine check and build settings only when verification establishes that both en
 Use `extends` for shared settings when toolchain or workspace entry points require separate configs.
 Document the contract that requires each distinct profile.
 Compare emitted files and their paths for each build entry point, including checks that must emit no files.
-Run the existing hooks and CI checks without weakening test, security, or output guarantees.
 
 ## Code style
 
 Follow the [JavaScript code style](javascript.md#code-style) for bindings, JSX, and semantic HTML.
-Use braces for every `if` and `else` branch, including guard returns.
 Use `readonly` for TypeScript properties and arrays that must not change.
 Preserve the binding's TypeScript type when inlining values.
 
 For values, exits, promises, and error boundaries, follow [JavaScript runtime behavior](javascript.md#javascript-runtime-behavior) and preserve TypeScript types.
 Use recursion only when the call bound is stack-safe and the recursive form is clearer.
-Keep unknown-depth or unbounded traversal iterative.
 
 ## Declaration documentation
 

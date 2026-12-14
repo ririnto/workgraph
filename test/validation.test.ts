@@ -265,13 +265,13 @@ const copyPluginPackage = (
     ".agents/plugins/marketplace.json",
     ".cursor-plugin/marketplace.json",
     "package.json",
+    "skills/codex-scoped-cleanup/SKILL.md",
+    "skills/memory-maintenance/SKILL.md",
+    "skills/development/SKILL.md",
     "skills/delivery/SKILL.md",
     "skills/delivery/references/handoff.md",
     "skills/delivery/scripts/check-handoff.ts",
     "skills/delivery/assets/handoff.json",
-    "skills/main-agent-contract/SKILL.md",
-    "skills/main-agent-contract/references/claude-code.md",
-    "skills/main-agent-contract/references/codex.md",
     "test/validation/plugin-version.ts",
     "release/plugin-release.ts"
   ]);
@@ -289,7 +289,7 @@ await test("release sync updates only plugin versions and rejects invalid dates"
   execFileSync("git", ["add", "README.md"], fixture);
   assertCommand(await checkRelease(), pluginPackageSuccess);
   writeFileSync(
-    path.join(root, "skills/main-agent-contract/SKILL.md"),
+    path.join(root, "skills/development/SKILL.md"),
     "# Changed skill\n"
   );
   assertCommand(
@@ -613,27 +613,13 @@ await test(
   }
 );
 
-await test("plugin command validates Main and generic bundled skills", async (t) => {
+await test("plugin command rejects a missing skill directory", async (t) => {
   const root = copyPluginPackage(t);
-  const extraSkill = path.join(root, "skills/example/SKILL.md");
-  mkdirSync(path.dirname(extraSkill), { recursive: true });
-  writeFileSync(extraSkill, "# Example\n");
-  assertCommand(
-    await runValidation(root, "plugin-version.ts"),
-    pluginPackageSuccess
-  );
-  const reference = "./skills/main-agent-contract/references/codex.md";
-  writeFileSync(path.join(root, reference), " \n");
+  rmSync(path.join(root, "skills/development"), { recursive: true });
   assertCommand(
     await runValidation(root, "plugin-version.ts"),
     "",
-    `Plugin version validation failed: ${reference} must contain host guidance.\n`
-  );
-  rmSync(path.join(root, "skills/main-agent-contract/SKILL.md"));
-  assertCommand(
-    await runValidation(root, "plugin-version.ts"),
-    "",
-    "Plugin version validation failed: Missing Main skill: main-agent-contract.\n"
+    "Plugin version validation failed: Missing bundled skill: development.\n"
   );
 });
 
@@ -643,7 +629,7 @@ await suite(
   async () => {
     await Promise.all(
       [
-        "./skills/main-agent-contract/references/claude-code.md",
+        "./skills/development/SKILL.md",
         "./skills/delivery/scripts/check-handoff.ts"
       ].map(async (reference) => {
         await test(reference, async (t) => {

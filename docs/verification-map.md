@@ -6,9 +6,7 @@ See [contributor checks](../AGENTS.md#build-and-checks) for setup and gate selec
 | User-visible behavior | Owning path | Check | Evidence and limits |
 | --- | --- | --- | --- |
 | Sessions and subagents start without Workgraph handlers. | Native manifests, catalogs, and `test/validation/plugin-version.ts`. | `pnpm check:plugin-version` or the macOS CI entry `pnpm test:hooks` | The package gate rejects registered hooks, default hook locations, and a shadowing root manifest. |
-| Users can select Main directly. | `skills/main-agent-contract/`. | `pnpm check:plugin-version` and `pnpm check:test` | The package gate requires Main and nonempty Claude Code and Codex references inside the plugin. |
-| Main stays host-neutral and host references stay host-pure. | `skills/main-agent-contract/` and `rules/instruction-boundaries.ts`. | `pnpm check:markdownlint-cli2` and `pnpm check:test` | Tests cover host commands in common bodies, model tier guidance, cross-host mentions, and out-of-scope files. |
-| Agents rely on host-provided repository guidance without named retrieval instructions. | `skills/`, contributor entry documents, and `docs/reviews.md`. | Loading-context review and `pnpm check:markdownlint-cli2` | The Markdown gate checks link targets, while instruction placement remains a source-review claim rather than a prose test. |
+| All four direct skills and the offline handoff checker ship together. | `skills/` and `test/validation/plugin-version.ts` | `pnpm check:plugin-version` and `pnpm check:test` | The package gate checks required entry points and rejects paths that escape the plugin. |
 | Markdown references resolve to files and headings. | `README.md`, `skills/`, and `docs/`. | `pnpm check:markdownlint-cli2` | The Markdown gate checks repository file and heading links through the adopted rule. |
 | Issue templates follow Workgraph's supported schema. | `.github/ISSUE_TEMPLATE/*.yml` and `test/validation/issue-forms.ts`. | `pnpm check:issue-forms` | `pnpm check:test` covers required fields, unique names, field IDs, and invalid forms. |
 | Native host packages share names and versions and have valid catalog destinations. | The four native manifests, host catalogs, and `test/validation/plugin-version.ts`. | `pnpm check:plugin-version` | `pnpm check:test` covers calendar releases, parity, contained paths, invalid catalog values, root-manifest shadowing, and prohibited hook declarations. |
@@ -45,22 +43,26 @@ The prepared budget is evaluated separately.
 
 ## Native evaluation cases
 
-Both cases start with `/workgraph:main-agent-contract` rather than assuming that startup loaded Main.
-For a change that needs native behavioral evidence, select the case that exercises the affected decision and enable the tools it uses.
-Run it from a trusted checkout and inspect actual tool results before claiming completion.
-Evaluation relocates `HOME` into its sandbox, which can break home-dependent Node version-manager shims.
-Prepend the resolved Node binary directory to `PATH` for the evaluator and its isolated runs.
+Choose the case that exercises the changed behavior in a trusted checkout.
+
+| Case | What to observe |
+| --- | --- |
+| [Development](../evals/development-direct/case.yaml) | The returned Python function isolates default lists and updates a supplied list in place, including an empty one. |
+| [Delivery](../evals/delivery-handoff/case.yaml) | The installed checker accepts the sample and rejects a different merged tree. |
+
+Both cases select a skill explicitly, so use `--ablation none`.
+Only the offline checker case needs a shell grant.
+The evaluator uses an isolated home, so put the resolved Node binary directory on `PATH` if a version-manager shim depends on the usual home directory.
 
 ```sh
-PATH="$(dirname "$(node -p process.execPath)"):$PATH" claude plugin eval ./ --case development-natural-trigger --runs 1 --ablation none --keep-temp --no-publish --output-dir ../workgraph-eval-results
+claude plugin eval ./ --case development-direct --ablation none --no-publish
+PATH="$(dirname "$(node -p process.execPath)"):$PATH" claude plugin eval ./ --case delivery-handoff --ablation none --no-publish --allow-tools Bash
 ```
 
-One run checks invocation and the observed outcome.
-Use `--runs 2` or more on the selected case when assessing repeatability or comparing instruction changes.
-Report individual outcomes, including failures and incomplete runs.
-Keep source-check results separate from measured behavioral evidence.
+Inspect individual outcomes and tool results, including incomplete runs.
+To compare releases, repeat the same cases with matching inputs, tool grants and model settings.
+The [native evaluation guide](https://code.claude.com/docs/en/plugin-evals) covers sandboxing and grader configuration.
 
-| Host path | Case | Evidence |
-| --- | --- | --- |
-| Direct | [Source correction](../evals/development-natural-trigger/case.yaml) | Main loads Development and fixes the supplied bug without delegation. |
-| Agent | [Agent completion](../evals/agent-completion-callback/case.yaml) | Main delegates through the host and uses the completed result. |
+For an upgrade, install the earlier release in an isolated host profile, update it through the [host adapter](../README.md#install) and check the active version and enabled state.
+Compare the installed skill directories with the release and verify that retired entries disappeared from discovery.
+Run the chosen cases from the updated package before attributing behavior to that release.

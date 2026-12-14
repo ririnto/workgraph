@@ -1,48 +1,45 @@
 # Workgraph
 
-Workgraph provides engineering coordination and development skills for coding agents.
-Choose a skill when you need it.
+Choose a skill for the work you need.
 Workgraph loads no instructions when a session or subagent starts.
 
 ## Install
 
-Follow the adapter for your host, then select a skill and describe the task.
+Follow the setup guide for your host, then select a skill and describe the task.
 
-| Host | Start a task as Main |
-| --- | --- |
-| [Claude Code](docs/harness/claude-code.md) | `/workgraph:main-agent-contract` |
-| [Codex](docs/harness/codex.md) | `$workgraph:main-agent-contract` |
-| [ChatGPT](docs/harness/codex.md) | Choose Workgraph's `main-agent-contract` from `@`. |
-| [GitHub Copilot](docs/harness/copilot.md) | `/main-agent-contract` |
-| [Cursor](docs/harness/cursor.md) | `/main-agent-contract` |
+| Host | Implement a change | Check a handoff |
+| --- | --- | --- |
+| [Codex](docs/harness/codex.md) | `$workgraph:development` | `$workgraph:delivery` |
+| [ChatGPT](docs/harness/codex.md) | Select `development` from `@`. | Select `delivery` from `@`. |
+| [Claude Code](docs/harness/claude-code.md) | `/workgraph:development` | `/workgraph:delivery` |
+| [GitHub Copilot](docs/harness/copilot.md) | `/development` | `/delivery` |
+| [Cursor](docs/harness/cursor.md) | `/development` | `/delivery` |
 
-For example, in Claude Code:
+In Claude Code, install directly from this repository.
 
 ```text
-/workgraph:main-agent-contract Fix the parser's escaped-quote bug and verify the original trigger.
+/plugin install workgraph --marketplace ririnto/workgraph
 ```
-
-If you previously relied on startup hooks, update the plugin and start a fresh session before trying the command.
-The host controls execution, model settings, permissions, and completion notifications.
-Selecting a skill grants no permissions and creates no dispatch.
 
 ## Skill invocation
 
-[Main](skills/main-agent-contract/SKILL.md) coordinates the task and selects the procedures it needs.
-Main delegates through the host’s tools and checks the result against the [assignment](skills/main-agent-contract/SKILL.md#assignments).
+For example, start a Codex task with the skill and the behavior to preserve.
 
-You can also select a procedure directly, such as `/workgraph:development` in Claude Code or `$workgraph:development` in Codex.
+```text
+$workgraph:development Fix the parser's escaped-quote bug and verify the original trigger.
+```
 
 | Skill | When to use it |
 | --- | --- |
-| [Development](skills/development/SKILL.md) | Select the playbook and language references for source work or verification. |
-| [Delivery](skills/delivery/SKILL.md) | Manage repository changes and authorized publication as Main, or [check handoff evidence offline](skills/delivery/references/handoff.md). |
-| [Memory Maintenance](skills/memory-maintenance/SKILL.md) | Update durable memory within the authorized scope. |
-| [Codex Scoped Cleanup](skills/codex-scoped-cleanup/SKILL.md) | Retire authorized Codex resources. |
+| [Development](skills/development/SKILL.md) | Implement, debug or verify a change using the relevant playbook and language guidance. |
+| [Delivery](skills/delivery/SKILL.md) | Review or integrate a change, [check a handoff offline](skills/delivery/references/handoff.md) or update a released plugin. |
+| [Memory Maintenance](skills/memory-maintenance/SKILL.md) | Reconcile durable records and their index. |
+| [Codex Scoped Cleanup](skills/codex-scoped-cleanup/SKILL.md) | Retire selected Codex resources while preserving ongoing work. |
 
-All skills allow user invocation and block implicit model invocation.
-Claude Code, Cursor, and Copilot read `disable-model-invocation: true`, and Codex reads each skill's `agents/openai.yaml` policy.
-Once selected, a skill directs agents to read linked files from the same plugin as needed.
+Each skill works on its own.
+All four require explicit selection.
+The host controls permissions and model settings.
+After an upgrade, check the installed version and available skills in a fresh session.
 
 ## Development
 

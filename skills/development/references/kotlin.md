@@ -196,7 +196,6 @@ Use an existing infix assertion when its explicit receiver is natural and the AP
 For example, `collection shouldHaveSize 1` keeps an existing collection receiver explicit.
 Inside `assertSoftly(subject)`, use implicit-receiver calls such as `shouldHaveSize(1)`.
 Do not add helpers or explicit `this` receivers only to create infix syntax.
-Soft assertions intentionally aggregate supported failures and do not preserve fail-fast behavior.
 Keep prerequisite assertions outside a soft group when later checks depend on their success.
 Use only assertions documented as compatible with the project's Kotest version.
 Unsupported Kotest assertions and third-party assertions can fail immediately and prevent later checks from running.
@@ -205,7 +204,6 @@ Preserve receiver binding in nested groups and qualify a receiver only when need
 Keep assertions that depend on coroutine work inside the group after that work completes.
 Await structured child work in the surrounding coroutine scope.
 Verify assertion-context propagation for the project's Kotest version when assertions cross coroutine dispatchers or context boundaries.
-Inline single-use values, including an `assertSoftly` subject, only when readability, setup timing, effects, evaluation order, resource lifetime, mock verification order, and fixture isolation remain unchanged.
 
 This example uses the consumer's Kotest runner and assertions dependencies.
 

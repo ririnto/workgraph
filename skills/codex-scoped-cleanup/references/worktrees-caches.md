@@ -1,26 +1,26 @@
 # Worktree and cache cleanup
 
+## Preserve source and data
+
+Check staged, unstaged, untracked and required ignored files.
+Verify that retained branches, tags or snapshots preserve unique source.
+Dangling objects and expiring reflogs are unreliable recovery paths.
+Keep required configuration, database contents and runtime storage separately when the snapshot excludes them.
+
+Check processes, open handles, running containers and other checkouts for use of the selected paths.
+Treat worktree ownership separately from thread activity.
+Use the supported worktree manager and never force removal past unpreserved work.
+
 ## Archive and restore
 
-Verify installed worktree archive/restore contracts separately from conversation archival.
-Use supported owner archiving for physical retirement needing recovery state.
-An archive operation may remove the checkout and retain a Git snapshot.
-Preserve required ignored files separately if excluded.
-Restore may create a detached checkout with prior uncommitted changes in a snapshot commit.
-Verify restored content and associations without promising original staging.
+Verify the installed worktree archive and restore operations independently of conversation archival.
+An archive may remove the checkout and retain a Git snapshot.
+A restore may create a detached checkout with previous edits in a snapshot commit.
+Verify restored files and associations before relying on their staging state.
 
-## Remove worktrees and caches
+## Reclaim cache space
 
-Use supported owner worktree tools or Git worktree commands, not direct directory deletion.
-Do not force removal past unique dirty or untracked content.
-Check exact scoped process arguments, working directories, open handles, and active containers.
-Remove only isolated, unused, reproducible cache or build leaves.
-Preserve active shared caches and dependencies needed by current executions.
-Verify quarantined caches' inode, owner, and device before deletion.
-Change owned directory permissions only within the selected cache.
-Child removal also requires write permission on its parent.
-Preserve hard-linked contents and permissions shared with other checkouts.
-
-## Verify physical cleanup
-
-Verify selected paths and quarantine directories are absent after physical cleanup.
+Remove only unused, reproducible cache or build directories within scope.
+For quarantined paths, confirm device, inode and owner before removal.
+Preserve hard-linked files and permissions shared with other checkouts.
+Include quarantine paths in the removal check and measure reclaimed space by the volume's available capacity.

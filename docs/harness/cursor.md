@@ -30,18 +30,14 @@ The [plugin reference](https://cursor.com/docs/reference/plugins) defines that c
 
 ## Start a task
 
-Type `/` in chat and select the installed `main-agent-contract` skill.
-For example:
+Type `/` in chat and select the installed [skill](../../README.md#skill-invocation) for the task.
 
 ```text
-/main-agent-contract Fix the parser's escaped-quote bug and verify the original trigger.
+/development Fix the parser's escaped-quote bug and verify the original trigger.
 ```
 
-[Main Agent Contract](../../skills/main-agent-contract/SKILL.md) coordinates the task through Cursor's available tools.
-
+Use `/delivery` to review an existing change.
 Cursor honors the [manual invocation setting](https://cursor.com/docs/skills.md) in each skill.
-For a focused implementation task, select `/development` directly.
-The [skill map](../../README.md#skill-invocation) lists focused development and delivery procedures.
 
 ## Update
 
