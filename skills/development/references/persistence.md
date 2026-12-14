@@ -10,11 +10,13 @@ If cleanup is necessary, remove only the rows the test created.
 
 ## Choose the data access path
 
-For JPA entities, prefer the project's `JpaRepository` over `JdbcTemplate`, `JdbcClient`, or direct SQL in production and tests.
-Use the same preference for fixtures, assertions, and cleanup.
+For JPA entities, prefer existing domain operations and `JpaRepository` methods in production, fixture setup, assertions and cleanup.
+Before using `sql.update` or a named JDBC update to change state or timestamps, check whether a domain operation can express the change.
+For fixtures, create the entity with the required values and save it when possible.
+Do not invent a mapping or wrap raw SQL just to call it through a repository.
 Keep direct `EntityManager` access out of application code and tests when a repository query, projection, or lock expresses the operation.
 In production, isolate unavoidable direct access in a custom repository implementation and document the database behavior it preserves.
-Keep direct SQL when the SQL itself is under test or when repository operations cannot preserve the required database behavior, such as an atomic claim with row locking.
+Keep direct SQL when testing SQL itself or when repository operations cannot preserve transaction boundaries, locking or database-specific behavior.
 
 ## Create and change entities
 

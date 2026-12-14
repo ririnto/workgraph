@@ -1,17 +1,12 @@
 import { Buffer } from "node:buffer";
-import {
-  existsSync,
-  readdirSync,
-  readFileSync,
-  realpathSync,
-  statSync
-} from "node:fs";
+import { readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import yamlParser from "markdownlint-cli2/parsers/yaml";
 
 const namePattern = /^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u;
+const enabledValues = new Set<unknown>([true, 1, "true", "yes", "on", "1"]);
 /**
  * @param value Input value.
  * @returns Whether the value is a plain mapping.
@@ -111,24 +106,17 @@ const validateInvocation = (
   if (Object.hasOwn(metadata, "hooks")) {
     report("skill frontmatter must not register hooks.");
   }
-  const settings: [string, (string | number | boolean)[], string][] = [
-    [
-      "disable-model-invocation",
-      [true, 1, "true", "yes", "on", "1"],
-      "must be true."
-    ],
-    [
-      "user-invocable",
-      [true, 1, "true", "yes", "on", "1"],
-      "must keep the skill user-invocable."
-    ]
-  ];
-  for (const [key, allowed, requirement] of settings) {
+  for (const [key, requirement] of [
+    ["disable-model-invocation", "must be true."],
+    ["user-invocable", "must keep the skill user-invocable."]
+  ] as const) {
     if (key === "disable-model-invocation" || Object.hasOwn(metadata, key)) {
       const value = metadata[key];
-      const normalized =
-        typeof value === "string" ? value.toLowerCase() : value;
-      if (!allowed.some((candidate) => candidate === normalized)) {
+      if (
+        !enabledValues.has(
+          typeof value === "string" ? value.toLowerCase() : value
+        )
+      ) {
         report(`${key} ${requirement}`);
       }
     }
@@ -189,8 +177,9 @@ export const validateSkillContent = (
       Number.isInteger(mark.line)
         ? mark.line + 2
         : null;
-    const location = line === null ? source : `${source}:${line}`;
-    errors.push(`${location}: frontmatter must contain valid YAML.`);
+    errors.push(
+      `${line === null ? source : `${source}:${line}`}: frontmatter must contain valid YAML.`
+    );
   }
   return errors;
 };
@@ -239,8 +228,13 @@ const run = () => {
       if (!statSync(filename).isFile()) {
         throw new Error(`${source}: skill file must be readable.`);
       }
-      const content = readFileSync(filename, "utf-8");
-      errors.push(...validateSkillContent(content, directoryName, source));
+      errors.push(
+        ...validateSkillContent(
+          readFileSync(filename, "utf-8"),
+          directoryName,
+          source
+        )
+      );
     } catch (error) {
       errors.push(
         error instanceof Error && "code" in error
@@ -284,11 +278,7 @@ const run = () => {
   }
 };
 
-if (
-  process.argv[1] &&
-  existsSync(process.argv[1]) &&
-  realpathSync(import.meta.filename) === realpathSync(process.argv[1])
-) {
+if (import.meta.main) {
   try {
     run();
   } catch (error) {

@@ -23,6 +23,22 @@ Test the proposed integration against its current base through the affected cons
 Record the head, base and tested tree so a reviewer can identify what passed.
 Summarize the reason, behavior, checks and material limits in the PR.
 
+## Open the pull request
+
+Commit and push normally.
+If a local hook fails, try to fix the cause first.
+If that failure alone prevents preserving the change in a PR, inspect every check the failed command would skip.
+Proceed only with explicit authorization, a completed exposure review and confirmation that every skipped check is local, non-security validation.
+Retry only the failed step once on the task branch with `git commit --no-verify` or `git push --no-verify`.
+Leave hooks and settings intact.
+Never bypass required approvals, hook trust, authentication, secret scanning, GitGuardian, branch protections or other security controls.
+Record the exact failure and skipped checks in the PR.
+Fix the cause, rerun those checks and record passing results before merging.
+
+Open a complete candidate **Ready for review**.
+Use **Draft** only for unfinished work and mark it ready when complete.
+Confirm `isDraft` is `false` before requesting review.
+
 ## Review and integrate
 
 Give reviewers the candidate, acceptance criteria, affected consumers and verification evidence.
@@ -33,6 +49,8 @@ Keep independent technical review distinct from required human approval.
 
 Resolve acceptance blockers and satisfy repository checks, protections and approvals.
 Use the repository's normal merge path for the reviewed head when authorized.
+Consider a squash merge when the repository supports it and the commits form one logical change.
+Preserve meaningful independent history and never rewrite a shared branch.
 If the change enters a queue, wait for the merge result before reporting it merged.
 For a publication-only request, leave the branch and PR available for the next owner.
 
@@ -42,10 +60,11 @@ Verify the merge on the intended remote branch.
 In a clean checkout of that branch, synchronize with `git pull --ff-only`.
 Preserve local changes or divergence and verify the remote result separately if synchronization is blocked.
 
-Compare the merged tree with the tested integration, including after squash or rebase.
+Verify that the merged tree on the base branch matches the tested integration tree for every merge strategy.
 If the base advanced, confirm ancestry and inspect later changes that affect the result.
 Repeat the relevant user action on the integrated version.
 
-Retire only task-owned branches and worktrees after checking their current tips, active users and any uncommitted or unique content.
-Confirm source and required evidence survive removal, including files outside Git and worktrees the host may remove on exit.
-Read back the remaining refs and worktrees and explain any resource retained for recovery or ongoing use.
+Check ownership, current tips, active users and any uncommitted or unique content before cleanup.
+Preserve source and required evidence, including files outside Git and worktrees the host may remove on exit.
+After merge, retire only the task's unused worktrees and delete its branch locally and remotely unless work continues on it.
+Confirm local and remote deletion, check the remaining worktrees and explain any resource retained for recovery or ongoing use.

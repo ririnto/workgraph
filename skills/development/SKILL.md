@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 Start with the outcome the caller needs and the observation that would show it works.
 Trace the affected interface to its consumers.
+Compare the relevant upstream implementation and tests with the documentation for the version in use.
+Check how the project's callers and failure cases differ before adopting a pattern.
 If the project has neither Maven nor npm publishing configured, assume no external projects depend on it.
 Base migrations on production state.
 Skip migrations for undeployed intermediate revisions.
@@ -31,7 +33,7 @@ Use the references for the files or decisions you change.
 | Python, shell or tooling | [Dependency versions](references/dependencies.md), [Node.js tooling and advisories](references/nodejs.md), [Python and Poe](references/python.md), [shell and task commands](references/shell.md) |
 | Go or Rust | [Go](references/go.md), [Rust](references/rust.md) |
 | Documentation or agent instructions | [Markdown](references/markdown.md), [instruction design](references/instruction-design.md) |
-| Shared code, fixtures or loops | [Structure and abstractions](references/structure.md), [control flow](references/control-flow.md) |
+| Shared code, identifiers, fixtures or loops | [Structure and abstractions](references/structure.md), [control flow](references/control-flow.md) |
 
 ## Change the owning code
 
@@ -41,7 +43,12 @@ Use the library or framework's supported API and let it reject invalid input whe
 Keep style fixes within the change and leave externally maintained files alone.
 
 Prefer immutable bindings.
-Inline single-use bindings and logic when lint permits and observable effects, resource lifetimes and required interfaces hold.
+Leave variables declared inside each test in place, even when used once.
+Elsewhere, inline single-use bindings and logic when lint permits and observable effects, resource lifetimes and required interfaces hold.
+Prefer a private member or module-level function over a nested helper for a distinct operation.
+Preserve callbacks, DSL receivers and necessary captures.
+Remove unnecessary blank lines inside function bodies.
+Keep blank lines between distinct test registrations and preserve spacing required by the formatter.
 Use named regex captures, backreferences and replacements where supported, including for full matches.
 Prefer a parser or literal operation when it expresses the intent more clearly.
 

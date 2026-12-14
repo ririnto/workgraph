@@ -4,7 +4,7 @@
 
 For a new Node project with TypeScript, copy the [TypeScript config example](../assets/typescript/tsconfig.json) over the `tsconfig.json` in the [shared Node lint project](javascript.md#adopt-the-oxlint-groups).
 It extends the catalog-owned Node LTS preset and includes TypeScript files anywhere in the project, including dotfiles and files in dot directories.
-Run `pnpm check` for both checks or select `pnpm check:typescript` for type checking and `pnpm check:lint` for type-aware linting of `src`.
+Run `pnpm check` for both checks or select `pnpm check:typecheck` for type checking and `pnpm check:lint` for type-aware linting of `src`.
 For an existing project, merge the relevant include patterns and keep its compiler options.
 
 For each source extension already eligible in the project, use these four `include` patterns, replacing `E` with that extension.
@@ -30,11 +30,11 @@ Include ordinary subdirectories of hidden directories and hidden directories bel
 Check for newly selected generated files and metadata.
 Account for every membership difference and preserve prior membership apart from intended new eligible inputs.
 
-Keep the fewest configuration files that preserve the existing contracts.
-Combine check and build settings only when verification establishes that both entry points retain their prior behavior.
-Use `extends` for shared settings when toolchain or workspace entry points require separate configs.
-Document the contract that requires each distinct profile.
-Compare emitted files and their paths for each build entry point, including checks that must emit no files.
+Set or inherit `"noEmit": true` once in the check config where possible.
+Omit redundant `--noEmit` and `-p tsconfig.json` from the check command.
+Preserve framework flags, project reference order and builds that emit JavaScript or declarations.
+Share settings with `extends` and document the requirement for each separate config.
+Verify a passing case and a deliberate type error, then compare emitted files and paths for each entry point.
 
 ## Code style
 

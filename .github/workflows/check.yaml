@@ -65,7 +65,7 @@ jobs:
               set -- exec run-p check:test:core check:test:node-consumer \
                 check:issue-forms check:catalog check:yaml check:markdownlint-cli2 \
                 check:plugin-version check:production-audit check:skill-metadata \
-                check:typescript check:lint-rule-ownership check:typescript-scripts check:ultracite
+                check:typecheck check:lint-rule-ownership check:typescript-scripts check:ultracite
               ;;
             toolchain) set -- exec run-p check:test:toolchain check:go check:shell check:shfmt check:workflows ;;
             kotlin) set -- check:kotlin ;;

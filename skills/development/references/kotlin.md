@@ -37,7 +37,6 @@ Give class, object, and companion object properties explicit types.
 Use `val` for bindings that do not require reassignment.
 Minimize `var` and `Mutable*` types.
 Scope necessary mutation to `buildList`, `buildSet`, and `buildMap` builders.
-Leave no blank lines in function bodies except between test components or where configured lint requires them.
 When a call returns a generic type, prefer declaring the variable's type so the initializer can infer its type arguments.
 For example, prefer `val captured: CapturingSlot<String> = slot()` to `val captured = slot<String>()`.
 Preserve the exact type, nullability, variance, overload selection, and inference.
@@ -69,6 +68,9 @@ Use the captured non-null value instead of rereading a nullable property when it
 Keep required validation and failure behavior explicit.
 Rewrite an else-terminated `if` chain as `when` when every branch yields a value.
 Prefer subject-based `when` and map branches to value comparisons where they apply.
+Follow the project's ktlint settings for blank lines between `when` branches.
+With the bundled settings, separate every pair of branches if any branch has a multiline condition, a multiline result or a leading comment.
+Otherwise, omit blank lines between branches.
 Treat `when (expression) { true -> … else -> … }` as a valid subject form.
 When a branch would consist only of `return` or `Unit`, the chain is not value-terminated.
 Keep or roll back to `if` without that branch.
@@ -172,11 +174,11 @@ Review detached constraints and confirm their external caller before relocating 
 
 ### Specs
 
-Share immutable fixtures only when reuse is required and sharing preserves behavior.
-Keep per-test state local and preserve initialization order, parallel isolation, and captured values.
-A `val` binding alone does not make its referenced object immutable or safe to share.
-Expose injected dependencies through explicit parameters or appropriate extension functions.
-Keep stateful fixtures scoped to their required lifecycle.
+Move every named helper from `FunSpec` registration, `context` and `test` blocks into the spec's private companion object.
+Keep it a function, using a private member extension when the operation has a natural receiver.
+Pass clients and injected Spring dependencies explicitly as parameters or receivers.
+Use companion factories for fresh fixture data and keep mutable state out of the companion.
+Preserve fixture lifetimes, initialization order and parallel isolation.
 
 ### Assertions
 

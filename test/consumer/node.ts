@@ -94,7 +94,7 @@ assertSource(bodyComments, commentedBody);
 writeFileSync(bodyComments, validBody);
 writeFileSync(labels, labelSource.replace('name: "North"', "name: 1"));
 assert.equal(
-  run(["check:typescript", "--pretty", "false"], 1).trim(),
+  run(["check:typecheck", "--pretty", "false", "--listEmittedFiles"], 1).trim(),
   "src/labels.js(11,13): error TS2322: Type 'number' is not assignable to type 'string'."
 );
 writeFileSync(labels, labelSource);
@@ -121,7 +121,7 @@ const outside = path.join(hidden, ".entry.ts");
 const mistyped = "export const marker: string = 1;\n";
 writeFileSync(outside, mistyped);
 assert.equal(
-  run(["check:typescript", "--pretty", "false"], 1).trim(),
+  run(["check:typecheck", "--pretty", "false", "--listEmittedFiles"], 1).trim(),
   ".hidden/.entry.ts(1,14): error TS2322: Type 'number' is not assignable to type 'string'."
 );
 assertSource(outside, mistyped);

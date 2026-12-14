@@ -369,21 +369,29 @@ const run = () => {
   }
   const [base] = process.argv.slice(2);
   if (base) {
-    const git = (args: string[]) =>
-      execFileSync("git", args, { cwd: root, encoding: "utf-8" });
-    const changed = git([
-      "diff",
-      "--name-only",
-      "--no-renames",
-      base,
-      "--",
-      "skills",
-      ...Object.values(nativeManifestPaths),
-      ...Object.values(marketplacePaths)
-    ]);
-    if (changed) {
+    const options = { cwd: root, encoding: "utf-8" } as const;
+    if (
+      execFileSync(
+        "git",
+        [
+          "diff",
+          "--name-only",
+          "--no-renames",
+          base,
+          "--",
+          "skills",
+          ...Object.values(nativeManifestPaths),
+          ...Object.values(marketplacePaths)
+        ],
+        options
+      )
+    ) {
       const manifest: unknown = JSON.parse(
-        git(["show", `${base}:${nativeManifestPaths.codex}`])
+        execFileSync(
+          "git",
+          ["show", `${base}:${nativeManifestPaths.codex}`],
+          options
+        )
       );
       const previous = validateReleaseVersion(
         isObject(manifest) ? manifest.version : undefined,
@@ -405,11 +413,7 @@ const run = () => {
   );
 };
 
-if (
-  process.argv[1] &&
-  existsSync(process.argv[1]) &&
-  realpathSync(import.meta.filename) === realpathSync(process.argv[1])
-) {
+if (import.meta.main) {
   try {
     run();
   } catch (error) {

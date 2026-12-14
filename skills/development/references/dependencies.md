@@ -3,6 +3,8 @@
 Use the project's native version owner for each maintained dependency.
 Prefer supported LTS releases or stable releases where LTS is unavailable.
 Check runtime and API compatibility before moving a pin.
+Before adding a runtime pin, check whether the setup action can read the version from the project manifest.
+Keep a second source only when a consumer requires it.
 
 | Project | Where to declare versions |
 | --- | --- |

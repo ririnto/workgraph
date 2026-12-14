@@ -11,8 +11,7 @@ import (
 )
 
 func main() {
-	err := commands.Execute(commands.BuildInfo{GoVersion: runtime.Version()})
-	if err != nil {
+	if err := commands.Execute(commands.BuildInfo{GoVersion: runtime.Version()}); err != nil {
 		log.New(os.Stderr, "", 0).Print(err)
 		os.Exit(exitcodes.Failure)
 	}
