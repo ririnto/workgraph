@@ -19,7 +19,7 @@ const example = path.join(consumer, "example");
 
 const run = consumerCommand("go", {
   cwd: consumer,
-  env: { ...process.env, GOWORK: "off" }
+  env: { ...process.env, CGO_ENABLED: "0", GOWORK: "off" }
 });
 
 cpSync(asset, consumer, { recursive: true });
