@@ -76,11 +76,9 @@ Skip duplicate checks when the operation rejects input as required.
 Prefer immutable bindings and minimal mutable state.
 Inline single-use bindings and logic when lint permits and effects, lifetimes, evaluation, and interfaces hold.
 
-### Keep design proportional
-
-Prefer existing interfaces, direct data flow, native commands, and built-in help.
+Read [structure and abstractions](references/structure.md) when assigning responsibilities or changing shared code.
+Prefer native commands and built-in help.
 Keep required targets explicit and focus on realistic cases.
-Revisit data and ownership before adding abstractions, dependencies, or fallbacks.
 
 ### Extract regex matches
 

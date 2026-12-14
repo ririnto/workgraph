@@ -10,9 +10,10 @@ Include carried notes and reviewer conditions when they affect the requested wor
 State action-specific approval requirements and authorized exceptions together.
 Distinguish outcome ownership from permission to change unrelated behavior.
 Keep authorized recovery available without weakening authority or safety boundaries.
-Revise or remove a superseded rule at its source instead of appending an opposite rule.
-Remove duplicate rules from the same loaded context.
-Repeat a required rule only when separate loading points must work independently.
+Assume readers reached a nested instruction through its parent and have read the ancestors.
+Write only the additional decisions, procedures, and exceptions that apply at that level.
+Remove explanations and reminders of inherited rules.
+For independent entry points, route readers to the rule's owner.
 
 ## Compose focused instructions
 
@@ -59,4 +60,3 @@ For model changes, test one behavioral adjustment at a time against the existing
 Compare task completion, scope adherence, and execution cost before adopting it.
 Check frontmatter and invocation policy against the target host and installed layout.
 Inspect actual hook contexts when injected instructions change.
-Development's verification rules govern execution evidence and unverified model adherence.

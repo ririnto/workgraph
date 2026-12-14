@@ -1,6 +1,5 @@
 # Code comments
 
-Follow the project's comment conventions.
 Use declaration documentation for contracts and context the code cannot express.
 Leave self-explanatory declarations uncommented, including exports used only within the project.
 Preserve required API and tool documentation, declaration attachment, directives, licenses, and safety invariants.

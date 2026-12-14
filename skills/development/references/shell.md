@@ -14,7 +14,6 @@ Preserve required exit status and meet functional requirements when changing con
 
 ## Inline variables
 
-Apply the [shared rule on single-use variables](../SKILL.md#shared-code-style) to shell assignments.
 Before inlining a command substitution, check evaluation order, exit status, and `errexit` behavior.
 A receiving command can mask a failure that a standalone assignment would return.
 Keep the assignment if inlining changes required behavior.

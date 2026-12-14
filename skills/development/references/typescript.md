@@ -50,7 +50,6 @@ Keep unknown-depth or unbounded traversal iterative.
 
 ## Declaration documentation
 
-Use [Development's shared comment guidance](../SKILL.md#documentation-and-comments) to decide whether a declaration needs prose.
 Follow documented project API and tooling requirements for TSDoc, including required tags and formatting.
 
 ## Body comments
@@ -84,7 +83,7 @@ function read(): string {
 
 ## Adopt a regexp result rule for JavaScript and TypeScript
 
-Use named fields in parser APIs and follow [Development's regex guidance](../SKILL.md#extract-regex-matches) when reading captures directly.
+Use named fields in parser APIs.
 When the project opts into checking remaining indexed access, install a compatible version of `eslint-plugin-regexp` as a development dependency.
 Oxlint [tests this package for compatibility](https://oxc.rs/docs/guide/usage/linter/js-plugins.html#known-supported-eslint-plugins).
 Verify the selected plugin version with the project's Node and Oxlint versions.
