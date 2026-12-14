@@ -12,7 +12,7 @@ export const marketplacePaths = {
 };
 
 const versionPattern =
-  /^(?<year>[1-9]\d{3})\.(?<month>\d{2})\.(?<day>\d{2})-(?<sequence>[1-9]\d*)$/u;
+  /^(?<year>[1-9]\d{3})\.(?<month>[1-9]\d?)\.(?<day>[1-9]\d?)-(?<sequence>[1-9]\d*)$/u;
 
 /**
  * @param version Proposed release version.
@@ -23,7 +23,7 @@ export const validateReleaseVersion = (version: unknown, host: string) => {
     typeof version === "string" ? versionPattern.exec(version) : null;
   if (!match?.groups) {
     throw new Error(
-      `${host} plugin version must use yyyy.MM.dd-seq with a positive, unpadded daily sequence.`
+      `${host} plugin version must use yyyy.M.d-seq with a positive daily sequence and no leading zeros.`
     );
   }
   const year = Number(match.groups.year);

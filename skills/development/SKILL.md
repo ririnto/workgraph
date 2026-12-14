@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 Start with the outcome the caller needs and the observation that would show it works.
 Trace the affected interface to its consumers.
+When several projects need the same change, implement and verify it in one project first.
+Then port the behavior and checks using each project's own toolchain.
 
 Before using or changing a feature, check the consumer's resolved version in its lockfile, dependency graph or tool output.
 Compare the official documentation and any relevant installed guidance with the [upstream implementation and tests](references/dependencies.md#upstream-sources) for that version, including failure paths.
@@ -33,6 +35,7 @@ Use the references for the files or decisions you change.
 | --- | --- |
 | JVM code or tests | [Java](references/java.md), [Kotlin and Kotest](references/kotlin.md), [persistence and JPA](references/persistence.md) |
 | JavaScript applications or UI | [JavaScript](references/javascript.md), [TypeScript](references/typescript.md), [React and Electron](references/react-electron.md) |
+| Plugin versions and date-based tags | [Calendar releases](references/dependencies.md#calendar-releases) |
 | Python, shell or tooling | [Dependency versions](references/dependencies.md), [Node.js tooling and advisories](references/nodejs.md), [Python and Poe](references/python.md), [shell and task commands](references/shell.md) |
 | Go or Rust | [Go](references/go.md), [Rust](references/rust.md) |
 | Documentation or agent instructions | [Markdown](references/markdown.md), [instruction design](references/instruction-design.md) |

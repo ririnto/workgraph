@@ -47,6 +47,12 @@ Fix confirmed defects on the same branch and explain any rejected or deferred fi
 Refresh checks and review where a changed head or base invalidates earlier evidence.
 Keep independent technical review distinct from required human approval.
 
+Fix deterministic failures at their source.
+If a failure was transient and the inputs remain valid, retry only the failed workflow or jobs when authorized.
+On GitHub, `gh run rerun RUN_ID --failed` also reruns dependent jobs.
+Before retrying a release, check publication receipts and other side effects.
+Do not resubmit if publication succeeded or the release process prohibits retries.
+
 Resolve acceptance blockers and satisfy repository checks, protections and approvals.
 Use the repository's normal merge path for the reviewed head when authorized.
 Consider a squash merge when the repository supports it and the commits form one logical change.

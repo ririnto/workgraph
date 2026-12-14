@@ -18,7 +18,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 try {
   const [version] = process.argv.slice(2);
   if (process.argv.length !== 3) {
-    throw new Error("Expected one plugin version: yyyy.MM.dd-seq.");
+    throw new Error("Expected one plugin version: yyyy.M.d-seq.");
   }
   validateReleaseVersion(version, "Workgraph");
   const root = realpathSync(fileURLToPath(new URL("../", import.meta.url)));

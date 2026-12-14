@@ -278,9 +278,15 @@ const copyPluginPackage = (
   return root;
 };
 
-await test("release sync updates only plugin versions and rejects invalid dates", async (t) => {
+await test("release sync preserves other fields and checks calendar and sequence order", async (t) => {
   const fixture = createGitFixture(t, "workgraph-release-");
   const root = copyPluginPackage(t, fixture.cwd);
+  const command = "release/sync-plugin-version.ts";
+  copyRepositoryFiles(root, [command]);
+  assertCommand(
+    await runNode([path.join(root, command), "2026.9.9-9"]),
+    "Synchronized 7 Workgraph versions.\n"
+  );
   execFileSync("git", ["add", "."], fixture);
   const base = execFileSync("git", ["write-tree"], fixture).trim();
   const checkRelease = async () =>
@@ -297,8 +303,6 @@ await test("release sync updates only plugin versions and rejects invalid dates"
     "",
     "Plugin version validation failed: Plugin source changes require a newer release version than the base.\n"
   );
-  const command = "release/sync-plugin-version.ts";
-  copyRepositoryFiles(root, [command]);
   const files = [
     ".codex-plugin/plugin.json",
     ".claude-plugin/plugin.json",
@@ -311,15 +315,20 @@ await test("release sync updates only plugin versions and rejects invalid dates"
   ].map((file) => path.join(root, file));
   const initial = files.map((file) => readFileSync(file, "utf-8"));
   assertCommand(
-    await runNode([path.join(root, command), "2026.02.30-1"]),
+    await runNode([path.join(root, command), "2026.2.30-1"]),
     "",
     "Workgraph plugin version must contain a valid date.\n"
+  );
+  assertCommand(
+    await runNode([path.join(root, command), "2026.12.01-1"]),
+    "",
+    "Workgraph plugin version must use yyyy.M.d-seq with a positive daily sequence and no leading zeros.\n"
   );
   assert.deepEqual(
     files.map((file) => readFileSync(file, "utf-8")),
     initial
   );
-  const version = "2096.12.10-2";
+  const version = "2026.9.9-10";
   assertCommand(
     await runNode([path.join(root, command), version]),
     "Synchronized 7 Workgraph versions.\n"
@@ -334,21 +343,25 @@ await test("release sync updates only plugin versions and rejects invalid dates"
     )
   );
   assertCommand(await checkRelease(), pluginPackageSuccess);
+  assertCommand(
+    await runNode([path.join(root, command), "2026.10.1-1"]),
+    "Synchronized 7 Workgraph versions.\n"
+  );
+  assertCommand(await checkRelease(), pluginPackageSuccess);
 });
 
 const validateAcrossHosts = (version: unknown, claude = version) => {
   validatePluginVersions(version, claude, version, version);
 };
 
-await test("release versions enforce padded calendar dates and unpadded daily sequences", () => {
+await test("release versions require real dates and positive sequences without leading zeros", () => {
   for (const version of [
-    "2026.11.27-1",
-    "2026.11.27-12",
-    "2024.02.29-99",
-    "2000.02.29-1",
-    "2026.12.31-99",
+    "2026.12.1-1",
+    "2026.1.12-12",
+    "2024.2.29-99",
+    "2000.2.29-1",
     "2026.12.31-100",
-    "2027.01.01-1"
+    "2027.1.1-1"
   ]) {
     assert.doesNotThrow(() => {
       validateAcrossHosts(version);
@@ -364,6 +377,9 @@ await test("release versions enforce padded calendar dates and unpadded daily se
         "2026.1030-5",
         "2026.1.01-1",
         "2026.01.1-1",
+        "2026.01.01-1",
+        "2026.0.1-1",
+        "2026.1.0-1",
         "2026.10.30-0",
         "2026.10.30-001",
         "2026.10.30-010",
@@ -374,17 +390,15 @@ await test("release versions enforce padded calendar dates and unpadded daily se
         null
       ],
       message:
-        "Codex plugin version must use yyyy.MM.dd-seq with a positive, unpadded daily sequence."
+        "Codex plugin version must use yyyy.M.d-seq with a positive daily sequence and no leading zeros."
     },
     {
       versions: [
-        "2026.02.29-1",
-        "2100.02.29-1",
-        "2026.04.31-1",
-        "2026.13.01-1",
-        "2026.00.01-1",
-        "2026.12.32-1",
-        "2026.01.00-1"
+        "2026.2.29-1",
+        "2100.2.29-1",
+        "2026.4.31-1",
+        "2026.13.1-1",
+        "2026.12.32-1"
       ],
       message: "Codex plugin version must contain a valid date."
     }
@@ -411,7 +425,7 @@ await test("release versions enforce padded calendar dates and unpadded daily se
     },
     {
       message:
-        "Claude plugin version must use yyyy.MM.dd-seq with a positive, unpadded daily sequence."
+        "Claude plugin version must use yyyy.M.d-seq with a positive daily sequence and no leading zeros."
     }
   );
 });
