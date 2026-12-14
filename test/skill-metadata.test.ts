@@ -285,6 +285,7 @@ await suite("skill metadata CLI", { concurrency: 2 }, async () => {
       `${policyFile}: policy file must be readable.`
     ]);
   });
+
   await test("skill metadata command validates internal links by their alias", async (t) => {
     const { root, run } = fixture(t);
     const bundled = "bundled/reference";
@@ -304,6 +305,7 @@ await suite("skill metadata CLI", { concurrency: 2 }, async () => {
     });
     await run([`${skillFile}: ${wrongName}`]);
   });
+
   await test(
     "skill metadata command rejects paths outside its plugin root",
     { concurrency: 2 },
@@ -339,6 +341,7 @@ await suite("skill metadata CLI", { concurrency: 2 }, async () => {
       );
     }
   );
+
   await test("skill metadata command rejects unreadable linked skill files", async (t) => {
     const { root, run } = fixture(t);
     writeFixtureFiles(root, { [policyFile]: policyBody });

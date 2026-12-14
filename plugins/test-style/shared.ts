@@ -110,11 +110,11 @@ const registration = (
     ) {
       return undefined;
     }
-    name = callee.property.name;
+    ({ name } = callee.property);
   } else {
     name = runnerImport(callee, context);
   }
-  return name && registrations.has(name) ? name : undefined;
+  return name !== undefined && registrations.has(name) ? name : undefined;
 };
 
 export const siblingGaps = (

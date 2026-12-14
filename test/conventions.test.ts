@@ -131,6 +131,7 @@ await suite("lint rule ownership", { concurrency: 2 }, async () => {
     });
     assertCommand(await runNode([script], { cwd }), "");
   });
+
   await test("lint ownership checks Markdownlint modules resolved by Node", async (t) => {
     const cwd = fixtureDirectory(t, "workgraph lint resolution ");
     const rules = "rule search/combined/rules.cjs";
@@ -153,6 +154,7 @@ await suite("lint rule ownership", { concurrency: 2 }, async () => {
     });
     assertCommand(await runNode([script], { cwd }), "");
   });
+
   await test("lint ownership checks plugins registered only in Oxlint overrides", async (t) => {
     const cwd = fixtureDirectory(t, "workgraph lint overrides ");
     const plugin = "plugins/combined.mjs";
@@ -192,6 +194,7 @@ await suite("lint rule ownership", { concurrency: 2 }, async () => {
     });
     assertCommand(await runNode([script], { cwd }), "");
   });
+
   await test("lint ownership classifies Oxlint plugin specifiers by their resolved file", async (t) => {
     const fixture = fixtureDirectory(t, "workgraph lint specifiers ");
     const cwd = path.join(fixture, "checkout");

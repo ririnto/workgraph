@@ -172,6 +172,7 @@ const runUltraciteFixture = async (directory: string, files: string[]) => {
     return {
       filename: entry.filename,
       code: entry.code,
+      labels: "labels" in entry ? entry.labels : undefined,
       message: entry.message
     };
   });
@@ -377,6 +378,13 @@ export const unjustified: string = 2;
           const blank = "test-style(no-blank-lines-in-functions)";
           const spacing = "test-style-spacing(sibling-test-spacing)";
           const rules = [blank, spacing];
+          assert.partialDeepStrictEqual(
+            result.diagnostics.find(
+              ({ filename, code }) =>
+                filename === "aliases.test.ts" && code === spacing
+            ),
+            { labels: [{ span: { line: 5, column: 3 } }] }
+          );
           for (const [file, expected] of [
             ["matching.test.mjs", rules],
             ["nonmatching.test.mjs", []],
