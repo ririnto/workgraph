@@ -172,7 +172,7 @@ Workgraph uses native host delegation.
 Superpowers' [v6.2.0 release](https://github.com/obra/superpowers/releases/tag/v6.2.0) introduced its revised [test-quality guidance](https://github.com/obra/superpowers/blob/main/skills/test-driven-development/writing-good-tests.md).
 Development now names the real failure a new test detects and requires independently derived expectations.
 Structural checks still verify explicit structural contracts without claiming host execution or model adherence.
-The [Development verification guidance](../skills/development/SKILL.md#verify-the-result) gives the criteria for adding a regression check.
+The [Development verification guidance](../skills/development/SKILL.md#check-the-result) gives the criteria for adding a regression check.
 
 The official public embed of the [supplied post](https://x.com/Im_IrushiK/status/2116182482152460479) exposes a truncated excerpt reporting 6,000 product lines and 115,000 test lines.
 Those figures are the author's report, not an independently inspected repository or evidence about every task performed by that model.
@@ -637,7 +637,7 @@ The examples and reported business metrics describe the speaker's environment.
 | --- | --- | --- | --- |
 | 01:32–02:41 | Make correct behavior the default through API design, types, and module ownership. | [Development automation](../skills/development/SKILL.md#use-the-projects-tools) | Shared interfaces prevent callers from reaching invalid states and retain only required effects. |
 | 02:09–03:21 | Prefer compiler, lint, and deterministic tests for corrections they can express. | [Lint rule guidance](../skills/development/references/lint.md) | Local and CI commands report invalid syntax or behavior reproducibly. |
-| 02:09–02:41 | Use runtime and formal checks for properties and product intent, with prose for judgment. | [Development verification](../skills/development/SKILL.md#verify-the-result) and [instruction design](../skills/development/references/instruction-design.md) | Check actual transitions and effects, with human judgment for scope and meaning. |
+| 02:09–02:41 | Use runtime and formal checks for properties and product intent, with prose for judgment. | [Development verification](../skills/development/SKILL.md#check-the-result) and [instruction design](../skills/development/references/instruction-design.md) | Check actual transitions and effects, with human judgment for scope and meaning. |
 | 03:21–04:39, 08:54, 14:55–15:27 | Prevent new workarounds, migrate callers, and remove old patterns. | [Lint rule guidance](../skills/development/references/lint.md) and [refactoring](../skills/development/playbooks/refactoring.md) | Remove examples agents could copy after preserving required behavior and resources through the replacement. |
 | 04:39–06:01 | Restrict product `useEffect` access and give synchronization an owner. | [React effects](../skills/development/references/react-electron.md#react-effects) and `eslint/no-restricted-imports` | Avoid effects for derivation and user actions, preserve subscription and cleanup behavior in the integration. |
 | 06:01–06:32 | Separate Electron main and renderer code in the directory and dependency graph. | [Electron process imports](../skills/development/references/react-electron.md#electron-process-imports) and the dependency-cruiser rules | Block resolved cross-process paths that can bring blocking work into the renderer. |

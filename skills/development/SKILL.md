@@ -59,12 +59,14 @@ Follow the [comment guidance](references/code-comments.md) when moving, adding o
 ## Use the project's tools
 
 Start with the repository's Taskfile targets when available, or the ecosystem's native commands.
-Prefer `check` for a project's verification command and use the same entry point locally and in CI.
+Prefer `check` over `verify` or `validate` when naming project-controlled commands, scripts, tasks and related identifiers.
+Update all callers when renaming an entry point and use the same command locally and in CI.
+Preserve tool-defined names and terms that describe domain validation.
 For logic the tools cannot express, prefer the project's primary language, existing libraries, build system and test runner.
 Use `compose.yaml` for Docker Compose.
 For [lint rules and failing checks](references/lint.md), put mechanical rules in the existing configuration and leave judgment to review.
 
-## Verify the result
+## Check the result
 
 Exercise the changed behavior through the narrowest public interface that can show it.
 Keep tests and stories in the framework's standard locations and use its runner and assertions.
