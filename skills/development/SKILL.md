@@ -31,6 +31,8 @@ Report material behavior changes and remaining uncertainty.
 
 Identify contracts, consumers, exclusions, and acceptance evidence.
 If the project has neither Maven nor npm publishing configured, assume no external projects depend on it.
+Base migrations on production state.
+Skip migrations for undeployed intermediate revisions.
 Read [instruction design](references/instruction-design.md) for agent instructions.
 Use source evidence to choose the smallest safe change and keep required checks.
 
