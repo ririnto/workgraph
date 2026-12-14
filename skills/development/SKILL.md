@@ -11,6 +11,7 @@ For a source, build, or tool change, read the matching playbooks and language re
 Read [Node.js](references/nodejs.md) for lint or dependency advisories.
 Read [control flow](references/control-flow.md) for new or changed loops.
 Read [Kotest guidance](references/kotlin.md#kotest) for Kotlin specs or assertions.
+Read [persistence](references/persistence.md) for database tests or JPA code.
 
 ## Side-effect boundaries
 
