@@ -32,7 +32,7 @@ The upstream Apache-2.0 license is retained in `LICENSES/sinon-harness.txt`.
 | Table separators | Workgraph preserves exact diagnostics and fixes for authored tables while matching Sinon's generated-document and license exemptions. |
 | Relative skill links | Workgraph skips ordinary blockquotes, preserves bundled links and alerts for distributed instructions, and exempts only source-linked quotations, while Sinon masks quotations by syntax and rejects all relative destinations. |
 | TSDoc | Workgraph retains wider export and member checks, including class expressions that directly initialize exported identifier bindings and parenthesized default-export class expressions. |
-| Spacing | Workgraph recognizes named `node:test` imports and `suite` registrations, while Sinon recognizes Vitest, Jest, and Bun imports with different modifiers because each rule serves its repository's test framework. |
+| Spacing | Workgraph checks direct and awaited registrations from named, default and namespace `node:test` imports, while Sinon supports Vitest, Jest and Bun with their own modifiers. |
 | Effective scope | Workgraph applies the common Markdown profile across its tracked Markdown and keeps the bundled skill and link checks. |
 | | Sinon limits two rules in its root and uses both without that path limit in its materialized pnpm profile. |
 

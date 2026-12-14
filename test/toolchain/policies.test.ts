@@ -109,6 +109,7 @@ await suite("toolchain policies", { concurrency: 2 }, async () => {
     ]);
     assert.equal(readFileSync(file, "utf-8"), source);
   });
+
   await test("Go workspace policy requires tracked modules and ignores fixture modules", async (t) => {
     const fixture = createTrackedFixture(t, {
       "go.mod": "module example.invalid/root\n\ngo 1.24\n",

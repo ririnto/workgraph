@@ -15,10 +15,15 @@ Verify that a failing check fails the aggregate.
 ## Tooling
 
 For authorized Node.js lint automation with Ultracite, prefer supported built-in Oxlint rules and Oxfmt formatting.
-Invoke Oxlint and Oxfmt through Ultracite.
+Run Oxlint and Oxfmt only through the project's pinned `ultracite check` or `ultracite fix`, including in tests, generated files and CI.
 Preserve Ultracite defaults and existing ignore patterns when creating or explicitly changing configuration.
 Preserve mandatory project extensions rather than replacing them with a minimal preset.
 Check installed versions before adding custom rules or assuming a formatter can enforce a requirement.
+
+Use `Context` and `ESTree` from `@oxlint/plugins` with Oxlint's native visitors and scopes.
+Do not reparse the file inside a rule.
+For standalone parsing of JavaScript and TypeScript, use `oxc-parser` and check `errors` before using the result.
+Remove unused or redundant direct dependencies after checking callers, configuration imports, lint and formatting backends, and type-aware providers.
 
 ## Dependency security
 

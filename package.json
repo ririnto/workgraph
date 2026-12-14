@@ -5,8 +5,8 @@
   "scripts": {
     "check": "run-p check:*",
     "check:test": "run-p check:test:*",
-    "check:test:core": "node --test \"test/*.test.{mjs,ts}\" \"test/!(toolchain)/**/*.test.{mjs,ts}\"",
-    "check:test:toolchain": "node --test \"test/toolchain/**/*.test.{mjs,ts}\"",
+    "check:test:core": "node --test \"test/*.test.ts\" \"test/!(toolchain)/**/*.test.ts\"",
+    "check:test:toolchain": "node --test \"test/toolchain/**/*.test.ts\"",
     "check:test:node-consumer": "node test/consumer/node.ts",
     "check:issue-forms": "node test/validation/issue-forms.ts",
     "check:catalog": "node test/validation/check-catalog-versions.ts",

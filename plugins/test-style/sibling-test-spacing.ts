@@ -6,13 +6,15 @@ const siblingTestSpacingRule = {
   create(context: Context) {
     const inspect = (node: ESTree.Node): void => {
       for (const gap of siblingGaps(node, context)) {
+        const text = context.sourceCode.text.slice(gap.start, gap.end);
         if (
-          /^\s*$/u.test(context.sourceCode.text.slice(gap.start, gap.end)) &&
-          context.sourceCode.text
-            .slice(gap.start, gap.end)
-            .split(/\r\n|[\n\r\u2028\u2029]/u).length !== 3
+          /^\s*$/u.test(text) &&
+          text.split(/\r\n|[\n\r\u2028\u2029]/u).length !== 3
         ) {
-          context.report({ messageId: "siblingSpacing", node });
+          context.report({
+            loc: context.sourceCode.getLocFromIndex(gap.end),
+            messageId: "siblingSpacing"
+          });
         }
       }
     };

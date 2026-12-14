@@ -36,4 +36,5 @@ Open the original sources and follow relevant links in the documentation indexes
 | Kotest | Available Kotest guidance and the [official documentation](https://kotest.io/docs/) | `~/Projects/github.com/kotest/kotest` |
 | `Taskfile.yaml` | [Task documentation index](https://taskfile.dev/llms.txt) | `~/Projects/github.com/go-task/task` |
 | Ultracite | [Ultracite documentation index](https://www.ultracite.ai/llms.txt) | `~/Projects/github.com/haydenbleasel/ultracite` |
+| Oxc | [Oxc documentation index](https://oxc.rs/llms.txt) | `~/Projects/github.com/oxc-project/oxc` |
 | Poe the Poet | [Official Poe documentation](https://poethepoet.natn.io/) | `~/Projects/github.com/nat-n/poethepoet` |
