@@ -33,7 +33,6 @@ Use iterative traversal or an explicit work list when input depth can exceed the
 
 ## Declaration documentation
 
-Use [Development's shared comment guidance](../SKILL.md#documentation-and-comments) to decide whether a declaration needs prose.
 Preserve type information carried by JSDoc, including information consumed by TypeScript checkJs.
 Follow documented project API and tooling requirements for JSDoc, including required tags and formatting.
 Describe constraints and behavior that public API callers need to know.

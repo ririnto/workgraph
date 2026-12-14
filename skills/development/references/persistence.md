@@ -12,7 +12,21 @@ If cleanup is necessary, remove only the rows the test created.
 
 For JPA entities, prefer the project's `JpaRepository` over `JdbcTemplate`, `JdbcClient`, or direct SQL in production and tests.
 Use the same preference for fixtures, assertions, and cleanup.
+Keep direct `EntityManager` access out of application code and tests when a repository query, projection, or lock expresses the operation.
+In production, isolate unavoidable direct access in a custom repository implementation and document the database behavior it preserves.
 Keep direct SQL when the SQL itself is under test or when repository operations cannot preserve the required database behavior, such as an atomic claim with row locking.
+
+## Create and change entities
+
+Use the entity's constructor or factory to create a valid instance.
+Apply business changes through the method that enforces the rule.
+For example, call `order.cancel()` when cancellation must reject shipped orders.
+Assign simple values directly when the entity allows it and no rule or side effect is bypassed.
+
+Use the same creation and change paths in tests.
+Keep persistence and transaction handling outside the entity.
+Avoid reflection, test-only setters, and bulk updates that skip the behavior under test.
+If a test needs an invalid or legacy row that the domain cannot create, isolate that setup in the persistence test and explain why.
 
 ## Spring Boot database tests
 
@@ -39,19 +53,23 @@ A coroutine can resume on another thread after suspension even when tests run se
 Use `save` for ordinary setup.
 Use [`saveAndFlush`](https://docs.spring.io/spring-data/jpa/docs/current/api/org/springframework/data/jpa/repository/JpaRepository.html) when the assertion needs pending SQL to run immediately, for example to check a database constraint.
 Flushing does not commit the enclosing transaction.
-Clear the persistence context before a read that must reach the database instead of returning the managed instance.
+
+A lookup by ID may return the same managed object.
+To verify stored values, use an existing projection or a [query by example](https://docs.spring.io/spring-data/jpa/reference/repositories/query-by-example.html) with independently supplied expectations.
+Check which fields the example matches, including non-null defaults.
+Avoid routine [`EntityManager.clear()`](https://jakarta.ee/specifications/persistence/3.2/apidocs/jakarta.persistence/jakarta/persistence/EntityManager.html#clear()) calls.
+They detach every managed entity and discard unflushed changes.
+Use direct access in a persistence test only when the persistence context itself is under test, such as reloading a flushed graph after detachment.
 
 ```kotlin
 @DataJpaTest
 @ApplyExtension(SpringExtension::class)
 open class OrderRepositorySpec(
     private val orders: OrderRepository,
-    private val entityManager: EntityManager,
 ) : FunSpec({
     test("persists the order reference") {
         val order = orders.saveAndFlush(Order(reference = "A17"))
-        entityManager.clear()
-        orders.findById(order.id).orElseThrow().reference shouldBe "A17"
+        orders.exists(Example.of(Order(id = order.id, reference = "A17"))).shouldBeTrue()
     }
 })
 ```
