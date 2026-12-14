@@ -53,7 +53,7 @@ Follow the [comment guidance](references/code-comments.md) when moving, adding o
 
 Start with the repository's Taskfile targets when available, or the ecosystem's native commands.
 Prefer `check` for a project's verification command and use the same entry point locally and in CI.
-Keep project-specific scripts for behavior the tools cannot express.
+For logic the tools cannot express, prefer the project's primary language, existing libraries, build system and test runner.
 Use `compose.yaml` for Docker Compose.
 For [lint rules and failing checks](references/lint.md), put mechanical rules in the existing configuration and leave judgment to review.
 
