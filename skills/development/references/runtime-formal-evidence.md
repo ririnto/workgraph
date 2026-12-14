@@ -2,48 +2,28 @@
 
 ## Runtime verification
 
-Start from the user's entry point and identify the action and observable result.
-Keep a feature map when repeated tests need shared vocabulary.
-For each user-visible feature, record its access path, required state, and observable outcome.
-Update affected entries when behavior changes.
-
-Use the project's reusable driver or CLI to exercise the running feature.
-For Chrome-based applications, use the Chrome DevTools Protocol or an existing browser driver to inspect state, console output, network activity, or performance as the case requires.
-Use Playwright for browser actions and traces when the project needs a reusable driver.
-Reuse testable driver operations across runs.
-Keep repeatable setup, commands, and results beside the evidence used in review.
-Choose screenshots or recordings for visible behavior and traces for timing, event order, and diagnostics.
-
-Compare the rendered result at its intended size against the supplied reference or project design.
-Refine the result when the comparison reveals a mismatch within scope.
-Exercise affected interactions on the target surface and check their visible results.
-Keep traces or screenshots when needed for review.
+Reproduce the user's action on the intended build with the project's driver or CLI.
+When several cases share a feature, record its access path, required state and observable result once.
+For visual changes, compare the rendered result at its intended size with the reference and exercise the affected interactions.
+Keep screenshots or recordings for visible results and traces for event order, timing or diagnostics.
 
 ## Invariants and generated actions
 
-Use TLA+ with a model checker such as TLC for flows whose correctness depends on state transitions or interleavings.
-Record the modeled actors, actions, bounds, invariants, checked properties, and any counterexample.
-Use Lean when an algorithm has a precise statement worth proving.
-Record the theorem, assumptions, and proof check.
-Tie models and proofs to the behavior exercised at the running interface.
+Choose a method that can expose the remaining risk.
 
-Use a statechart when reviewers need to inspect user-visible states, transitions, guards, and failure paths.
-Use a statechart renderer when available to render user-visible transitions from a TLA+ model.
-Check the diagram against the model, TLC results, and the observed flow.
-Review the statechart alongside recordings or screenshots when both kinds of evidence answer the acceptance criteria.
+| Question | Method | Evidence |
+| --- | --- | --- |
+| Can concurrent operations violate an invariant? | Model the actors and transitions in TLA+ and run TLC. | Bounds, checked properties and any counterexample. |
+| Does an algorithm satisfy a precise statement? | Check a Lean proof. | Theorem, assumptions and proof result. |
+| Which states can a user reach? | Compare a statechart with the model and the running flow. | States, guards, transitions and observed failures. |
+| Can generated actions violate a UI property? | Run a property-based driver against an isolated instance. | Initial state, actions, property and a replayable failure trace. |
 
-Use Bombadil for authorized property-based testing of web or terminal UIs.
-Define meaningful properties, give the driver actions that exercise the relevant states, and check them against the intended build.
-Keep the specification, initial conditions, run arguments, and failure trace needed to replay a violation.
-For browser traces, use Bombadil's `browser test --reproduce` with the original settings and record any divergence.
-Record the explored scope and keep deterministic regressions for confirmed failures.
+Tie each result to the behavior exercised at the running interface.
+For Bombadil browser failures, use `browser test --reproduce` with the original settings and record any divergence.
+Keep a deterministic regression for a confirmed failure when it adds coverage.
 
 ## Release-triggered verification
 
-Before broadening automation, establish that the inner development loop can prevent recurring faults and reproduce behavioral failures.
-When release-triggered testing is authorized, use the existing host or CI event for the release and pass the immutable build identifier to runtime checks.
-Run authorized exploration against an isolated instance and keep the reports with the checked build.
-Route confirmed failures to owned follow-up work with a reproduction and regression evidence.
-Open fix requests only within publication authority.
-Apply [Main's outcome rules](../../main-agent-contract/SKILL.md#coordinate-outcomes) and [Delivery's integration gates](../../delivery/SKILL.md#establish-merge-authority) before enabling unattended fixes or integration.
-Verify the resulting target state through the release or repository's normal interface.
+For authorized release testing, pass the immutable build identifier from the existing release event to the runtime checks.
+Keep the results with that build and reproduce failures before opening a fix.
+Treat unattended changes, publication and deployment as separate actions within the release's actual permissions.

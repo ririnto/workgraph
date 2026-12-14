@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "workgraph",
-  "description": "Coordinate an engineering task with main-agent-contract or select a development skill directly.",
+  "description": "Choose a skill for software development, repository delivery, memory maintenance, or Codex cleanup.",
   "owner": {
     "name": "ririnto"
   },
@@ -9,13 +9,13 @@
     {
       "name": "workgraph",
       "source": "./",
-      "description": "Coordinate an engineering task with main-agent-contract or select a development skill directly.",
+      "description": "Choose a skill for software development, repository delivery, memory maintenance, or Codex cleanup.",
       "category": "development",
       "author": {
         "name": "ririnto"
       },
       "license": "MIT",
-      "version": "2026.12.14-5"
+      "version": "2026.12.14-6"
     }
   ]
 }

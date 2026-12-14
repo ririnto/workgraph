@@ -37,9 +37,7 @@ The metadata gate uses the existing YAML parser without adding a runtime depende
 It checks required fields, documented optional types, directory identity, character limits, and invocation policy.
 The standard's 500-line body guidance remains a recommendation rather than a rejection threshold.
 
-The direct source-correction case explicitly selects Main without naming Development.
-Its trace grader checks that Main loads Development and fixes the supplied Python helper directly, even though the request mentions a GitHub Actions workflow.
-A smoke case runs once by default, and repeated comparisons report individual outcomes.
+The `development-direct` and `delivery-handoff` cases exercise explicit skill selection and task outcomes.
 Package checks, context measurements, native activation, and model outcomes remain separate evidence.
 
 ### Codex marketplace resolution and updates
@@ -68,7 +66,7 @@ That [refresh path](https://github.com/openai/codex/blob/main/codex-rs/core-plug
 Codex CLI `0.166.0` exposes no separate local refresh command that preserves disabled state.
 Its [plugin browser](https://github.com/openai/codex/blob/main/codex-rs/tui/src/app/background_requests.rs) lists plugins without requesting that refresh.
 Its [JSON listing](https://github.com/openai/codex/blob/main/codex-rs/cli/src/plugin_cmd.rs) reports the installed version and enabled state for readback.
-The [Codex adapter](harness/codex.md#update) and [Delivery update reference](../skills/delivery/references/plugin-updates.md#codex) apply these distinctions.
+The [Codex adapter](harness/codex.md#update) and [Delivery update reference](../skills/delivery/references/plugin-updates.md#marketplace-installations) apply these distinctions.
 
 ### Codex native hook discovery and trust
 
@@ -174,7 +172,7 @@ Workgraph uses native host delegation.
 Superpowers' [v6.2.0 release](https://github.com/obra/superpowers/releases/tag/v6.2.0) introduced its revised [test-quality guidance](https://github.com/obra/superpowers/blob/main/skills/test-driven-development/writing-good-tests.md).
 Development now names the real failure a new test detects and requires independently derived expectations.
 Structural checks still verify explicit structural contracts without claiming host execution or model adherence.
-The [Development verification guidance](../skills/development/SKILL.md#verification) gives the criteria for adding a regression check.
+The [Development verification guidance](../skills/development/SKILL.md#verify-the-result) gives the criteria for adding a regression check.
 
 The official public embed of the [supplied post](https://x.com/Im_IrushiK/status/2116182482152460479) exposes a truncated excerpt reporting 6,000 product lines and 115,000 test lines.
 Those figures are the author's report, not an independently inspected repository or evidence about every task performed by that model.
@@ -184,7 +182,7 @@ It stops optional verification growth after required gates and changed risks hav
 The former test-design case illustrated a passing change for which extra helper tests added no coverage.
 
 Workgraph applies that guidance to its own checks.
-The package gate checks the Main entry and reference containment while the metadata validator checks YAML and invocation policy.
+The package gate checks skill entries and reference containment while the metadata validator checks YAML and invocation policy.
 The new byte-boundary regression detects native content loss that those existing checks did not cover.
 
 The i-have-adhd [evaluation report](https://github.com/ayghri/i-have-adhd/blob/main/evals/RESULTS.md) records an August 2 run using Claude Code 2.1.220 and `claude-opus-4-8`, with three trials per case.
@@ -212,7 +210,7 @@ The removed Writing skill applied those lessons to agent-facing contracts and in
 Authors audit actual loading points, replace conflicting consumers, and evaluate decision boundaries instead of testing exact prose.
 The user's approved scope determines Git delivery authority, while host permissions and server protections remain unchanged.
 A guide's sample approval prompt does not require renewed approval for operations already authorized by the user.
-The [Delivery skill](../skills/delivery/SKILL.md#confirm-repository-access) owns operation-specific repository access checks.
+The [Delivery skill](../skills/delivery/references/pull-requests.md#establish-the-destination) owns operation-specific repository access checks.
 
 The maintainer requested recommended procedures that permit explicit supported alternatives, without arbitrary activity windows or archive-status exclusions.
 Role and task instructions now distinguish those defaults from actual permission, security, acceptance, and conflicting-write boundaries.
@@ -245,10 +243,10 @@ It recommends a clear task, relevant context, roles, restrictions, and an explic
 | --- | --- |
 | State the task, context, constraints, output, and completion criteria explicitly. | Development instruction design requires these elements in agent-facing task contracts. |
 | Audit loaded instruction sources for conflicts and ambiguity. | Development instruction design audits loading points and replaces conflicting consumers. |
-| Use concise and explicit output expectations. | Development owns agent-facing contracts, not general source formatting. |
-| Scale checks to the change and keep initiative within scope. | Development and Main route checks and authority. |
-| Keep rules short and aligned with real tool schemas. | Main and its host references match native loading formats and tool contracts. |
-| Use examples where they clarify a decision boundary. | Development instruction design uses contrasting examples for decision boundaries. |
+| Use concise and explicit output expectations. | Development distinguishes task guidance from host mechanics. |
+| Scale checks to the change and keep initiative within scope. | Development scales verification to the change. |
+| Keep rules short and aligned with real tool schemas. | Skills defer host mechanics to the active tool descriptions. |
+| Use examples where they clarify a decision boundary. | Development instruction design calls for portable examples. |
 | Avoid accumulating emphasis and repeated directives. | Development instruction design removes repeated rules while preserving requirements. |
 
 Workgraph does not adopt the guides' voice-only output, confirm-before-mutation examples, fixed heading or second-person format rules, audio and API parameters, model defaults, or realtime preambles.
@@ -261,7 +259,7 @@ The guides document different models and products, so their lessons remain unver
 The [GPT-6.2 API guide](https://developers.openai.com/api/docs/guides/latest-model) connects autonomous completion to explicit scope, reversible assumptions, verification, and a handback the reader can use on its own.
 The [Codex prompting guide](https://learn.chatgpt.com/guides/prompting-gpt-6-2-astra) relates effort to investigation depth and parallelism to independent questions.
 For visual work it recommends reviewing the result at its intended size and exercising its interactions.
-Workgraph applies these choices in Main, the Codex Main reference, and Development's verification guidance.
+Development's verification guidance applies these choices to engineering work.
 The plugin supplies instructions to its host, which owns the model and API settings.
 
 [Using GPT-6 Astra](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra.md) recommends action within the user's scope.
@@ -280,7 +278,6 @@ These recommendations guide instruction design without changing model or API con
 The fetched [GPT-6.1 Sol model page](https://developers.openai.com/api/docs/models/gpt-6.1-sol.md) lists `low`, `medium`, `high`, `xhigh`, and `max` effort settings, with `medium` as the default.
 It does not support `none` or `minimal` effort.
 We confirm supported settings from the model page.
-The [Main contract](../skills/main-agent-contract/SKILL.md#models) honors user settings and selects supported controls by workload.
 Consumer sessions do not need model comparisons or benchmark evaluations.
 Maintainers can use model-specific benchmark and workload evidence for scoped evaluations.
 Instruction text does not configure the host or establish model adherence.
@@ -294,13 +291,9 @@ The OpenAI [Build skills guide](https://learn.chatgpt.com/docs/build-skills.md) 
 The guide does not choose host tools for Workgraph tasks.
 The [Codex subagent guide](https://learn.chatgpt.com/docs/agent-configuration/subagents.md) recommends stating whether to wait for agents and what output to return.
 It does not set a minimum timeout or guarantee a native wait tool.
-Use suitable native host tools and name any authorized fallback's capability gap.
-Main leaves native waiting and completion mechanics to the host.
+Workgraph leaves native waiting and completion mechanics to the host.
 
-Workgraph keeps maintenance rules in `AGENTS.md` and runtime behavior in `skills/`.
-Main reads the reference for the active host.
-Main loads the separate Delivery skill for repository changes or delivery.
-The Main contract sets no fixed agent count.
+Workgraph keeps maintenance rules in `AGENTS.md` and task guidance in `skills/`.
 Checks can reuse valid evidence instead of restarting a fixed process after each change.
 
 ### Claude model guidance
@@ -310,14 +303,14 @@ It recommends revisiting inherited approval rules, ownership wording, delegation
 Its examples distinguish recoverable tool failures from deliberate restrictions and place authorized exceptions inside the rule they qualify.
 The guide also reports unsolicited behavior changes after broad code-ownership prompts, even with a separate scope limit.
 
-Development’s [instruction-design reference](../skills/development/references/instruction-design.md) covers carried reviewer conditions, action-specific approval exceptions, and the distinction between outcome ownership and change authority.
+Development’s [instruction-design reference](../skills/development/references/instruction-design.md) keeps conditions and exceptions beside the decisions they affect.
 The OpenAI skill guidance also informed its comparison of neighboring activation descriptions for conflicting or overly broad triggers.
-Main retains completion, recovery, and assignment ownership, while Development retains proportional verification.
+Development retains proportional verification.
 These procedures need no duplicate model-specific reminders.
 
 Anthropic discusses reducing excessive delegation, while OpenAI discusses encouraging useful parallel delegation.
 Both recommendations depend on observed behavior in the selected host and workload.
-Workgraph keeps its task-based dispatch criteria and tests behavioral adjustments separately before adopting them.
+Behavioral adjustments require evaluation on the chosen task and host.
 The review does not adopt broad ownership claims, fixed effort settings, or sentence-length limits as universal instructions.
 Progress-display settings and preserved-thinking API requirements remain host concerns.
 Source validation does not establish that these instruction changes improve model behavior.
@@ -326,11 +319,10 @@ Source validation does not establish that these instruction changes improve mode
 We reviewed a supplied copy and fetched the official guide's effort and completion sections.
 For unattended work, it recommends explicit completion conditions and continued execution instead of stopping after a progress report.
 Pending background work remains unfinished until its results arrive.
-These recommendations support Workgraph's completion and native-callback instructions without requiring a polling loop or repeated continuation requests.
+These recommendations distinguish unfinished background work from a completed outcome.
 
 The guide recommends removing unnecessary thinking instructions and measuring the effects of older prompt workarounds.
 Workgraph keeps actionable scope, authority, and evidence requirements rather than prescribing reasoning steps.
-Main's procedures remain inline, while host-specific orchestration loads only for the active environment.
 We have not measured these prompt choices in Workgraph on the selected models.
 
 We fetched the official [Claude Fable 5.1](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1.md) and [Claude Sonnet 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5.md) prompting guides.
@@ -355,7 +347,7 @@ Its skills use the host's existing completion lifecycle.
 The following tier and effort starting points combine workload evidence with design judgments.
 They depend on host support and assignment settings.
 The `terra` tier names a model family, not a native Codex model ID.
-The active host's tool descriptions and the [Codex reference](../skills/main-agent-contract/references/codex.md) supply model and effort controls.
+The active host's tool descriptions supply model and effort controls.
 [OpenAI reports](https://openai.com/index/introducing-gpt-6-1-terra/) GPT-6.1 Terra results on Terminal-Bench 4.0 at maximum effort.
 That provider-reported result does not establish Workgraph performance or validate the medium or high starting points below.
 
@@ -452,8 +444,7 @@ Commands, tool calls, edits, and messages are items within that turn.
 The [V2 control descriptions](https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/handlers/multi_agents_spec.rs) distinguish a follow-up assignment, a message without a new turn, and waiting for an update.
 These interfaces do not establish a recommended numeric worker quota or unlimited execution.
 
-The current [Codex reference](../skills/main-agent-contract/references/codex.md) leaves these version-dependent mechanics to the active tool schema.
-It retains the requirement to carry earlier decisions and corrections into a brief when a fresh-context worker needs them for acceptance.
+The active tool schema defines these version-dependent mechanics.
 
 ### Skill structure
 
@@ -461,24 +452,19 @@ We reviewed the official [Claude Code skills documentation](https://code.claude.
 Claude uses descriptions to select skills and supports user-only invocation through frontmatter.
 The Agent Skills guidance recommends clear activation conditions, focused bodies, and conditional references.
 The specification recommends fewer than 500 lines per body and one level of references.
-Main links to the reference for the active host.
-Delivery remains conditional, with its route in Main.
-Main routes instruction design and source work to bundled task skills.
-Those skills retain their own procedures and conditional language references.
+Each skill is selected directly and retains its own procedures and conditional references.
 Consumer references remain inside their owning plugin so installation and activation do not depend on another plugin.
 Agents resolve links relative to the selected skill.
 All skills remain user-invocable and block model invocation, following the Agent Skills invocation boundary.
-Each frontmatter sets `disable-model-invocation: true`, and skills and references link the bundled `SKILL.md` files that models read directly.
+Each frontmatter sets `disable-model-invocation: true`.
 Claude defaults `user-invocable` to `true`, so Workgraph omits that redundant frontmatter field.
 Their bodies define role and scope boundaries independently of invocation metadata.
 Claude's installed Skill loader strips YAML, preserves trailing body whitespace, and prepends a base-directory line.
 Its Read tool normalizes file text and adds tab-separated line numbers, including a final empty line.
 Codex's [versioned skill renderer](https://github.com/openai/codex/blob/rust-v0.157.1/codex-rs/ext/skills/src/fragments.rs) wraps the complete file with its name and path.
-Main inspects failures and partial effects before reasonable authorized retries or alternative supported forms.
-Main preserves security controls and reports each attempt honestly rather than applying a blanket no-retry rule.
 We need behavioral evaluation to measure activation or model adherence for these structure choices.
 
-Workgraph keeps a stable Main mode entry, focused development playbooks, and host-specific user adapters.
+Workgraph keeps focused direct skills, development playbooks, and host-specific installation guides.
 The README leads users to installation and invocation guidance rather than repeating role procedures.
 User adapters separate host setup from role policy, while Workgraph retains its contracts and evidence rules.
 The official skills and prompting documents above support the adapter and contract separation.
@@ -494,8 +480,8 @@ The installed Claude binary supplied tool descriptions and prompt fragments, not
 | --- | --- | --- |
 | Native collaboration, model controls, and worktree tools. | Claude ships Agent, lifecycle, and worktree descriptions, while Codex renders its native collaboration schema, context controls, and model choices. | Follow the available tool descriptions rather than restating tool names, settings, or call sequences. |
 | Waiting and notifications. | Claude ships callback guidance that can allow an empty reply, and Codex's rendered agent wait covers a mailbox rather than a specific agent. | Remove mandatory short replies and per-target wait rules, and accept results only on evidence. |
-| Reversible assumptions and independent authorized progress. | Codex's rendered instructions specify both while preserving approval boundaries. | Keep the complementary guidance in Main's Claude reference. |
-| Peer requests do not confer user authority. | Claude ships peer-message guidance distinguishing user consent from other agents' requests. | Keep the complementary guidance in Main's Codex reference. |
+| Reversible assumptions and independent authorized progress. | Codex's rendered instructions specify both while preserving approval boundaries. | Defer these mechanics to the host. |
+| Peer requests do not confer user authority. | Claude ships peer-message guidance distinguishing user consent from other agents' requests. | Defer these mechanics to the host. |
 
 The earlier comparison used Claude Code 2.1.287 and a local Codex checkout.
 It also identified the Claude Write tool's pre-read requirement and fuller delegation descriptions in older Codex tool variants.
@@ -503,14 +489,7 @@ It also identified the Claude Write tool's pre-read requirement and fuller deleg
 Model, mode, surface, managed configuration, and remote catalogs can change which instructions and tools a session receives.
 The comparison establishes overlap in the observed sources, not universal deployment or model adherence.
 
-The skills retain role ownership while honoring user communication and model-selection requirements.
-Runtime references resolve supported models and effort settings through the active host.
 Research records retain the measured releases so benchmark results keep their original meaning.
-They retain dependency routing, one writer per resource, delegated Git grants, publication privacy, and the shared-history restriction.
-They also retain independent review, blocker criteria, registered deferrals, evidence freshness, and cleanup ownership.
-Codex's [fork loader](https://github.com/openai/codex/blob/main/codex-rs/core/src/agent/control/spawn.rs) can retain Main's instructions from parent history.
-References provide their own details without explaining upper-level instructions.
-Benchmark tables, prices, and workload anecdotes remain in maintainer research.
 
 ### Repository context studies
 
@@ -541,9 +520,8 @@ The work motivates attention to context selection, but it does not measure curre
 It describes separating detailed subagent work from the lead agent's synthesis.
 This is product engineering guidance rather than a controlled evaluation of Workgraph.
 
-We apply focused context selection through the [role and audience boundaries](design.md#separate-the-audiences).
+We apply focused context selection through the [role and audience boundaries](design.md#start-from-the-requested-outcome).
 Research and maintenance details stay outside consumer context.
-A dispatch must include missing constraints when the receiver's context is unknown.
 
 ## Graph engineering
 
@@ -603,7 +581,6 @@ We reviewed the abstract and retain its benchmark scope.
 [Agentless](https://arxiv.org/abs/2407.01489) uses localization, repair, and validation without an open-ended agent loop.
 Its abstract reports competitive results on SWE-bench Lite for the models and baseline systems tested at the time.
 The paper motivates a simple baseline, not a universal three-stage process.
-The Main contract delegates when parallel work, specialization, or independent assessment helps, without fixing a reviewer or worker count.
 
 [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system) describes scoped research delegation and compressed results.
 The authors discuss coordination cost and warn that coding work often offers less parallelism than research.
@@ -631,12 +608,11 @@ At 32:35–35:16, external reports and alerts trigger work using existing bot an
 These examples motivate Development's verification and correction procedure.
 Workgraph reuses existing commands and adds a focused [maintainer verification map](verification-map.md).
 Consumer feature maps remain optional, local to the relevant project, and updated with affected behavior.
-Main already owns ready-node execution, bounded assignments, and shared-resource writers.
 The host already owns connectors, event delivery, and task execution.
 We retain those boundaries instead of adding a scheduler or copying Dune's framework.
 
 Tan describes banning comments in Dune after agents used them to justify workarounds.
-Workgraph's [comment policy](../skills/development/SKILL.md#documentation-and-comments) permits declaration documentation and preserves required directives, licenses, existing suppressions, and documented safety invariants.
+Workgraph's [comment policy](../skills/development/references/code-comments.md) permits declaration documentation and preserves required directives, licenses, existing suppressions, and documented safety invariants.
 Workgraph treats such transformations as behavior-sensitive changes requiring task authority and targeted validation before automation.
 Her talk supplies no controlled Workgraph evaluation, proof of universal comment harm, or automatic-merge acceptance policy.
 Runtime observation does not establish formal correctness, and skill discovery does not establish model adherence.
@@ -659,18 +635,18 @@ The examples and reported business metrics describe the speaker's environment.
 
 | Time | Practice | Owner or rule | Effect or evidence |
 | --- | --- | --- | --- |
-| 01:32–02:41 | Make correct behavior the default through API design, types, and module ownership. | [Development automation](../skills/development/SKILL.md#automation) | Shared interfaces prevent callers from reaching invalid states and retain only required effects. |
-| 02:09–03:21 | Prefer compiler, lint, and deterministic tests for corrections they can express. | [Lint rule guidance](../skills/development/SKILL.md#select-and-adopt-lint-checks) | Local and CI commands report invalid syntax or behavior reproducibly. |
-| 02:09–02:41 | Use runtime and formal checks for properties and product intent, with prose for judgment. | [Development verification](../skills/development/SKILL.md#verification) and [instruction design](../skills/development/references/instruction-design.md) | Check actual transitions and effects, with human judgment for scope and meaning. |
-| 03:21–04:39, 08:54, 14:55–15:27 | Prevent new workarounds, migrate callers, and remove old patterns. | [Lint rule guidance](../skills/development/SKILL.md#select-and-adopt-lint-checks) and [refactoring](../skills/development/playbooks/refactoring.md) | Remove examples agents could copy after preserving required behavior and resources through the replacement. |
+| 01:32–02:41 | Make correct behavior the default through API design, types, and module ownership. | [Development automation](../skills/development/SKILL.md#use-the-projects-tools) | Shared interfaces prevent callers from reaching invalid states and retain only required effects. |
+| 02:09–03:21 | Prefer compiler, lint, and deterministic tests for corrections they can express. | [Lint rule guidance](../skills/development/references/lint.md) | Local and CI commands report invalid syntax or behavior reproducibly. |
+| 02:09–02:41 | Use runtime and formal checks for properties and product intent, with prose for judgment. | [Development verification](../skills/development/SKILL.md#verify-the-result) and [instruction design](../skills/development/references/instruction-design.md) | Check actual transitions and effects, with human judgment for scope and meaning. |
+| 03:21–04:39, 08:54, 14:55–15:27 | Prevent new workarounds, migrate callers, and remove old patterns. | [Lint rule guidance](../skills/development/references/lint.md) and [refactoring](../skills/development/playbooks/refactoring.md) | Remove examples agents could copy after preserving required behavior and resources through the replacement. |
 | 04:39–06:01 | Restrict product `useEffect` access and give synchronization an owner. | [React effects](../skills/development/references/react-electron.md#react-effects) and `eslint/no-restricted-imports` | Avoid effects for derivation and user actions, preserve subscription and cleanup behavior in the integration. |
 | 06:01–06:32 | Separate Electron main and renderer code in the directory and dependency graph. | [Electron process imports](../skills/development/references/react-electron.md#electron-process-imports) and the dependency-cruiser rules | Block resolved cross-process paths that can bring blocking work into the renderer. |
-| 06:32–07:12 | Remove workaround justifications in docs and keep case-specific corrections local. | [Documentation and comments](../skills/development/SKILL.md#documentation-and-comments), [instruction design](../skills/development/references/instruction-design.md), and `comments/no-hidden-notes` | Parsed hidden notes can be flagged mechanically, while visible prose and policy scope need review. |
+| 06:32–07:12 | Remove workaround justifications in docs and keep case-specific corrections local. | [Documentation and comments](../skills/development/references/code-comments.md), [instruction design](../skills/development/references/instruction-design.md), and `comments/no-hidden-notes` | Parsed hidden notes can be flagged mechanically, while visible prose and policy scope need review. |
 | 07:12–08:20 | Keep imperative timers out of product coordination. | [Scheduled work](../skills/development/references/react-electron.md#scheduled-work) and `eslint/no-restricted-globals` | Moving lifecycle work to its owner avoids repeated timer allocation and stale callbacks while preserving required timing. |
-| 07:44–08:54 | Remove body narration, commented-out code, and stale paths. | [Local lint assets](../skills/development/SKILL.md#select-and-adopt-lint-checks), `comments/no-body-comments`, `comments:no-body-comments`, Go `comments`, `commentedOutCode`, `commentedOutImport`, `unused`, `standard:no-unused-imports`, and `MD053` | Syntax and dead-path checks flag concrete cases without editing code. |
-| 08:20–08:54 | Keep declaration contracts, consumed directives, legal text, and verified external constraints. | [Effect checks](../skills/development/SKILL.md#side-effect-boundaries) | Removing a directive can change lint, formatting, coverage, build output, or documentation, so preserve its actual consumer. |
-| 08:54–09:30 | Put the correct next action in lint messages. | [Lint rule guidance](../skills/development/SKILL.md#select-and-adopt-lint-checks) | A diagnostic identifies the prohibited form and directs the author to the owning API, declaration, or cleanup. |
-| 09:30–10:01, 12:43 | Review acceptance artifacts that show what ran and what happened. | [Delivery evidence](../skills/delivery/SKILL.md#retain-validation-evidence) | Attach the relevant video, screenshot, trace, diagram, model check, or proof to support the behavior under review. |
+| 07:44–08:54 | Remove body narration, commented-out code, and stale paths. | [Local lint assets](../skills/development/references/lint.md), `comments/no-body-comments`, `comments:no-body-comments`, Go `comments`, `commentedOutCode`, `commentedOutImport`, `unused`, `standard:no-unused-imports`, and `MD053` | Syntax and dead-path checks flag concrete cases without editing code. |
+| 08:20–08:54 | Keep declaration contracts, consumed directives, legal text, and verified external constraints. | [Effect checks](../skills/development/SKILL.md#change-the-owning-code) | Removing a directive can change lint, formatting, coverage, build output, or documentation, so preserve its actual consumer. |
+| 08:54–09:30 | Put the correct next action in lint messages. | [Lint rule guidance](../skills/development/references/lint.md) | A diagnostic identifies the prohibited form and directs the author to the owning API, declaration, or cleanup. |
+| 09:30–10:01, 12:43 | Review acceptance artifacts that show what ran and what happened. | [Delivery evidence](../skills/delivery/references/pull-requests.md#check-the-candidate) | Attach the relevant video, screenshot, trace, diagram, model check, or proof to support the behavior under review. |
 | 10:01–10:33 | Run the application and debug it through its real interfaces. | [Runtime verification](../skills/development/references/runtime-formal-evidence.md#runtime-verification) | Browser drivers or devtools can observe the actual UI, events, and performance. |
 | 10:01–10:33 | Maintain user-facing feature names and access paths for recurring verification. | [Runtime verification](../skills/development/references/runtime-formal-evidence.md#runtime-verification) | The feature map lets reviewers and drivers exercise the same intended flow. |
 | 10:33–11:06 | Reuse testable drivers and CLIs. | [Runtime verification](../skills/development/references/runtime-formal-evidence.md#runtime-verification) | Repeated runs share setup and actions and can reproduce findings. |
@@ -678,7 +654,7 @@ The examples and reported business metrics describe the speaker's environment.
 | 11:37–12:43 | Explore UI behaviors with generated actions and explicit properties. | [Invariants and generated actions](../skills/development/references/runtime-formal-evidence.md#invariants-and-generated-actions) | Bombadil checks properties on explored interactions and produces replay evidence for failures. |
 | 12:43–13:18 | Inspect statecharts beside visible runtime evidence. | [Invariants and generated actions](../skills/development/references/runtime-formal-evidence.md#invariants-and-generated-actions) | Reviewers can compare visible outcomes with expected states, guards, and failure transitions. |
 | 09:30, 14:55–16:20 | Require reliable checks before scaling automation. | [Release-triggered verification](../skills/development/references/runtime-formal-evidence.md#release-triggered-verification) | The deployment and integration policies retain their own acceptance and authority requirements. |
-| 16:20–16:56 | Trigger runtime exploration of the released build and route reproduced failures to fixes. | [Release-triggered verification](../skills/development/references/runtime-formal-evidence.md#release-triggered-verification) and [Delivery](../skills/delivery/SKILL.md#establish-merge-authority) | The release event identifies the build and retained evidence supports authorized fix publication and integration. |
+| 16:20–16:56 | Trigger runtime exploration of the released build and route reproduced failures to fixes. | [Release-triggered verification](../skills/development/references/runtime-formal-evidence.md#release-triggered-verification) and [Delivery](../skills/delivery/references/pull-requests.md#establish-the-destination) | The release event identifies the build and retained evidence supports authorized fix publication and integration. |
 
 ### Multi-agent failure modes
 
@@ -710,11 +686,11 @@ That layout provides a comparison for Workgraph's bundled references.
 
 | Lesson | Workgraph application |
 | --- | --- |
-| Artifacts beat plausible explanations, and abstract review drifts into nitpicks. | Main prefers an executed reproduction for runtime findings, and the delivery verifier requests one when safe. |
-| Evidence should travel with the work it supports. | The delivery samples now pass exploration evidence to planning and return sweep evidence. |
-| Configured settings must reach every stage. | Main honors requested model and effort settings, and the delivery samples accept per-stage effort. |
+| Artifacts beat plausible explanations, and abstract review drifts into nitpicks. | Development calls for reproducible evidence. |
+| Evidence should travel with the work it supports. | Delivery asks reviewers to assess the candidate and its evidence. |
+| Configured settings must reach every stage. | Host settings remain outside Workgraph instructions. |
 | Encode recurring corrections in structure. | The skill metadata gate requires the invocation policy and each Codex policy file. |
-| pstack hides its skills from the model and reads them by path. | All Workgraph skills block model invocation and link their bundled files. |
+| pstack hides its skills from the model and reads them by path. | Workgraph skills require explicit user invocation. |
 
 pstack already owns verification-skill creation, decision logs, design arenas, intent restatement, and formal verification.
 Workgraph adds none of them and does not bundle general prose-style guidance.
@@ -734,7 +710,7 @@ This practitioner report does not establish Workgraph effectiveness or authorize
 | Findings need verification and disposition. | Delivery now distinguishes introduced defects, pre-existing issues, evidence-based rejection, fixes, and tracked deferrals. |
 | Review effort follows risk. | Delivery selects reviewer staffing and depth by task risk and explicit requirements. |
 | Review must converge. | Delivery retains prior dispositions and reassesses affected interactions without repeating resolved findings. |
-| Human authority and ownership remain explicit. | Main already owns authorized delivery, while Delivery preserves required human approvals and now records recovery considerations. |
+| Human authority and ownership remain explicit. | Delivery preserves required human approvals and records recovery considerations. |
 | Repeated failures should improve the responsible layer. | Development already prioritizes root causes, existing checks, and narrowly justified instruction changes. |
 
 Workgraph scales review to the task and refreshes it when changed scope or invalidated evidence requires new coverage.
@@ -758,7 +734,7 @@ Its prompt intervention did not significantly change final outcomes when it chan
 That result does not show that repository-required checks can be skipped.
 Workgraph keeps required checks in the consumer repository's validation process.
 
-The [host references](design.md#separate-the-audiences) own execution timing and waiting recommendations.
+The following observations describe the reviewed host versions, not Workgraph requirements.
 The [wait input schema](https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/code_mode/wait_spec.rs) identifies `yield_time_ms` and a ten-second default.
 The [wait handler](https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/code_mode/wait_handler.rs) uses that fixed default when the argument is omitted.
 The [configuration schema](https://github.com/openai/codex/blob/main/codex-rs/features/src/feature_configs.rs) exposes no default or minimum for Code Mode `functions.wait` yield timing.
@@ -769,14 +745,13 @@ Completion or interruption can return before the requested duration.
 The [child configuration](https://github.com/openai/codex/blob/main/codex-rs/core/src/agent/child_config.rs) inherits the parent's effective configuration.
 That includes the exec yield default, but existing sessions can retain their earlier configuration snapshot.
 Claude Code's [foreground timeout controls](https://code.claude.com/docs/en/env-vars) use `BASH_DEFAULT_TIMEOUT_MS` and `BASH_MAX_TIMEOUT_MS`.
-The installed Claude Code 2.1.288 resolves the same foreground default for Main and subagent Bash calls.
+The installed Claude Code 2.1.288 resolves the same foreground default for primary and subagent Bash calls.
 Claude Code permits explicit foreground timeouts up to ten minutes.
 Foreground timeout normally moves an unfinished command to the background when the host permits background execution.
 The [background execution limit](https://code.claude.com/docs/en/tools-reference#time-limit-for-background-commands) is separate from that transition.
 An explicit background command's timeout can stop the command when its background deadline applies.
 Foreground timeout, background execution duration, and wait yield duration are separate controls.
 The [Monitor tool](https://code.claude.com/docs/en/tools-reference#monitor-tool) can deliver command output or external events when the active host makes it available.
-The selected host reference defers pending operations to supported callback and wait controls.
 The official [Claude Code tools reference](https://code.claude.com/docs/en/tools-reference) lists `TaskOutput` as deprecated.
 The official [changelog](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21277) records its removal in version 2.1.277.
 The installed Claude Code 2.1.288 settings schema states that `TaskOutput` was removed and `taskOutputMaxChars` has no effect.
@@ -975,10 +950,9 @@ They do not establish compatibility for a particular repository or replace indep
 ### Native skill and subagent contracts
 
 The official [Claude Code subagent documentation](https://code.claude.com/docs/en/sub-agents) describes host execution.
-Workgraph retains dependency selection, role ownership, evidence freshness, and delivery gates.
+Workgraph retains task-specific guidance and explicit invocation.
 Every Workgraph skill sets `disable-model-invocation: true`, so the `Skill` tool refuses it and `/workgraph:<name>` stays the user form.
 The [skills documentation](https://code.claude.com/docs/en/skills) states that a refused call also tells the model not to reproduce the steps another way.
-Main links to bundled `SKILL.md` files and its Claude reference names Read as the loading tool.
 The control also removes descriptions from the model catalog and prevents subagent `skills:` preloading, which Workgraph does not use.
 The Codex [skill discovery loader](https://github.com/openai/codex/blob/rust-v0.166.0/codex-rs/ext/skills/src/loader/discovery.rs) reads `agents/openai.yaml` beside each `SKILL.md`, and its [metadata loader](https://github.com/openai/codex/blob/rust-v0.166.0/codex-rs/ext/skills/src/loader/metadata.rs) reads `policy.allow_implicit_invocation`.
 The previous plugin-root `agents/openai.yaml` was outside that path and had no effect, so each skill now carries its own file.
@@ -1001,14 +975,14 @@ The metadata validator uses that boundary rule when locating the YAML to parse.
 Inline dashes remain in frontmatter, while indented delimiter lines end it.
 
 The [Claude Code skills reference](https://code.claude.com/docs/en/skills) documents skill invocation controls and `${CLAUDE_PLUGIN_ROOT}` substitution in skill Markdown.
-Workgraph uses these controls for [manual invocation](design.md#support-manual-invocation).
+Workgraph uses these controls for [manual invocation](../README.md#skill-invocation).
 The [Agent Skills specification](https://agentskills.io/specification) defines optional per-skill references and assets.
 The [Agent Skills best practices](https://agentskills.io/skill-creation/best-practices) recommend keeping core guidance inline and naming when to read a focused reference.
 We read the complete [combined Agent Skills source](https://agentskills.io/llms-full.txt) rather than a generated summary.
 Its discovery guidance builds a catalog from validated `name` and `description` fields in each skill root's `SKILL.md`.
 Activation supplies the selected `SKILL.md` instructions.
 The source says the model "loads specific files on demand" when those instructions reference material in `references/`, `assets/`, or `scripts/` by relative path.
-Workgraph applies that separation in its [conditional loading design](design.md#conditional-loading).
+Workgraph applies that separation in its [conditional loading design](design.md#keep-each-decision-in-one-place).
 Source checks cannot establish interactive invocation or model adherence.
 
 ## Document and release validation
@@ -1039,7 +1013,7 @@ These checks establish source validation and runtime evidence, while model adher
 
 ## Development lifecycle
 
-Workgraph's conditional [Development](../skills/development/SKILL.md) skill selects the lifecycle matching the requested outcome.
+Workgraph's directly invoked [Development](../skills/development/SKILL.md) skill selects the lifecycle matching the requested outcome.
 Feature work defines behavior and acceptance before implementation.
 Bug fixes require matching-surface reproduction and evidence for the causal mechanism.
 Use failing-first regression checks when required or when practical for the defect.
@@ -1048,7 +1022,8 @@ Performance work needs baseline traces and comparable measurements.
 Verification checks the actual artifact rather than a proxy.
 Delivery checks that review verdicts still cover the current candidate.
 
-Main and Delivery retain orchestration, publication authority, evidence freshness, and cleanup.
+Delivery covers publication and evidence freshness.
+Codex Scoped Cleanup covers its named cleanup task.
 Package checks establish bundled instruction availability, not universal model adherence.
 
 ## pnpm and Git hook tooling
@@ -1079,10 +1054,10 @@ The follow-up review checked the Agent Skills specification, its skill-creation 
 | [Agent Skills specification](https://agentskills.io/specification) | A skill is a folder with `SKILL.md`, optional `references/`, `scripts/`, and `assets/`. | Each `skills/<name>/` folder follows that layout. |
 | [Agent Skills best practices](https://agentskills.io/skill-creation/best-practices) | Keep skills lean, use progressive disclosure, and bundle repeated work into `scripts/`. | Skill bodies keep required procedures, references hold conditional detail, and repository validation stays outside skill folders. |
 | [Agent Skills using scripts](https://agentskills.io/skill-creation/using-scripts) | Reference bundled scripts by relative path, pin tool versions, and state prerequisites. | Skill-local `scripts/` is reserved for that skill's procedure, while repository gates live in `test/validation/`. |
-| [Markdownlint custom rules](https://github.com/DavidAnson/markdownlint/blob/main/doc/custom-rules.md) | Report `lineNumber`, `detail`, `context`, and optional `fixInfo`. | `rules/instruction-boundaries.ts` reports `file:line: message`, and check scripts provide no fixes. |
+| [Markdownlint custom rules](https://github.com/DavidAnson/markdownlint/blob/main/doc/custom-rules.md) | Report `lineNumber`, `detail`, `context`, and optional `fixInfo`. | The [table separator rule](../rules/table-separators.ts) supplies diagnostics and optional fixes. |
 | [pnpm catalog](https://pnpm.io/workspaces#catalog) | Keep dependency versions in the workspace catalog and use `catalog:` in manifests. | `test/validation/check-catalog-versions.ts` rejects inline dependency versions. |
-| [Claude Code hooks](https://code.claude.com/docs/en/hooks) and [Codex hooks](https://learn.chatgpt.com/docs/hooks.md) | Hosts own event delivery, permissions, and tool mechanics. | Workgraph documents Main and host-specific guidance, and omits native model, wait, and tool behavior. |
-| Installed native prompts | Claude Code 2.1.340 covers concise communication and peer-message authority, while Codex CLI 0.175.0 covers reversible assumptions, model controls, and collaboration tools. | Claude references keep reversible assumptions and Read-based skill loading, and Codex references keep peer authority and cleanup routing. |
+| [Claude Code hooks](https://code.claude.com/docs/en/hooks) and [Codex hooks](https://learn.chatgpt.com/docs/hooks.md) | Hosts own event delivery, permissions, and tool mechanics. | Workgraph omits native model, wait, and tool behavior. |
+| Installed native prompts | Claude Code 2.1.340 covers concise communication and peer-message authority, while Codex CLI 0.175.0 covers reversible assumptions, model controls, and collaboration tools. | Workgraph defers host behavior to the active instructions and tool descriptions. |
 
 Read-only validation follows the repository's existing `check:*` pattern.
 Check scripts read files and Git metadata without writing, and fixes stay in separate `fix:*` scripts.

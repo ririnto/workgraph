@@ -20,17 +20,14 @@ The [CLI plugin reference](https://docs.github.com/en/copilot/reference/copilot-
 
 ## Use the shared skills
 
-Start an engineering task by invoking Workgraph's [Main Agent Contract](../../skills/main-agent-contract/SKILL.md) with its slash command:
+Select the [skill](../../README.md#skill-invocation) for the task with a slash command.
 
 ```text
-/main-agent-contract Fix the parser's escaped-quote bug and verify the original trigger.
+/development Fix the parser's escaped-quote bug and verify the original trigger.
 ```
 
-Workgraph skills set `disable-model-invocation: true`, so Copilot does not select them from a plain request.
-The [VS Code agent skills guide](https://code.visualstudio.com/docs/copilot/customization/agent-skills) documents this manual-only behavior.
-
-Use `/development` to select [Development](../../skills/development/SKILL.md) directly for implementation.
-The [skill map](../../README.md#skill-invocation) lists the other task procedures.
+Use `/delivery` to review an existing change.
+The [VS Code agent skills guide](https://code.visualstudio.com/docs/copilot/customization/agent-skills) documents the manual invocation setting.
 
 Use `copilot skill list` to inspect available skills.
 To check a development checkout without installing it, run `copilot --plugin-dir ./ skill list --json` from its root.

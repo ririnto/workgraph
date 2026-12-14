@@ -16,11 +16,9 @@ Preserve required exit status and meet functional requirements when changing con
 
 Before inlining a command substitution, check evaluation order, exit status, and `errexit` behavior.
 A receiving command can mask a failure that a standalone assignment would return.
-Keep the assignment if inlining changes required behavior.
 
 ## Format embedded shell
 
-Apply the shared inlining and block rules to shell commands in GitHub Actions `run: |-` blocks.
 Preserve the YAML block form and use the project's configured formatter or indentation convention.
 
 ## Handle failures

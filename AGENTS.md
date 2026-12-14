@@ -1,6 +1,6 @@
 # Workgraph
 
-Workgraph provides user-selected engineering coordination and development skills for coding agents.
+Workgraph provides engineering skills that users select directly.
 The repository ships Markdown skills, host manifests, and validation scripts, with no application build step.
 
 ## Setup
@@ -23,7 +23,7 @@ See [CI timing](docs/verification-map.md#ci-timing) for the prepared budget and 
 ## Conventions
 
 Keep one rule in one owner.
-Put common Main rules in `skills/main-agent-contract/SKILL.md`, Claude-only rules in its `references/claude-code.md`, and Codex-only rules in its `references/codex.md`.
+Keep each skill usable on its own and link conditional procedures where the caller needs them.
 Do not restate behavior that the active host's instructions or tool descriptions already cover.
 Name validation gates `check:*` and keep the checkout unchanged.
 Keep fixes in `fix:*` scripts outside the check path.

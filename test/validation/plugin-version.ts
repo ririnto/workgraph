@@ -282,31 +282,26 @@ const validateBundledSkills = (root: string) => {
   const skills = readdirSync(skillsRoot).filter((name) =>
     existsSync(path.join(skillsRoot, name, "SKILL.md"))
   );
-  if (skills.length === 0) {
-    throw new Error(
-      "Shared skills must contain an immediate child with SKILL.md."
-    );
+  for (const name of [
+    "development",
+    "delivery",
+    "memory-maintenance",
+    "codex-scoped-cleanup"
+  ]) {
+    if (!skills.includes(name)) {
+      throw new Error(`Missing bundled skill: ${name}.`);
+    }
   }
   for (const skill of skills) {
-    bundledPath(root, `./skills/${skill}/SKILL.md`, "Shared skill", "file");
-  }
-  const mainSkill = "main-agent-contract";
-  if (!skills.includes(mainSkill)) {
-    throw new Error(`Missing Main skill: ${mainSkill}.`);
+    const file = `./skills/${skill}/SKILL.md`;
+    bundledPath(root, file, file, "file");
   }
   for (const file of [
-    "./skills/delivery/SKILL.md",
     "./skills/delivery/references/handoff.md",
     "./skills/delivery/scripts/check-handoff.ts",
     "./skills/delivery/assets/handoff.json"
   ]) {
     bundledPath(root, file, file, "file");
-  }
-  for (const host of ["claude-code", "codex"]) {
-    const file = `./skills/${mainSkill}/references/${host}.md`;
-    if (!readFileSync(bundledPath(root, file, file, "file"), "utf-8").trim()) {
-      throw new Error(`${file} must contain host guidance.`);
-    }
   }
 };
 

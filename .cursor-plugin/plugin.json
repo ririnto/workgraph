@@ -2,18 +2,18 @@
   "author": {
     "name": "ririnto"
   },
-  "description": "Coordinate an engineering task with main-agent-contract or select a development skill directly.",
+  "description": "Choose a skill for software development, repository delivery, memory maintenance, or Codex cleanup.",
   "homepage": "https://github.com/ririnto/workgraph",
   "keywords": [
     "engineering",
     "instructions",
-    "coordination",
-    "skills",
-    "context-contracts"
+    "development",
+    "delivery",
+    "skills"
   ],
   "license": "MIT",
   "name": "workgraph",
   "repository": "https://github.com/ririnto/workgraph",
   "skills": "./skills/",
-  "version": "2026.12.14-5"
+  "version": "2026.12.14-6"
 }

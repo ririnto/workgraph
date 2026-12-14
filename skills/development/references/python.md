@@ -22,3 +22,17 @@ Put a docstring first in its module, class, or function body.
 Put opening and closing triple quotes on separate lines, including for one-sentence docstrings.
 Preserve observable docstring text, including text used by introspection, documentation tools, or doctests.
 Use docstrings to describe caller contracts and semantic constraints beyond the type hints.
+
+## Project tasks
+
+For a Python project with repeatable tasks, use Poe the Poet in `pyproject.toml`.
+Run `uv add --dev poethepoet` to record it in the development dependency group.
+Move the existing command into `[tool.poe.tasks]` and call `uv run poe <task>` from the repository's Taskfile or CI.
+Remove superseded wrappers and verify that arguments and failures reach callers.
+
+For example, a project that already uses unittest discovery can run `uv run poe test` with this entry.
+
+```toml
+[tool.poe.tasks]
+test = "python -m unittest discover"
+```
