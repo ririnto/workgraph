@@ -40,7 +40,9 @@ Use the references for the files or decisions you change.
 Replace superseded interfaces and their callers together, then remove obsolete paths.
 Correct conflicting rules at their source.
 Use the library or framework's supported API and let it reject invalid input when it already provides the required failure.
-Keep style fixes within the change and leave externally maintained files alone.
+Limit style changes to project-owned source within scope.
+Exclude upstream, vendored and generated files from style changes.
+If you edited a wrapper by hand, regenerate it with the project's native generator at the pinned version, review all outputs and check that a second run produces no changes.
 
 Prefer immutable bindings.
 Leave variables declared inside each test in place, even when used once.
@@ -59,12 +61,14 @@ Follow the [comment guidance](references/code-comments.md) when moving, adding o
 ## Use the project's tools
 
 Start with the repository's Taskfile targets when available, or the ecosystem's native commands.
-Prefer `check` for a project's verification command and use the same entry point locally and in CI.
+Prefer `check` over `verify` or `validate` when naming project-controlled commands, scripts, tasks and related identifiers.
+Update all callers when renaming an entry point and use the same command locally and in CI.
+Preserve tool-defined names and terms that describe domain validation.
 For logic the tools cannot express, prefer the project's primary language, existing libraries, build system and test runner.
 Use `compose.yaml` for Docker Compose.
 For [lint rules and failing checks](references/lint.md), put mechanical rules in the existing configuration and leave judgment to review.
 
-## Verify the result
+## Check the result
 
 Exercise the changed behavior through the narrowest public interface that can show it.
 Keep tests and stories in the framework's standard locations and use its runner and assertions.
