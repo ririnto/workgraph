@@ -21,6 +21,14 @@ Keep locked resolutions when changing only the declared ranges.
 Regenerate affected lockfiles with the package manager and inspect versions and integrity changes.
 For a published package, inspect the packed manifest and install the artifact in a clean consumer outside the workspace.
 
+## Calendar releases
+
+Use `yyyy.M.d-seq` for plugin versions and date-based release tags.
+Use a valid calendar date in the project's release time zone.
+Write a four-digit year and omit leading zeros from the month, day and sequence.
+Start each day's sequence at `1` and increment it for each release.
+Compare dates and sequences numerically so `2026.9.9-10` follows `2026.9.9-9`.
+
 ## Hashes and wrappers
 
 Select dependencies, tools, images and archives by supported version or tag from an official source.

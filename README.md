@@ -51,15 +51,12 @@ Read [the design](docs/design.md) for instruction ownership and host packaging.
 
 ## Version updates
 
-Maintain one release number across the four native host manifests and three marketplace entries.
-Use `yyyy.MM.dd-seq`, with a four-digit year, two-digit month and day, and a hyphen before the daily sequence.
-Write the sequence as a positive decimal integer without leading zeros.
-Start the sequence at `1` on a new date and increment it for another release that day.
+Use the same [`yyyy.M.d-seq` version](skills/development/references/dependencies.md#calendar-releases) across the four native host manifests and three marketplace entries.
 Claude Code reads the plugin manifest version before an optional marketplace entry version.
 Set the catalog's version only on the Workgraph plugin entry and omit it from the private development package.
 Keep root `plugin.json` absent so it cannot shadow the native manifests.
 
-1. Run `pnpm version:sync <version>` to update all four host manifests and three marketplace entries.
+1. Run `pnpm version:sync <version>` with the next release number, such as `2026.12.1-1` for the first release on December 1, 2026.
 2. Verify the package with the [contributor checks](AGENTS.md#build-and-checks).
 3. Commit the changes and versions together.
 
