@@ -29,6 +29,7 @@ Report material behavior changes and remaining uncertainty.
 ## Development lifecycle
 
 Identify contracts, consumers, exclusions, and acceptance evidence.
+If the project has neither Maven nor npm publishing configured, assume no external projects depend on it.
 Read [instruction design](references/instruction-design.md) for agent instructions.
 Use source evidence to choose the smallest safe change and keep required checks.
 
