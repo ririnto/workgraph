@@ -2,7 +2,6 @@
 
 Check existing issues and pull requests for the same work.
 Identify each item's acceptance criteria and exclusions, including any distinct requirement of a parent issue.
-Assign one writer per shared resource and isolate concurrent changes that would conflict.
 Continue independent ready items when another item is blocked.
 
 Use the [pull request procedure](pull-requests.md) for each change.

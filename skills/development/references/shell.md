@@ -17,7 +17,15 @@ Preserve required exit status and meet functional requirements when changing con
 Before inlining a command substitution, check evaluation order, exit status, and `errexit` behavior.
 A receiving command can mask a failure that a standalone assignment would return.
 
-## Format embedded shell
+## Task commands
+
+In `Taskfile.yaml` and Poe, name checks by action and scope, using the tool's spelling as in `check:golangci-lint` and `check:test:promtool`.
+Keep names such as `fmt`, `build` and `generate` for other actions and preserve external command contracts.
+
+Prefer a supported tool option over an embedded program.
+Save the program in a native source file beside the owning tool and call it directly.
+Preserve arguments, standard streams, exit status, resource lifetimes and paths when moving it.
+Keep simple shell commands and literal data inline.
 
 Preserve the YAML block form and use the project's configured formatter or indentation convention.
 

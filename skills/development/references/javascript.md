@@ -46,7 +46,6 @@ Run the commands from the consumer root with the Node runtime the project suppor
 ```sh
 pnpm install --frozen-lockfile
 pnpm check
-pnpm check:typescript
 ```
 
 The root config enables type-aware linting through the catalog-owned Oxlint backend.
@@ -54,7 +53,7 @@ For an existing project, merge the selected `jsPlugins` entries and overrides in
 Keep existing rules and formatter settings.
 Adapt the source globs.
 Merge the sample's JSDoc rule settings if the project adopts its JSDoc policy.
-The Node sample checks JSDoc types through `pnpm check:typescript`.
+The sample runs type-aware linting and JSDoc type checks together.
 Scope additional JSDoc tag checks to the files whose type-checking or published API workflow needs them.
 The comments check needs the local rule.
 The indexed named capture check needs `eslint-plugin-regexp`.

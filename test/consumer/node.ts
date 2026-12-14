@@ -19,7 +19,7 @@ const consumer = directory.path;
 const run = consumerCommand("pnpm", { cwd: consumer, timeout: 120_000 });
 
 const checkLint = (): unknown => {
-  const lint = run(["check", "--format", "json"], 1);
+  const lint = run(["check:lint", "--format", "json"], 1);
   const start = lint.search(/\{\s*"diagnostics"\s*:/u);
   assert.notEqual(start, -1, lint);
   return JSON.parse(lint.slice(start, lint.lastIndexOf("}") + 1));
@@ -92,7 +92,6 @@ assert.partialDeepStrictEqual(checkLint(), {
 });
 assertSource(bodyComments, commentedBody);
 writeFileSync(bodyComments, validBody);
-run(["check:typescript"]);
 writeFileSync(labels, labelSource.replace('name: "North"', "name: 1"));
 assert.equal(
   run(["check:typescript", "--pretty", "false"], 1).trim(),
