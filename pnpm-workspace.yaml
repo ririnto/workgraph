@@ -2,6 +2,7 @@ allowBuilds:
   pnpm: true
 
 catalog:
+  "@anthropic-ai/claude-code": 2.1.305
   "@oxlint/plugins": ^1.97.0
   "@tsconfig/node-lts": ^24.0.1
   "@types/node": ^24.19.5
