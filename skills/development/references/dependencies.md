@@ -20,3 +20,20 @@ Preserve independent package boundaries, including standalone samples.
 Keep locked resolutions when changing only the declared ranges.
 Regenerate affected lockfiles with the package manager and inspect versions and integrity changes.
 For a published package, inspect the packed manifest and install the artifact in a clean consumer outside the workspace.
+
+## Upstream sources
+
+Prefer an existing upstream checkout and use `git show <tag-or-commit>:<path>` to read the release without switching branches.
+If the checkout or revision is missing locally, open the same tag or commit in the upstream repository.
+
+Use WebSearch and DDGS text search when available to find documentation and implementations.
+Limit searches to generic public queries and extraction to public URLs.
+If DDGS only supports extraction, use it to read public pages found through web search.
+Open the original sources and follow relevant links in the documentation indexes.
+
+| Tool | Start with | Local upstream checkout |
+| --- | --- | --- |
+| Kotest | Available Kotest guidance and the [official documentation](https://kotest.io/docs/) | `~/Projects/github.com/kotest/kotest` |
+| `Taskfile.yaml` | [Task documentation index](https://taskfile.dev/llms.txt) | `~/Projects/github.com/go-task/task` |
+| Ultracite | [Ultracite documentation index](https://www.ultracite.ai/llms.txt) | `~/Projects/github.com/haydenbleasel/ultracite` |
+| Poe the Poet | [Official Poe documentation](https://poethepoet.natn.io/) | `~/Projects/github.com/nat-n/poethepoet` |

@@ -8,8 +8,11 @@ disable-model-invocation: true
 
 Start with the outcome the caller needs and the observation that would show it works.
 Trace the affected interface to its consumers.
-Compare the relevant upstream implementation and tests with the documentation for the version in use.
-Check how the project's callers and failure cases differ before adopting a pattern.
+
+Before using or changing a feature, check the consumer's resolved version in its lockfile, dependency graph or tool output.
+Compare the official documentation and any relevant installed guidance with the [upstream implementation and tests](references/dependencies.md#upstream-sources) for that version, including failure paths.
+Check how the project's callers differ and confirm the behavior through the affected interface.
+
 If the project has neither Maven nor npm publishing configured, assume no external projects depend on it.
 Base migrations on production state.
 Skip migrations for undeployed intermediate revisions.
