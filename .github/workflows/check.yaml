@@ -88,7 +88,7 @@ jobs:
           test "${sorted[2]}" -le 30000 && test "${sorted[4]}" -le 60000
 
   macos:
-    name: macOS hooks
+    name: macOS package
     if: ${{ !inputs.measure }}
     runs-on: ${{ github.event_name == 'pull_request' && 'macos-26-intel' || 'macos-latest' }}
     steps:
@@ -96,6 +96,6 @@ jobs:
       - uses: pnpm/setup@v3
         with:
           install: false
-      - run: pnpm test:hooks
+      - run: pnpm check:plugin-version
         env:
           pnpm_config_verify_deps_before_run: "false"

@@ -14,7 +14,7 @@ Use JDK 21 or later for the Kotlin checks.
 
 Run the narrowest `check:*` gate in `package.json` that covers the change, or `pnpm check` for the full gate.
 Use `pnpm check:plugin-version` for the skills-only package, `pnpm check:skill-metadata` for invocation policy, and `pnpm check:claude` for Claude plugin validation.
-The macOS CI entry `pnpm test:hooks` runs the package check without development dependencies.
+The macOS job runs the package check without development dependencies.
 
 See [the audit scope](docs/lint-standards.md#dependency-audit) before interpreting the audit result.
 Toolchains may write external caches, and consumer checks write only to temporary sample copies.
