@@ -1,4 +1,12 @@
-# Spring persistence
+# Persistence
+
+## Database test isolation
+
+Give each test distinct keys or a separate schema so parallel tests can share a database without touching each other's rows.
+Use transaction rollback when it covers the writes.
+Skip teardown for data isolated in a disposable database that ends with the test JVM.
+Avoid `deleteAll()`, unfiltered deletes, and table truncation for test setup or cleanup.
+If cleanup is necessary, remove only the rows the test created.
 
 ## Choose the data access path
 
@@ -63,5 +71,3 @@ withContext(Dispatchers.IO) {
     }
 }
 ```
-
-For a test of committed behavior, isolate or clean up the committed data explicitly.
