@@ -31,7 +31,34 @@ const sample = readFileSync(
 const complete: unknown = JSON.parse(sample);
 assert.ok(complete !== null && typeof complete === "object");
 
+const sha256Trees = {
+  checkedTree: "b".repeat(64),
+  mergedTree: "b".repeat(64)
+};
+
 const cases = [
+  {
+    name: "accepts a squash merge with SHA-256 object IDs",
+    input: JSON.stringify({
+      ...complete,
+      ...sha256Trees,
+      checkedHead: "a".repeat(64),
+      mergedHead: "a".repeat(64),
+      mergeCommit: "c".repeat(64),
+      remoteMain: "c".repeat(64),
+      localMain: "c".repeat(64)
+    }),
+    status: "consistent",
+    issues: []
+  },
+  {
+    name: "rejects mixed ID widths even when every group agrees internally",
+    input: JSON.stringify({ ...complete, ...sha256Trees }),
+    status: "contradictory",
+    issues: [
+      "checkedHead, mergedHead, checkedTree, mergedTree, mergeCommit, remoteMain, localMain must use the same ID length."
+    ]
+  },
   {
     name: "accepts the bundled squash merge outside a checkout",
     input: sample,
@@ -152,14 +179,10 @@ await suite("delivery handoff", { concurrency: 2 }, async () => {
       ["empty", ""],
       ["malformed", "{"],
       ["array", "[]"],
-      ["unexpected argument", sample]
-    ].map(async ([name, input]) => {
+      ["unexpected argument", sample, "--file"]
+    ].map(async ([name, input, ...args]) => {
       await test(`rejects ${name} input`, async (t) => {
-        const result = await runHandoff(
-          t,
-          input,
-          input === sample ? ["--file"] : []
-        );
+        const result = await runHandoff(t, input, args);
         assert.deepEqual(result, {
           status: 2,
           stdout: "",
