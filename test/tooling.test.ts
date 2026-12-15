@@ -269,6 +269,21 @@ export const countSlots = (size = 3) => size + 1;
  * @param {string} label
  */
 export const trimLabel = (label) => label.trim();
+`,
+    "optional-result.ts": `export const firstPositive = (value: number) => {
+  if (value > 0) {
+    return value;
+  }
+  return undefined;
+};
+`,
+    "awaited-call.ts": `const loadTitle = async (): Promise<string> =>
+  await Promise.resolve("untitled");
+
+export const readTitle = async (document: Document): Promise<string> => {
+  await loadTitle();
+  return document.title;
+};
 `
   };
   const rejected = {
@@ -332,6 +347,30 @@ last\`;
     "blank.js": "/**\n *\n */\nexport const blank = 1;\n",
     "suppression.ts": `// @ts-ignore
 export const unjustified: string = 2;
+`,
+    "missing-result.ts": `export const positive = (value: number): number => {
+  if (value > 0) {
+    return value;
+  }
+};
+`,
+    "void-statement.ts": `export const readTitle = (document: Document): void => {
+  void document.title;
+};
+`,
+    "void-expression.ts": `export const readTitle = (
+  document: Document
+): undefined => void document.title;
+`,
+    "floating-promise.ts": `const loadTitle = async (): Promise<string> =>
+  await Promise.resolve("untitled");
+
+loadTitle();
+`,
+    "void-promise.ts": `const loadTitle = async (): Promise<string> =>
+  await Promise.resolve("untitled");
+
+void loadTitle();
 `,
     ...Object.fromEntries(matchingFiles.map((file) => [file, matchingComment])),
     ...Object.fromEntries(
@@ -444,6 +483,33 @@ export const unjustified: string = 2;
               "suppression.ts: typescript(prefer-ts-expect-error)"
             ]
           );
+        }
+      );
+      await rulesTest.test(
+        "checks discarded values, floating promises and missing returns",
+        () => {
+          const floating = "typescript(no-floating-promises)";
+          const voidRule = "eslint(no-void)";
+          const missing = "typescript(consistent-return)";
+          for (const [file, expected] of [
+            ["missing-result.ts", [missing]],
+            ["void-statement.ts", [voidRule]],
+            ["void-expression.ts", [voidRule]],
+            ["floating-promise.ts", [floating]],
+            ["void-promise.ts", [voidRule, floating]]
+          ] as const) {
+            assert.deepEqual(
+              result.diagnostics
+                .filter(
+                  ({ filename, code }) =>
+                    filename === file &&
+                    [floating, voidRule, missing].includes(code)
+                )
+                .map(({ code }) => code)
+                .toSorted(),
+              expected
+            );
+          }
         }
       );
     })

@@ -24,6 +24,9 @@ export default defineConfig({
     }
   ],
   rules: {
+    "eslint/no-useless-assignment": "error",
+    "eslint/no-void": ["error", { allowAsStatement: false }],
+    "import/no-dynamic-require": "error",
     "jsdoc/require-param-description": "off",
     "jsdoc/require-param-name": "off",
     "jsdoc/require-property": "off",
@@ -37,6 +40,7 @@ export default defineConfig({
     "jsdoc/require-yields-description": "off",
     "jsdoc/require-yields-type": "off",
     "oxc/no-accumulating-spread": "deny",
+    "promise/no-return-in-finally": "error",
     "test-style/no-blank-lines-in-functions": "deny",
     "test-style-spacing/sibling-test-spacing": "deny",
     "tsdoc/format-export-tsdoc": "error",
@@ -45,6 +49,9 @@ export default defineConfig({
       "error",
       { fixStyle: "separate-type-imports", prefer: "type-imports" }
     ],
-    "typescript/no-floating-promises": ["error", { ignoreVoid: false }]
+    "typescript/no-floating-promises": ["error", { ignoreVoid: false }],
+    "typescript/no-require-imports": "error",
+    "unicorn/no-useless-iterator-to-array": "error",
+    "unicorn/no-useless-undefined": "off"
   }
 });

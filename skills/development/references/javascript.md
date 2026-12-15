@@ -14,11 +14,15 @@ Do not require bulk conversion of existing `undefined` uses.
 Review behavior before changing constructs that depend on `undefined`, including default parameters and optional chaining.
 For null cleanup, early-return inversion, and discarded-call replacement, meet functional requirements without preserving existing evaluation order for its own sake.
 
-Remove unnecessary terminal `return undefined` statements when fallthrough preserves the return contract.
+Let functions with no result finish naturally.
+Use `return;` for early exits in those functions.
+Keep `return undefined;` when another path returns a value and the caller expects an absent result, including optional cleanup callbacks.
 Keep required early exits and inferred or declared return types.
 Preserve required exits, labels, `finally` behavior, loop effects, and async contracts.
 
-Within the requested change, replace `void` used solely to discard a function call with an appropriate form such as `await`.
+Do not use the unary `void` operator in statements or expressions.
+Call synchronous functions directly and remove no-op statements such as `void 0;`.
+Return a Promise when the caller owns completion or await it before dependent work.
 Preserve required callback return contracts, async signatures, and concurrency.
 Propagate rejections to the caller or handle them explicitly without ignoring them, including in background work.
 Preserve parallel execution when needed, using an explicit error-handling path such as a non-ignoring `catch`.
@@ -58,6 +62,32 @@ The sample runs type-aware linting and JSDoc type checks together.
 The comments check needs the local rule.
 The indexed named capture check needs `eslint-plugin-regexp`.
 Let CI select pnpm from `packageManager` and provision Node where the project needs it.
+
+## Return paths
+
+Keep `typescript/consistent-return` enabled for type-aware checks.
+Test an inferred function that returns a number on one path and `undefined` on another.
+If `unicorn/no-useless-undefined` rejects the explicit return and `typescript/consistent-return` rejects a bare return, disable only `unicorn/no-useless-undefined` where these checks overlap.
+The sample applies type-aware checks to both JavaScript and TypeScript across `src`.
+Verify that a missing return still fails for a declared `number` result.
+
+## Discarded values and Promises
+
+Override the core preset with `"eslint/no-void": ["error", { "allowAsStatement": false }]`.
+Check that both `void document.title;` and `const value = void document.title;` report `eslint/no-void`.
+A TypeScript `void` return type remains valid.
+
+Enable type-aware linting and set `"typescript/no-floating-promises": ["error", { "ignoreVoid": false }]`.
+With a Promise-returning `save`, verify that both `save();` and `void save();` report `typescript/no-floating-promises`.
+Check that `await save();` passes in an async function.
+
+## Playwright tests
+
+Scope `eslint-plugin-playwright` and `playwright/missing-playwright-await` to Playwright test files.
+Verify that an unawaited `expect(locator).toBeVisible()` fails and the awaited assertion passes.
+Leave `includePageLocatorMethods` off when tests call synchronous DOM methods such as `button.click()` inside `page.evaluate`.
+Enable it only where the matched calls are asynchronous Playwright methods.
+Keep type-aware checks on locator calls.
 
 ## JavaScript body comments
 

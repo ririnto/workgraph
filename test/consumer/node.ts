@@ -3,6 +3,7 @@ import {
   cpSync,
   mkdirSync,
   mkdtempDisposableSync,
+  renameSync,
   writeFileSync
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -30,6 +31,7 @@ for (const entry of [
   "pnpm-lock.yaml",
   "pnpm-workspace.yaml",
   "plugins",
+  "react.config.ts",
   "src",
   "tsconfig.json"
 ]) {
@@ -133,6 +135,122 @@ assert.partialDeepStrictEqual(checkLint(), {
 });
 assertSource(caller, call);
 assertSource(dependency, asynchronous);
+writeFileSync(
+  caller,
+  `import { readCount } from "./task.js";
+
+const document = { title: "North" };
+void document.title;
+export const discarded = void document.title;
+void readCount();
+`
+);
+const discarded = checkLint();
+for (const [code, line] of [
+  ["eslint(no-void)", 4],
+  ["eslint(no-void)", 5],
+  ["eslint(no-void)", 6],
+  ["typescript(no-floating-promises)", 6]
+] as const) {
+  assert.partialDeepStrictEqual(discarded, {
+    diagnostics: [
+      { code, filename: "src/use-task.ts", labels: [{ span: { line } }] }
+    ]
+  });
+}
+writeFileSync(
+  caller,
+  call
+    .replace("  readCount();", "  await readCount();")
+    .replace("(): void", "async (): Promise<void>")
+);
+const config = path.join(consumer, "oxlint.config.ts");
+const base = path.join(consumer, "base.ts");
+renameSync(config, base);
+writeFileSync(
+  config,
+  `import base from "./base.ts";
+import profile from "./react.config.ts";
+
+export default { extends: [base, profile] };
+`
+);
+writeFileSync(
+  path.join(consumer, "src/react.d.ts"),
+  `declare module "react" {
+  export const useEffect: (
+    effect: () => undefined | (() => void),
+    deps: string[]
+  ) => void;
+  export const useState: (value: string) => [string, (next: string) => void];
+}
+`
+);
+mkdirSync(path.join(consumer, "src/integrations"));
+const effects = path.join(consumer, "src/integrations/effects.ts");
+writeFileSync(
+  effects,
+  `import { useEffect, useState } from "react";
+
+export const useTitle = (title: string, extra: string) => {
+  const [name, setName] = useState("");
+  useEffect(() => {
+    setName(title);
+  }, [title]);
+  useEffect(() => {
+    process.title = title;
+  }, []);
+  useEffect(() => {
+    process.title = title;
+  }, [title, extra]);
+  return name;
+};
+`
+);
+const hooks = checkLint();
+for (const [code, line] of [
+  ["react(set-state-in-effect)", 6],
+  ["react(exhaustive-effect-dependencies)", 10],
+  ["react(exhaustive-effect-dependencies)", 13],
+  ["react-hooks(exhaustive-deps)", 10]
+] as const) {
+  assert.partialDeepStrictEqual(hooks, {
+    diagnostics: [
+      {
+        code,
+        filename: "src/integrations/effects.ts",
+        labels: [{ span: { line } }]
+      }
+    ]
+  });
+}
+writeFileSync(
+  effects,
+  `import { useEffect } from "react";
+
+export const useTitle = (title: string) => {
+  useEffect(() => {
+    if (!title) {
+      return undefined;
+    }
+    const previous = process.title;
+    process.title = title;
+    return () => {
+      process.title = previous;
+    };
+  }, [title]);
+};
+`
+);
+run(["check:lint"]);
+mkdirSync(path.join(consumer, "src/product"));
+cpSync(effects, path.join(consumer, "src/product/title.ts"));
+assert.partialDeepStrictEqual(checkLint(), {
+  diagnostics: [
+    { code: "eslint(no-restricted-imports)", filename: "src/product/title.ts" }
+  ]
+});
+renameSync(base, config);
 cpSync(
   path.join(assets, "typescript/tsconfig.json"),
   path.join(consumer, "tsconfig.json")
