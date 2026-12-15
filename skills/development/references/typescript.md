@@ -61,7 +61,6 @@ Use the [frozen Ultracite example](javascript.md#adopt-the-oxlint-groups) to che
 The [JavaScript placement and exceptions](javascript.md#javascript-body-comments) also apply to TypeScript.
 The rule recognizes TSDoc attached to local TypeScript declarations and existing TypeScript directives.
 Keep checks on existing TSDoc and suppression directives.
-Fix correctness and safety problems in the source.
 
 Matching code in `session.ts` has an unattached block comment before a return statement.
 
@@ -72,13 +71,11 @@ function read(): string {
 }
 ```
 
-The same file passes this rule with a contract on a declaration.
+The return type expresses the allowed value directly.
 
 ```ts
-function read(): string {
-  /** Persisted status accepted by version one of the protocol. */
-  const status = "active";
-  return status;
+function read(): "active" {
+  return "active";
 }
 ```
 

@@ -167,7 +167,6 @@ object Labels {
 ```
 
 The rule supplies diagnostics without moving or deleting code.
-Review detached constraints and confirm their external caller before relocating them.
 
 ## Kotest
 

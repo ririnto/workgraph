@@ -475,6 +475,9 @@ const Internal = class {
 export { Direct };
 export { Internal as Public };
 export { Store as Again };
+export class CachedStore extends Store {
+  override read() { return 2; }
+}
 `,
     messages: []
   },

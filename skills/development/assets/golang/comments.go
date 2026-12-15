@@ -1,9 +1,11 @@
-// Package comments registers a syntax-only golangci-lint module plugin.
 package comments
 
 import (
 	"go/ast"
+	"go/doc"
 	"regexp"
+	"sort"
+	"strings"
 
 	"github.com/golangci/plugin-module-register/register"
 	"golang.org/x/tools/go/analysis"
@@ -29,47 +31,61 @@ func (plugin) GetLoadMode() string {
 	return register.LoadModeSyntax
 }
 
-// These forms are consumed by Go, existing lint tools, or legal tooling.
 var reserved = regexp.MustCompile(`^(?://(?:go:generate[ \t]|line[ \t]|nolint(?:[: \t]|$)|lint:(?:ignore|file-ignore)[ \t])|/\*line[ \t]|(?://|/\*)[ \t\r\n*!]*(?i:SPDX-(?:License-Identifier|FileCopyrightText):|copyright\b[ \t]*:?[ \t]*(?:[0-9]{4}\b|©|\(c\))|©))`)
 
 type commentBoundaries struct {
-	docs   map[*ast.CommentGroup]bool
+	kept   map[*ast.CommentGroup]bool
 	bodies []*ast.BlockStmt
 }
 
-func collectCommentBoundaries(file *ast.File) commentBoundaries {
+func collectCommentBoundaries(file *ast.File, outputs map[string]bool) commentBoundaries {
 	var bodies []*ast.BlockStmt
-	docs := make(map[*ast.CommentGroup]bool)
+	kept := make(map[*ast.CommentGroup]bool)
 	ast.Inspect(file, func(node ast.Node) bool {
 		var body *ast.BlockStmt
 		switch node := node.(type) {
 		case *ast.FuncDecl:
 			body = node.Body
+			if node.Recv == nil && body != nil && outputs[node.Name.Name] {
+				end := sort.Search(len(file.Comments), func(i int) bool {
+					return file.Comments[i].End() > body.End()
+				})
+				if end > 0 {
+					kept[file.Comments[end-1]] = true
+				}
+			}
 		case *ast.FuncLit:
 			body = node.Body
 		case *ast.GenDecl:
-			docs[node.Doc] = true
+			kept[node.Doc] = true
 		case *ast.TypeSpec:
-			docs[node.Doc] = true
+			kept[node.Doc] = true
 		case *ast.ValueSpec:
-			docs[node.Doc] = true
+			kept[node.Doc] = true
 		case *ast.Field:
-			docs[node.Doc] = true
+			kept[node.Doc] = true
 		}
 		if body != nil && (len(bodies) == 0 || bodies[len(bodies)-1].End() < body.Pos()) {
 			bodies = append(bodies, body)
 		}
 		return true
 	})
-	return commentBoundaries{bodies: bodies, docs: docs}
+	return commentBoundaries{bodies: bodies, kept: kept}
 }
 
 func run(pass *analysis.Pass) (any, error) {
 	for _, file := range pass.Files {
-		boundaries := collectCommentBoundaries(file)
+		filename := pass.Fset.PositionFor(file.Pos(), false).Filename
+		outputs := make(map[string]bool)
+		if strings.HasSuffix(filename, "_test.go") {
+			for _, example := range doc.Examples(file) {
+				outputs["Example"+example.Name] = example.Output != "" || example.EmptyOutput
+			}
+		}
+		boundaries := collectCommentBoundaries(file, outputs)
 		bodies := boundaries.bodies
 		for _, group := range file.Comments {
-			if !boundaries.docs[group] {
+			if !boundaries.kept[group] {
 				for _, comment := range group.List {
 					for len(bodies) > 0 && bodies[0].End() < comment.Pos() {
 						bodies = bodies[1:]

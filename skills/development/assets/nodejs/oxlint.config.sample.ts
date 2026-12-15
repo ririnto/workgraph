@@ -3,9 +3,6 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "oxlint";
 import core from "ultracite/oxlint/core";
 
-/**
- * Apply source-scoped lint rules with the project's TypeScript graph.
- */
 export default defineConfig({
   extends: [core],
   options: { typeAware: true },

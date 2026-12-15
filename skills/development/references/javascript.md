@@ -62,7 +62,7 @@ Let CI select pnpm from `packageManager` and provision Node where the project ne
 
 Apply the comment override from the [shared Oxlint config](../assets/nodejs/oxlint.config.sample.ts) to the project's `js`, `jsx`, `mjs`, and `cjs` paths when the project adopts it.
 The rule flags standalone and trailing line comments and block comments in block-bodied functions, methods, and callbacks.
-It preserves JSDoc attached to a supported declaration, recognized tool directives, and legal markers.
+It preserves declaration JSDoc, standalone [type declarations](https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html#typedef-callback-and-param) such as `@typedef`, recognized tool directives and legal markers.
 Comments outside block-bodied functions remain subject to the consumer's existing checks.
 Verify the consumer before moving or deleting a directive.
 The rule supplies diagnostics without editing source.
@@ -76,18 +76,13 @@ function render(label) {
 }
 ```
 
-This example passes the rule with type information on the declaration and a coverage directive used by the project.
+This example keeps the parameter type consumed by `checkJs`.
 
 ```js
 /**
  * @param {string} label
- * @returns {string}
  */
 function render(label) {
-  /* c8 ignore next */
   return label.trim();
 }
 ```
-
-The rule checks placement and known syntax.
-Review whether declaration documentation conveys a real contract and whether remaining comments in other locations describe live behavior.
