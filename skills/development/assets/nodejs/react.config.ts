@@ -1,9 +1,8 @@
 import { defineConfig } from "oxlint";
+import react from "ultracite/oxlint/react";
 
-/**
- * Apply to browser product modules with named React imports and explicit integration ownership.
- */
 export default defineConfig({
+  extends: [react],
   overrides: [
     {
       files: ["src/product/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
@@ -51,5 +50,11 @@ export default defineConfig({
         ]
       }
     }
-  ]
+  ],
+  rules: {
+    "jsx-a11y/no-autofocus": "error",
+    "react/forward-ref-uses-ref": "error",
+    "react/no-array-index-key": "error",
+    "react/no-unknown-property": "error"
+  }
 });

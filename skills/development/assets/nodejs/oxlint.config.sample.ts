@@ -21,6 +21,9 @@ export default defineConfig({
     }
   ],
   rules: {
+    "eslint/no-useless-assignment": "error",
+    "eslint/no-void": ["error", { allowAsStatement: false }],
+    "import/no-dynamic-require": "error",
     "jsdoc/require-param-description": "off",
     "jsdoc/require-param-name": "off",
     "jsdoc/require-property": "off",
@@ -33,6 +36,11 @@ export default defineConfig({
     "jsdoc/require-yields": "off",
     "jsdoc/require-yields-description": "off",
     "jsdoc/require-yields-type": "off",
-    "typescript/ban-ts-comment": ["error", { "ts-expect-error": false }]
+    "promise/no-return-in-finally": "error",
+    "typescript/ban-ts-comment": ["error", { "ts-expect-error": false }],
+    "typescript/no-floating-promises": ["error", { ignoreVoid: false }],
+    "typescript/no-require-imports": "error",
+    "unicorn/no-useless-iterator-to-array": "error",
+    "unicorn/no-useless-undefined": "off"
   }
 });
