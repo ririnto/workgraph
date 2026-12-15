@@ -120,12 +120,14 @@ Review import conversion and control-flow changes for semantic equivalence.
 For a fresh project, copy the bundled [Kotlin .editorconfig](../assets/gradle/.editorconfig) to the consumer root.
 The standard ktlint rules can run independently.
 For an existing project, merge only the selected entries into its Kotlin section and retain its other rules and formatter settings.
-The [ktlint 1.8.0 documentation](https://github.com/ktlint/ktlint/blob/1.8.0/documentation/release-latest/docs/install/cli.md#rule-configuration-editorconfig) describes normal EditorConfig lookup.
+The [ktlint 2.0.0 documentation](https://github.com/ktlint/ktlint/blob/2.0.0/documentation/release-latest/docs/install/cli.md#rule-configuration-editorconfig) describes normal EditorConfig lookup.
 
 For a standalone project, copy the whole Kotlin sample from the directory containing its [root build](../assets/gradle/build.gradle.kts).
-Include the [wrapper](../assets/gradle/gradlew), the [default catalog](../assets/gradle/gradle/libs.versions.toml), the [buildSrc build](../assets/gradle/buildSrc/build.gradle.kts), and its complete sources and [provider registration](../assets/gradle/buildSrc/src/main/resources/META-INF/services/com.pinterest.ktlint.cli.ruleset.core.api.RuleSetProviderV3).
+Include the [wrapper](../assets/gradle/gradlew), the [default catalog](../assets/gradle/gradle/libs.versions.toml), the [buildSrc build](../assets/gradle/buildSrc/build.gradle.kts), and its complete sources and [provider registration](../assets/gradle/buildSrc/src/main/resources/META-INF/services/io.github.ktlint.core.cli.ruleset.core.api.RuleSetV2Provider).
 Keep the bundled [MIT notice](../assets/gradle/LICENSE), [Apache-2.0 license](../assets/gradle/LICENSE-APACHE), and [attribution](../assets/gradle/NOTICE).
 Use JDK 21 or later.
+The sample retains [Gradle 9.9.4](https://docs.gradle.org/9.9.4/release-notes.html) for its security fixes.
+This is newer than the [maximum fully supported Gradle version for Kotlin 2.5.0](https://kotlinlang.org/docs/gradle-configure-project.html#apply-the-plugin), 9.8.1.
 
 ```sh
 ./gradlew ktlintCheck
@@ -133,7 +135,8 @@ Use JDK 21 or later.
 
 Gradle builds `buildSrc` before the sample and the root build adds its managed output to ktlint's worker classpath via `ktlintRuleset`.
 When merging into an existing Gradle project, keep its own catalog and settings, merge only the needed entries from the sample, and attach the ruleset via the existing plugin configuration.
-Compare the selected engine version with the ruleset's compile-only API dependencies.
+Use the same ktlint version for the worker and the compile-only API dependencies.
+For [ktlint 2.x](https://ktlint.github.io/ktlint/2.0.0/api/migrate-to-ktlint-2.x/), register `lint.rules.LintRules` as a `RuleSetV2Provider` and remove the old service entry.
 Run the consumer's normal lint command on both a conforming source and a violation.
 
 ## Kotlin body comments
