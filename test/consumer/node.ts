@@ -70,11 +70,22 @@ const labelSource = `/**
 export const trimLabel = (label) => label.name.trim();
 
 trimLabel({ name: "North" });
+
+export const defaultLabel = () => {
+  /**
+   * Region names accepted by the upstream feed.
+   * @typedef {"North" | "South"} Region
+   */
+  /** @type {Region} */
+  const region = "North";
+  return region;
+};
 `;
 writeFileSync(caller, call);
 writeFileSync(dependency, "export const readCount = (): number => 1;\n");
 writeFileSync(labels, labelSource);
 run(["check"]);
+assertSource(labels, labelSource);
 const commentedBody = validBody.replace(
   '  labels.push("North");',
   '  // Add North.\n  labels.push("North");'
@@ -92,10 +103,18 @@ assert.partialDeepStrictEqual(checkLint(), {
 });
 assertSource(bodyComments, commentedBody);
 writeFileSync(bodyComments, validBody);
-writeFileSync(labels, labelSource.replace('name: "North"', "name: 1"));
+writeFileSync(
+  labels,
+  labelSource
+    .replace('name: "North"', "name: 1")
+    .replace('region = "North"', 'region = "West"')
+);
 assert.equal(
   run(["check:typecheck", "--pretty", "false", "--listEmittedFiles"], 1).trim(),
-  "src/labels.js(11,13): error TS2322: Type 'number' is not assignable to type 'string'."
+  [
+    "src/labels.js(11,13): error TS2322: Type 'number' is not assignable to type 'string'.",
+    "src/labels.js(19,9): error TS2322: Type '\"West\"' is not assignable to type 'Region'."
+  ].join("\n")
 );
 writeFileSync(labels, labelSource);
 const asynchronous =

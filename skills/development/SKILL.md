@@ -64,7 +64,7 @@ Prefer a parser or literal operation when it expresses the intent more clearly.
 
 Check scheduling, cancellation and error propagation when changing async code.
 Preserve required cleanup on every exit and check the cost and exposure of new logging.
-Follow the [comment guidance](references/code-comments.md) when moving, adding or removing comments or directives.
+Review [comments and directives](references/code-comments.md) in changed code.
 
 ## Use the project's tools
 

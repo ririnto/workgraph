@@ -36,12 +36,31 @@ const args = [
 ];
 const fixture = path.join(example, "fixture.go");
 const clean = "package status\n\nfunc Probe() int {\n\treturn 1\n}\n";
+const exampleTest = path.join(example, "status_test.go");
+const examples = `package status
+
+import "fmt"
+
+func ExampleRead() {
+	fmt.Println(Read())
+	// Unordered output:
+	// 1
+}
+
+func ExampleRead_empty() {
+	Read()
+	// Output:
+}
+`;
+writeFileSync(exampleTest, examples);
 writeFileSync(fixture, clean);
+run(["test", "./example"]);
 run(args);
 assertSource(fixture, clean);
+assertSource(exampleTest, examples);
 const source = clean
   .replace("func Probe", "func obsolete() int { return 0 }\n\nfunc Probe")
-  .replace("\treturn 1", "\t// Return 1.\n\treturn 1");
+  .replace("\treturn 1", "\t// Output: 1\n\treturn 1");
 writeFileSync(fixture, source);
 run(args, 1);
 assert.partialDeepStrictEqual(JSON.parse(readFileSync(report, "utf-8")), {

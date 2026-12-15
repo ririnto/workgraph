@@ -71,11 +71,10 @@ Run required configurations when build tags change the files being checked.
 The `comments` analyzer reports loose line and block comments inside Go functions and closures.
 It preserves parser-attached declaration documentation, SPDX and copyright markers, and recognized directives such as `//go:generate`, `//line`, `/*line ...*/`, `//nolint`, and Staticcheck's `//lint:ignore` and `//lint:file-ignore`.
 Preserve the directives' existing consumers and let the consumer's other lint rules check suppression policy.
-Remove comments that repeat the code.
 The checks supply diagnostics without editing source.
 
 Keep standard generated-file and `Deprecated:` markers where they communicate actual status to tools.
-Keep the `// Output:` marker in executable examples, including examples with empty output.
+The analyzer preserves the final [example output](https://pkg.go.dev/testing#hdr-Examples) group in test files, including empty and unordered output.
 Place blank imports where the executable or test owns the side effect and verify that required registrations still run.
 
 The `gocritic` checks `commentedOutCode` and `commentedOutImport` look for disabled Go statements and imports.
