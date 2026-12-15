@@ -32,8 +32,6 @@ Use iterative traversal or an explicit work list when input depth can exceed the
 ## Declaration documentation
 
 Preserve type information carried by JSDoc, including information consumed by TypeScript checkJs.
-Follow documented project API and tooling requirements for JSDoc, including required tags and formatting.
-Describe constraints and behavior that public API callers need to know.
 Remove empty JSDoc blocks and tags added solely to satisfy a lint requirement.
 
 ## Adopt the Oxlint groups
@@ -56,7 +54,6 @@ Keep existing rules and formatter settings.
 Adapt the source globs.
 Merge the sample's JSDoc rule settings if the project adopts its JSDoc policy.
 The sample runs type-aware linting and JSDoc type checks together.
-Scope additional JSDoc tag checks to the files whose type-checking or published API workflow needs them.
 The comments check needs the local rule.
 The indexed named capture check needs `eslint-plugin-regexp`.
 Let CI select pnpm from `packageManager` and provision Node where the project needs it.
@@ -67,7 +64,7 @@ Apply the comment override from the [shared Oxlint config](../assets/nodejs/oxli
 The rule flags standalone and trailing line comments and block comments in block-bodied functions, methods, and callbacks.
 It preserves JSDoc attached to a supported declaration, recognized tool directives, and legal markers.
 Comments outside block-bodied functions remain subject to the consumer's existing checks.
-Use declaration documentation for genuine contracts and verify the consumer before moving or deleting a directive.
+Verify the consumer before moving or deleting a directive.
 The rule supplies diagnostics without editing source.
 
 This JavaScript example has a loose block comment and a trailing workaround note.

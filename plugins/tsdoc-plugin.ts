@@ -7,7 +7,7 @@ import type {
 } from "@oxlint/plugins";
 
 /** Keep the rule compatible with contexts that only provide a filename method. */
-type RuleContext = Pick<Context, "options" | "report" | "sourceCode"> &
+type RuleContext = Pick<Context, "report" | "sourceCode"> &
   Partial<Pick<Context, "filename">> & {
     getFilename?: () => string;
   };
@@ -52,13 +52,6 @@ const nodeName = (node: ESTree.Node): string =>
   nameOf("key" in node ? node.key : undefined) ??
   "[anonymous]";
 
-/**
- * Narrow a class element to public members that require TSDoc.
- *
- * @param element Class body element to inspect.
- * @returns True for public or protected methods and properties, including
- *   constructors and implicitly public members.
- */
 const isPublicClassElement = (
   element: ESTree.ClassElement
 ): element is ESTree.MethodDefinition | ESTree.PropertyDefinition =>
@@ -124,8 +117,7 @@ const exportStatementName = (
 
 const exportTsdocRule = {
   create(context: RuleContext) {
-    const { options, sourceCode } = context;
-    const requireDocumentation = options[0] !== "format-only";
+    const { sourceCode } = context;
     const checkedClasses = new WeakSet<ESTree.Class>();
     /**
      * Find TSDoc blocks before a node or its export wrapper.
@@ -142,19 +134,9 @@ const exportTsdocRule = {
       ].filter(
         (comment) => comment.type === "Block" && comment.value.startsWith("*")
       );
-    /**
-     * Report missing TSDoc or delimiters that share a documentation line.
-     *
-     * @param node AST node to attach the diagnostic to.
-     * @param kind Human-readable declaration kind for the diagnostic message.
-     * @param name Human-readable declaration name for the diagnostic message.
-     * @returns Nothing.
-     */
     const report = (node: ESTree.Node, kind: string, name: string): void => {
-      const comments = tsdocComments(node);
       if (
-        (requireDocumentation && comments.length === 0) ||
-        !comments.every(
+        !tsdocComments(node).every(
           (comment) =>
             /^\*[ \t]*\r?\n[\s\S]*\r?\n[ \t]*$/u.test(comment.value) &&
             /^[ \t]*$/u.test(
@@ -170,7 +152,7 @@ const exportTsdocRule = {
       ) {
         context.report({
           data: { kind, name },
-          messageId: comments.length === 0 ? "missingTsdoc" : "multilineTsdoc",
+          messageId: "multilineTsdoc",
           node
         });
       }
@@ -330,12 +312,10 @@ const exportTsdocRule = {
       description: "Check multiline TSDoc on exported TypeScript declarations."
     },
     messages: {
-      missingTsdoc:
-        'Missing TSDoc for exported public API {{kind}} "{{name}}".',
       multilineTsdoc:
         'Use multiline TSDoc with opening and closing delimiters on separate lines for exported {{kind}} "{{name}}".'
     },
-    schema: [{ enum: ["required", "format-only"] }],
+    schema: [],
     type: "suggestion"
   }
 } satisfies CreateRule;
@@ -349,7 +329,7 @@ const exportTsdocRule = {
 const plugin = {
   meta: { name: "tsdoc" },
   rules: {
-    "require-export-tsdoc": exportTsdocRule
+    "format-export-tsdoc": exportTsdocRule
   }
 } satisfies Plugin;
 

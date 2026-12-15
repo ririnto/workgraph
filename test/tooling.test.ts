@@ -4,7 +4,6 @@ import {
   copyFileSync,
   cpSync,
   mkdirSync,
-  renameSync,
   symlinkSync,
   writeFileSync
 } from "node:fs";
@@ -94,10 +93,7 @@ await test("the script suffix check reports indexed and untracked JavaScript in 
   );
 });
 
-const createUltraciteFixture = (
-  t: TestContext,
-  publicApiFiles: readonly string[] = []
-): string => {
+const createUltraciteFixture = (t: TestContext): string => {
   const root = path.resolve(import.meta.dirname, "..");
   const directory = fixtureDirectory(t, "ultracite-fixture-");
   copyRepositoryFiles(directory, [
@@ -110,26 +106,6 @@ const createUltraciteFixture = (
     cpSync(path.join(root, entry), path.join(directory, entry), {
       recursive: true
     });
-  }
-  if (publicApiFiles.length > 0) {
-    const config = path.join(directory, "oxlint.config.ts");
-    renameSync(config, path.join(directory, "workgraph.oxlint.config.ts"));
-    writeFileSync(
-      config,
-      `import workgraph from "./workgraph.oxlint.config.ts";
-
-export default {
-  ...workgraph,
-  overrides: [
-    ...workgraph.overrides,
-    {
-      files: ${JSON.stringify(publicApiFiles)},
-      rules: { "tsdoc/require-export-tsdoc": ["error", "required"] }
-    }
-  ]
-};
-`
-    );
   }
   symlinkSync(
     path.join(root, "node_modules"),
@@ -184,7 +160,7 @@ const runUltraciteFixture = async (directory: string, files: string[]) => {
   return { diagnostics, status };
 };
 
-const tsdocRule = "tsdoc(require-export-tsdoc)";
+const tsdocRule = "tsdoc(format-export-tsdoc)";
 
 await test("repository lint rules", { concurrency: 2 }, async (t) => {
   const directory = createUltraciteFixture(t);
@@ -243,6 +219,9 @@ const makeLabels = (lengthLimit = 6) => {
 makeLabels();
 `;
   const accepted = {
+    "expected.ts": `// @ts-expect-error
+export const legacy: string = 1;
+`,
     "awaited.test.ts": `import assert from "node:assert/strict";
 import { suite as group, test as register } from "node:test";
 
@@ -349,10 +328,7 @@ last\`;
     "malformed.ts":
       '/** Stable label serialized to the local cache. */\nexport const state = "active";\n',
     "blank.js": "/**\n *\n */\nexport const blank = 1;\n",
-    "suppression.ts": `// @ts-expect-error: The fixture verifies the legacy numeric payload.
-export const legacy: string = 1;
-
-// @ts-expect-error
+    "suppression.ts": `// @ts-ignore
 export const unjustified: string = 2;
 `,
     ...Object.fromEntries(matchingFiles.map((file) => [file, matchingComment])),
@@ -430,7 +406,7 @@ export const unjustified: string = 2;
         "comment lint reports loose body and module comments once and honors language matching",
         () => {
           const message =
-            "Delete comments that restate code. Remove dead code and fix workarounds. Use declaration docs for contracts the code cannot express.";
+            "Delete comments that restate code. Remove dead code and fix workarounds.";
           const commentFiles = new Set([...matchingFiles, ...nonmatchingFiles]);
           assert.deepEqual(
             result.diagnostics
@@ -450,7 +426,7 @@ export const unjustified: string = 2;
         }
       );
       await rulesTest.test(
-        "rejects empty blocks and unexplained suppressions",
+        "rejects empty blocks and unchecked suppressions",
         () => {
           assert.deepEqual(
             result.diagnostics
@@ -462,7 +438,8 @@ export const unjustified: string = 2;
               .toSorted(),
             [
               "blank.js: jsdoc(no-blank-blocks)",
-              "suppression.ts: typescript(ban-ts-comment)"
+              "suppression.ts: typescript(ban-ts-comment)",
+              "suppression.ts: typescript(prefer-ts-expect-error)"
             ]
           );
         }
@@ -499,18 +476,7 @@ export { Direct };
 export { Internal as Public };
 export { Store as Again };
 `,
-    messages: [
-      'Missing TSDoc for exported public API class "Store".',
-      'Missing TSDoc for exported public API export list "Again".',
-      'Missing TSDoc for exported public API export list "Direct".',
-      'Missing TSDoc for exported public API export list "Public".',
-      'Missing TSDoc for exported public API method "constructor".',
-      'Missing TSDoc for exported public API method "read".',
-      'Missing TSDoc for exported public API method "run".',
-      'Missing TSDoc for exported public API property "enabled".',
-      'Missing TSDoc for exported public API property "status".',
-      'Missing TSDoc for exported public API property "status".'
-    ]
+    messages: []
   },
   "source.js": {
     source: "export class JavaScript { read() { return 1; } }\n",
@@ -539,9 +505,6 @@ export const { name: implementationName } = class Internal {
 };
 `,
     messages: [
-      'Missing TSDoc for exported public API method "constructor".',
-      'Missing TSDoc for exported public API method "protectedMissing".',
-      'Missing TSDoc for exported public API method "publicMissing".',
       'Use multiline TSDoc with opening and closing delimiters on separate lines for exported method "invalid".'
     ]
   },
@@ -576,9 +539,6 @@ export default (class {
 });
 `,
     messages: [
-      'Missing TSDoc for exported public API method "constructor".',
-      'Missing TSDoc for exported public API method "run".',
-      'Missing TSDoc for exported public API property "status".',
       'Use multiline TSDoc with opening and closing delimiters on separate lines for exported method "read".'
     ]
   },
@@ -596,7 +556,7 @@ export default (class {
  */
 export = Store;
 `,
-    messages: ['Missing TSDoc for exported public API method "read".']
+    messages: []
   },
   "documented.ts": {
     source: `class Store {
@@ -654,8 +614,6 @@ new Internal().run();
 export = Store;
 `,
     messages: [
-      'Missing TSDoc for exported public API method "constructor".',
-      'Missing TSDoc for exported public API property "status".',
       'Use multiline TSDoc with opening and closing delimiters on separate lines for exported method "read".'
     ]
   },
@@ -671,23 +629,23 @@ export = class {
   }
 };
 `,
-    messages: ['Missing TSDoc for exported public API method "run".']
+    messages: []
   },
   "undocumented-assignment.ts": {
     source: `const value = 1;
 
 export = value;
 `,
-    messages: ['Missing TSDoc for exported public API export assignment "=".']
+    messages: []
   }
 } satisfies Record<string, { source: string; messages: readonly string[] }>;
 
 await test(
-  "TSDoc checks exported classes and skips private, documented, and JavaScript members",
+  "TSDoc checks existing comments on exported classes",
   { concurrency: 2 },
   async (t) => {
     const files = Object.keys(classFixtures);
-    const directory = createUltraciteFixture(t, ["*.ts", "*.js"]);
+    const directory = createUltraciteFixture(t);
     writeFixtureFiles(
       directory,
       Object.fromEntries(
@@ -704,24 +662,27 @@ await test(
           { diagnostics: [], status: 0 }
         );
       }),
-      t.test("reports only undocumented public members", async () => {
-        const { diagnostics, status } = await runUltraciteFixture(
-          directory,
-          files.filter((file) => file !== "default-documented.ts")
-        );
-        assert.equal(status, 1);
-        assert.deepEqual(
-          diagnostics
-            .filter(({ code }) => code === tsdocRule)
-            .map(({ filename, message }) => `${filename}: ${message}`)
-            .toSorted(),
-          Object.entries(classFixtures)
-            .flatMap(([file, { messages }]) =>
-              messages.map((message) => `${file}: ${message}`)
-            )
-            .toSorted()
-        );
-      })
+      t.test(
+        "reports malformed comments and permits undocumented exports",
+        async () => {
+          const { diagnostics, status } = await runUltraciteFixture(
+            directory,
+            files.filter((file) => file !== "default-documented.ts")
+          );
+          assert.equal(status, 1);
+          assert.deepEqual(
+            diagnostics
+              .filter(({ code }) => code === tsdocRule)
+              .map(({ filename, message }) => `${filename}: ${message}`)
+              .toSorted(),
+            Object.entries(classFixtures)
+              .flatMap(([file, { messages }]) =>
+                messages.map((message) => `${file}: ${message}`)
+              )
+              .toSorted()
+          );
+        }
+      )
     ]);
   }
 );

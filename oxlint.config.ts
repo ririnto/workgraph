@@ -39,7 +39,8 @@ export default defineConfig({
     "oxc/no-accumulating-spread": "deny",
     "test-style/no-blank-lines-in-functions": "deny",
     "test-style-spacing/sibling-test-spacing": "deny",
-    "tsdoc/require-export-tsdoc": ["error", "format-only"],
+    "tsdoc/format-export-tsdoc": "error",
+    "typescript/ban-ts-comment": ["error", { "ts-expect-error": false }],
     "typescript/consistent-type-imports": [
       "error",
       { fixStyle: "separate-type-imports", prefer: "type-imports" }

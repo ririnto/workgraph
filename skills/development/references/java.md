@@ -21,10 +21,7 @@ Put overridden members first within each visibility group.
 9. Nested classes
 10. Nested enums
 
-## Declarations and documentation
-
-Use multiline Javadoc when an effectively public or protected declaration has a caller contract beyond its signature.
-Describe constraints callers need to know, such as ownership, side effects, or failure conditions.
+## Declarations
 
 Use lower camel case for values and upper camel case for types.
 Preserve names required by overridden contracts and `_` for language-supported unnamed bindings.
@@ -41,7 +38,7 @@ Prefer stable syntax over preview features.
 Preserve existing Java tooling, including Spotless with Palantir Java Format and Checkstyle when selected.
 Check formatter, checker, build-tool, and lint-runtime compatibility separately from the compilation target.
 
-Review whether Javadoc covers the caller contract and follows the multiline format.
+Check existing Javadoc for accuracy and multiline formatting.
 Review method-body spacing beyond the selected tools' proven coverage.
 Do not treat lexical logging patterns as semantic checks because text blocks and shadowed names can produce false positives.
 
