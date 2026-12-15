@@ -46,11 +46,13 @@ Do not use these short-circuit forms for those branches:
 Conditional expressions inside an `if` condition remain valid.
 Do not hide failures with `|| true`.
 Keep stdout and stderr visible or capture long output in a task log and show the relevant lines.
-Do not redirect output to `/dev/null` or discard it with equivalent options such as `curl -o /dev/null` or `curl --out-null`.
+Do not redirect stdout or stderr to `/dev/null` with shell operators such as `>`, `2>` or `&>`.
 Merging streams with `2>&1` preserves both when the destination retains the output.
 Use a native status-only mode when the output is unnecessary and errors remain visible.
-For an HTTP status check that needs a GET, save the response body in a private temporary file and report only the status and safe diagnostics.
-Preserve the command's exit status and keep response data out of logs.
+
+For HTTP status checks, curl can discard the response body with `-o /dev/null`, `-o/dev/null`, `--output /dev/null`, `--output=/dev/null` or `--out-null` where supported.
+Keep diagnostics visible, preserve the exit status and keep sensitive response data out of logs.
+
 Add output only when it supplies information the command's own diagnostics do not provide.
 Use `if command; then` instead of testing `$?` after intervening work.
 
