@@ -3,7 +3,6 @@
 ## Write for the caller
 
 Identify who loads the instructions, what they already know and which decision they need to make.
-Trace one real request from invocation to its observable result.
 When root instructions, nested skills and memory overlap, consolidate duplicates only in sources you may edit.
 Keep project rules in the project, task exceptions with the skill and tool mechanics with the host.
 Write user memory only for an authorized update to a preference that applies across projects.
@@ -22,11 +21,14 @@ Keep temporary assignments, local paths and model defaults out of reusable instr
 
 ## Verify the route
 
-Follow the changed links and fragments from the installed copy.
-Check what the caller can select and whether a representative request reaches the intended guidance.
+Select the installed skill in a fresh session and follow the changed links and fragments.
+Confirm that the request reaches the intended procedure.
 For upgrades, check the active package for superseded files as well as new ones.
 
-Validate structure mechanically and evaluate decisions through the resulting behavior.
-Start from the current prompt and remove one redundant role or formatting instruction at a time.
-Compare the same representative tasks at the same reasoning effort and preserve the behavior, style and output formats callers rely on.
+Run the same pair of requests before and after a rule change.
+Use one fixture and vary only the condition that should trigger the rule.
+Check what the caller sees in both cases, including what should stay unchanged.
+For example, the [Markdown sample](markdown.md#markdown-hidden-notes) should flag a hidden note and accept the same text displayed as inline code.
+
+For prompt comparisons, hold permissions and reasoning effort constant and check the required style and output format.
 For model comparisons, hold inputs and permissions constant, calibrate graders against known outcomes and report failed or ungraded runs separately.

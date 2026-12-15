@@ -2,7 +2,6 @@
 
 ## Assign responsibility
 
-Trace one request from the entry point to its observable result.
 Keep each business rule with the data it protects and the code that enforces it.
 Group code that changes for the same reason.
 Separate code when the callers, failure handling, or resource lifetimes differ.
@@ -17,7 +16,6 @@ Leave persistence-generated IDs, protocol-specific values, opaque tokens and fix
 
 ## Decide what to share
 
-Start with the existing interface and the simplest direct call.
 Add an abstraction for an explicit requirement or when a second production caller needs the same behavior.
 Check whether a change to the rule should affect both callers.
 Keep similar steps local when they serve different rules.
