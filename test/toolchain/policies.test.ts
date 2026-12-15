@@ -56,6 +56,8 @@ await suite("toolchain policies", { concurrency: 2 }, async () => {
       'curl -d "-o/dev/null" "$url"',
       'curl --data "--out-null" "$url"',
       'curl --output-dir /dev/null-dir "$url"',
+      'curl --output-dir "--out-null" -o result "$url"',
+      'curl --output-dir results -o "--out-null" "$url"',
       'curl --json "--output=/dev/null" "$url"',
       'curl -D headers.log -o response.bin "$url"',
       'curl --referer "--out-null" "$url"',
@@ -87,6 +89,7 @@ await suite("toolchain policies", { concurrency: 2 }, async () => {
       'curl --stderr /dev/null "$url"',
       'curl -Zso /dev/null "$url"',
       '/usr/bin/curl -D/dev/null "$url"',
+      'curl --output-dir results --out-null "$url"',
       'curl --out-null "$url"'
     ];
     const defect = [

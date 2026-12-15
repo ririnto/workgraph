@@ -77,7 +77,7 @@ const literalWord = (argument: Syntax | undefined): string | null => {
 const curlOutput =
   /^(?:--(?:output|stderr|dump-header)(?:=(?<long>.*))?|-[oD](?<short>.+)?)$/u;
 const curlValueOption =
-  /^(?:--(?:data(?:-ascii|-binary|-raw|-urlencode)?|header|referer|cookie|form(?:-string)?|json|write-out|url(?:-query)?|request|user(?:-agent)?)|-[dHFwXAueb])$/u;
+  /^(?:--(?:data(?:-ascii|-binary|-raw|-urlencode)?|header|referer|cookie|output-dir|form(?:-string)?|json|write-out|url(?:-query)?|request|user(?:-agent)?)|-[dHFwXAueb])$/u;
 
 const discardedCurlOutputs = (args: Syntax[]): Position[] => {
   const words = args.values();
