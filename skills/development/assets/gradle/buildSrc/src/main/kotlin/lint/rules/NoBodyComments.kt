@@ -1,19 +1,15 @@
 package lint.rules
 
-import com.pinterest.ktlint.rule.engine.core.api.AutocorrectDecision
-import com.pinterest.ktlint.rule.engine.core.api.Rule
-import com.pinterest.ktlint.rule.engine.core.api.RuleAutocorrectApproveHandler
-import com.pinterest.ktlint.rule.engine.core.api.RuleId
-import org.jetbrains.kotlin.com.intellij.lang.ASTNode
+import com.intellij.lang.ASTNode
+import io.github.ktlint.core.rule.engine.core.api.RuleId
+import io.github.ktlint.core.rule.engine.core.api.RuleV2
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtDeclaration
 import org.jetbrains.kotlin.psi.KtDeclarationWithBody
 import org.jetbrains.kotlin.psi.KtFunctionLiteral
 
 /** Diagnose loose comments in function bodies and lambdas without editing source. */
-internal class NoBodyComments :
-    Rule(RuleId("comments:no-body-comments"), About()),
-    RuleAutocorrectApproveHandler {
+internal class NoBodyComments : RuleV2(RuleId("comments:no-body-comments"), About()) {
     private companion object {
         val legalMarker: Regex =
             Regex(
@@ -22,10 +18,7 @@ internal class NoBodyComments :
             )
     }
 
-    override fun beforeVisitChildNodes(
-        node: ASTNode,
-        emit: (offset: Int, errorMessage: String, canBeAutoCorrected: Boolean) -> AutocorrectDecision
-    ) {
+    override fun beforeVisitChildNodes(node: ASTNode) {
         val text =
             when (node.elementType) {
                 KtTokens.EOL_COMMENT -> node.text.removePrefix("//")
@@ -59,8 +52,7 @@ internal class NoBodyComments :
         ) {
             emit(
                 node.startOffset,
-                "Delete comments that restate code. Remove dead code and fix workarounds.",
-                false
+                "Delete comments that restate code. Remove dead code and fix workarounds."
             )
         }
     }
