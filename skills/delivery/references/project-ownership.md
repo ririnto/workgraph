@@ -5,6 +5,10 @@ A saved project records a location and a task subagent handles a bounded assignm
 Resume the existing owner without interrupting unrelated work or starting a second owner.
 
 Check the repository root, branch, commit and local changes from the owner's checkout with `git rev-parse --show-toplevel HEAD` and `git status --short --branch`.
+After a pause, context compaction or handoff, reconcile the latest request with the original goal, corrections and remaining constraints.
+Compare the owner's scope and checkout with open PRs and what already works on `main`.
+If they disagree, preserve existing changes, investigate the discrepancy and continue only confirmed, unfinished work you own.
+
 Give each shared resource one writer and isolate concurrent edits.
 Before transferring ownership, confirm that the previous writer has stopped and the new owner can reach the changes and verification evidence.
 
