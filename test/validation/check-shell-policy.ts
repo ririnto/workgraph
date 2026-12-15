@@ -14,6 +14,7 @@ interface Syntax {
   End?: Position;
   OpPos?: Position;
   Word?: Syntax;
+  Args?: Syntax[];
   Parts?: Syntax[];
   Value?: string;
   Dollar?: boolean;
@@ -68,6 +69,51 @@ const literal = (part: Syntax): string | null => {
   return null;
 };
 
+const literalWord = (argument: Syntax | undefined): string | null => {
+  const parts = argument?.Parts?.map(literal);
+  return parts && !parts.includes(null) ? parts.join("") : null;
+};
+
+const curlOutput =
+  /^(?:--(?:output|stderr|dump-header)(?:=(?<long>.*))?|-[oD](?<short>.+)?)$/u;
+const curlValueOption =
+  /^(?:--(?:data(?:-ascii|-binary|-raw|-urlencode)?|header|referer|cookie|form(?:-string)?|json|write-out|url(?:-query)?|request|user(?:-agent)?)|-[dHFwXAueb])$/u;
+
+const discardedCurlOutputs = (args: Syntax[]): Position[] => {
+  const words = args.values();
+  if (path.posix.basename(literalWord(words.next().value) ?? "") !== "curl") {
+    return [];
+  }
+  const positions: Position[] = [];
+  for (const argument of words) {
+    const option = (literalWord(argument) ?? "").replace(
+      /^-[aBfgGiIjJklLMnNOpqRsSvVZ012346#:]+(?=[a-zA-Z])/u,
+      "-"
+    );
+    if (option === "--") {
+      break;
+    }
+    if (curlValueOption.test(option)) {
+      words.next();
+      continue;
+    }
+    const output = curlOutput.exec(option)?.groups;
+    if (output) {
+      const destination =
+        output.long ?? output.short ?? literalWord(words.next().value);
+      if (destination !== "/dev/null") {
+        continue;
+      }
+    } else if (option !== "--out-null") {
+      continue;
+    }
+    if (argument.Pos) {
+      positions.push(argument.Pos);
+    }
+  }
+  return positions;
+};
+
 const files = execFileSync(
   "git",
   [
@@ -101,6 +147,15 @@ for (const file of files.filter(Boolean)) {
       }
     } else if (entry !== null && typeof entry === "object") {
       const node: Syntax = entry;
+      if (node.Type === "CallExpr" && node.Args) {
+        for (const position of discardedCurlOutputs(node.Args)) {
+          diagnostics.push({
+            message:
+              "[R31] Keep curl output in a private file and preserve diagnostics.",
+            position
+          });
+        }
+      }
       for (const redirect of node.Redirs ?? []) {
         if (
           redirect.OpPos &&
@@ -110,20 +165,14 @@ for (const file of files.filter(Boolean)) {
               redirect.OpPos.Offset,
               redirect.OpPos.Offset + 2
             )
-          )
+          ) &&
+          literalWord(redirect.Word) === "/dev/null"
         ) {
-          const parts = redirect.Word?.Parts?.map(literal);
-          if (
-            parts &&
-            !parts.includes(null) &&
-            parts.join("") === "/dev/null"
-          ) {
-            diagnostics.push({
-              message:
-                "[R31] Preserve shell diagnostics instead of redirecting output to /dev/null.",
-              position: redirect.OpPos
-            });
-          }
+          diagnostics.push({
+            message:
+              "[R31] Preserve shell diagnostics instead of redirecting output to /dev/null.",
+            position: redirect.OpPos
+          });
         }
       }
       if (

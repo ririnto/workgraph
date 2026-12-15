@@ -47,7 +47,20 @@ await suite("toolchain policies", { concurrency: 2 }, async () => {
       'value="$1"',
       'printf "%s\\n" "literal > /dev/null"',
       "cat </dev/null",
-      "curl -o /dev/null https://example.invalid",
+      "run >task.log 2>&1",
+      "run 2>&1",
+      'echo "curl -o /dev/null"',
+      "other -o /dev/null",
+      'curl --output "$file" --stderr errors.log "$url"',
+      'curl --output response.bin --data /dev/null "$url"',
+      'curl -d "-o/dev/null" "$url"',
+      'curl --data "--out-null" "$url"',
+      'curl --output-dir /dev/null-dir "$url"',
+      'curl --json "--output=/dev/null" "$url"',
+      'curl -D headers.log -o response.bin "$url"',
+      'curl --referer "--out-null" "$url"',
+      'curl -se "--output=/dev/null" "$url"',
+      "curl -- -o /dev/null",
       'if [ -z "$value" ]; then exit 1; fi',
       '[[ "$value" == a* ]] && echo pattern',
       '[[ "$value" =~ ^a ]] && echo regex',
@@ -62,9 +75,21 @@ await suite("toolchain policies", { concurrency: 2 }, async () => {
       '  if [ -z "$item" ]; then exit 1; fi',
       "done"
     ];
-    const defect = [
+    const discarded = [
       "echo hello > /dev/null",
       'echo hello 2>>"/dev"/null',
+      "run &>/dev/null",
+      "run >/dev/null 2>&1",
+      "curl -o /dev/null https://example.invalid",
+      'curl -fsSo"/dev"/null "$url"',
+      'curl "$url" --output "/dev/null"',
+      'curl --output=/dev/null "$url"',
+      'curl --stderr /dev/null "$url"',
+      'curl -Zso /dev/null "$url"',
+      '/usr/bin/curl -D/dev/null "$url"',
+      'curl --out-null "$url"'
+    ];
+    const defect = [
       '[[ -n "$value" ]]',
       '[ "$value" != "" ] || exit 1',
       'case "$value" in',
@@ -89,14 +114,13 @@ await suite("toolchain policies", { concurrency: 2 }, async () => {
     const clean = await runNode(args, { ...fixture, timeout: 30_000 });
     assert.equal(clean.status, 0, clean.stderr);
     assert.equal(clean.stderr, "");
-    const source = `${[...control, ...defect].join("\n")}\n`;
+    const source = `${[...control, ...discarded, ...defect].join("\n")}\n`;
     const file = path.join(fixture.cwd, filename);
     writeFileSync(file, source);
     const rejected = await runNode(args, { ...fixture, timeout: 30_000 });
     assert.equal(rejected.status, 1, rejected.stderr);
     assert.deepEqual(ruleDiagnostics(rejected.stderr), [
-      { file: filename, rule: "R31" },
-      { file: filename, rule: "R31" },
+      ...discarded.map(() => ({ file: filename, rule: "R31" })),
       { file: filename, rule: "R33" },
       { file: filename, rule: "R33" },
       { file: filename, rule: "R33" },
