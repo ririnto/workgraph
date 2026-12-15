@@ -102,8 +102,9 @@ const createUltraciteFixture = (t: TestContext): string => {
     "package.json",
     "tsconfig.json"
   ]);
-  for (const entry of ["plugins", "skills/development/assets/nodejs/plugins"]) {
+  for (const entry of ["plugins", "skills/development/assets/nodejs"]) {
     cpSync(path.join(root, entry), path.join(directory, entry), {
+      filter: (source) => path.basename(source) !== "node_modules",
       recursive: true
     });
   }
@@ -219,6 +220,7 @@ const makeLabels = (lengthLimit = 6) => {
 makeLabels();
 `;
   const accepted = {
+    "skills/development/assets/nodejs/guide.md": "#   Heading\n",
     "expected.ts": `// @ts-expect-error
 export const legacy: string = 1;
 `,
@@ -339,7 +341,7 @@ export const unjustified: string = 2;
   writeFixtureFiles(directory, { ...accepted, ...rejected });
   await Promise.all([
     t.test(
-      "accepts awaited tests, internal exports, concise JSDoc and clean comments",
+      "accepts valid source and leaves nested sample Markdown to Markdownlint",
       async () => {
         assert.deepEqual(
           await runUltraciteFixture(directory, Object.keys(accepted)),
