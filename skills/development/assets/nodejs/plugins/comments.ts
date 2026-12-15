@@ -63,7 +63,8 @@ export default {
                 !documentation.has(start) &&
                 !(
                   comment.type === "Block" &&
-                  /^\*\s*(?:\*\s*)?@(?:typedef|callback|import)\b/u.test(
+                  comment.value.startsWith("*") &&
+                  /^[ \t]*\*?[ \t]*@(?:typedef|callback|import)\b/mu.test(
                     comment.value
                   )
                 ) &&

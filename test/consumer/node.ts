@@ -72,7 +72,10 @@ export const trimLabel = (label) => label.name.trim();
 trimLabel({ name: "North" });
 
 export const defaultLabel = () => {
-  /** @typedef {"North" | "South"} Region */
+  /**
+   * Region names accepted by the upstream feed.
+   * @typedef {"North" | "South"} Region
+   */
   /** @type {Region} */
   const region = "North";
   return region;
@@ -110,7 +113,7 @@ assert.equal(
   run(["check:typecheck", "--pretty", "false", "--listEmittedFiles"], 1).trim(),
   [
     "src/labels.js(11,13): error TS2322: Type 'number' is not assignable to type 'string'.",
-    "src/labels.js(16,9): error TS2322: Type '\"West\"' is not assignable to type 'Region'."
+    "src/labels.js(19,9): error TS2322: Type '\"West\"' is not assignable to type 'Region'."
   ].join("\n")
 );
 writeFileSync(labels, labelSource);
