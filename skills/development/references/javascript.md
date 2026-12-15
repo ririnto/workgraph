@@ -36,8 +36,9 @@ Remove empty JSDoc blocks and tags added solely to satisfy a lint requirement.
 
 ## Adopt the Oxlint groups
 
-For a standalone project, copy the Node sample directory containing its [manifest](../assets/nodejs/package.json), [catalog](../assets/nodejs/pnpm-workspace.yaml), [lockfile](../assets/nodejs/pnpm-lock.yaml), [Oxlint config](../assets/nodejs/oxlint.config.sample.ts), [Oxfmt config](../assets/nodejs/oxfmt.config.ts), and [TypeScript project config](../assets/nodejs/tsconfig.json).
-Rename `oxlint.config.sample.ts` to `oxlint.config.ts` when adopting the sample.
+For a standalone project, copy the Node sample directory containing its [manifest](../assets/nodejs/package.json), [catalog](../assets/nodejs/pnpm-workspace.yaml), [lockfile](../assets/nodejs/pnpm-lock.yaml), [Oxlint config](../assets/nodejs/oxlint.config.sample.ts), [Oxfmt config](../assets/nodejs/oxfmt.config.sample.ts), and [TypeScript project config](../assets/nodejs/tsconfig.json).
+In the standalone copy, rename `oxlint.config.sample.ts` to `oxlint.config.ts` and `oxfmt.config.sample.ts` to `oxfmt.config.ts`.
+Keep the sample names in Workgraph so [Oxfmt](https://oxc.rs/docs/guide/usage/formatter/config) and [Oxlint](https://oxc.rs/docs/guide/usage/linter/nested-config) use the repository settings there.
 Keep the [comment plugin](../assets/nodejs/plugins/comments.ts) in `plugins/` and the [renderer](../assets/nodejs/src/render.ts) and [session example](../assets/nodejs/src/session.ts) in `src/`.
 The standalone sample targets Node.js 24.
 For another runtime, align `engines.node`, the TypeScript preset and `@types/node` with the consumer's supported versions.

@@ -26,7 +26,6 @@ const checkLint = (): unknown => {
 };
 
 for (const entry of [
-  "oxfmt.config.ts",
   "package.json",
   "pnpm-lock.yaml",
   "pnpm-workspace.yaml",
@@ -38,10 +37,12 @@ for (const entry of [
     recursive: true
   });
 }
-cpSync(
-  path.join(assets, "nodejs", "oxlint.config.sample.ts"),
-  path.join(consumer, "oxlint.config.ts")
-);
+for (const tool of ["oxfmt", "oxlint"]) {
+  cpSync(
+    path.join(assets, "nodejs", `${tool}.config.sample.ts`),
+    path.join(consumer, `${tool}.config.ts`)
+  );
+}
 run(["install", "--frozen-lockfile"]);
 const bodyComments = path.join(consumer, "src/body-comments.ts");
 const validBody = `const addLabel = (labels: string[]): number => {
@@ -69,7 +70,9 @@ const labelSource = `/**
  */
 export const trimLabel = (label) => label.name.trim();
 
-trimLabel({ name: "North" });
+trimLabel({
+  name: "North"
+});
 
 export const defaultLabel = () => {
   /**
@@ -112,8 +115,8 @@ writeFileSync(
 assert.equal(
   run(["check:typecheck", "--pretty", "false", "--listEmittedFiles"], 1).trim(),
   [
-    "src/labels.js(11,13): error TS2322: Type 'number' is not assignable to type 'string'.",
-    "src/labels.js(19,9): error TS2322: Type '\"West\"' is not assignable to type 'Region'."
+    "src/labels.js(12,3): error TS2322: Type 'number' is not assignable to type 'string'.",
+    "src/labels.js(21,9): error TS2322: Type '\"West\"' is not assignable to type 'Region'."
   ].join("\n")
 );
 writeFileSync(labels, labelSource);
