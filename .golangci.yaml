@@ -90,18 +90,15 @@ linters:
       enable:
         - pkg-doc
         - single-pkg-doc
-        - require-pkg-doc
         - start-with-name
         - no-unused-link
     govet:
       enable-all: true
     nolintlint:
-      require-explanation: true
       require-specific: true
     revive:
       severity: warning
       rules:
-        - name: blank-imports
         - name: context-as-argument
         - name: context-keys-type
         - name: dot-imports
@@ -130,13 +127,6 @@ linters:
         - "-ST1020"
         - "-ST1021"
         - "-ST1022"
-  exclusions:
-    rules:
-      # Importing the comments package at the module root registers the analyzer.
-      - path-except: '^[^/]+\.go$'
-        linters:
-          - godoclint
-        text: "^package (should have a godoc|godoc should start with) "
 
 formatters:
   enable:

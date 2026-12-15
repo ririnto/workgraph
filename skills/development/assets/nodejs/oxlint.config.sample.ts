@@ -35,6 +35,7 @@ export default defineConfig({
     "jsdoc/require-throws-type": "off",
     "jsdoc/require-yields": "off",
     "jsdoc/require-yields-description": "off",
-    "jsdoc/require-yields-type": "off"
+    "jsdoc/require-yields-type": "off",
+    "typescript/ban-ts-comment": ["error", { "ts-expect-error": false }]
   }
 });

@@ -48,7 +48,7 @@ assert.partialDeepStrictEqual(JSON.parse(readFileSync(report, "utf-8")), {
   Issues: [
     {
       FromLinter: "comments",
-      Text: "Remove redundant comments and commented-out code. Fix workarounds at their source. Move caller contracts to the declaration."
+      Text: "Remove redundant comments and commented-out code. Fix workarounds at their source."
     },
     { FromLinter: "unused", Text: "func obsolete is unused" }
   ]

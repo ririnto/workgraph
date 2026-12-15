@@ -29,10 +29,7 @@ Use `strings.Builder` for repeated concatenation in loops.
 Pre-size maps and slices when required hot-path performance justifies it.
 Sort map keys when iteration order is observable.
 
-Document exported declarations in supported package APIs when callers need information beyond the signature.
-Start those comments with the identifier's name.
-Write a package comment when callers need a package-wide contract, such as the effect of importing a registration package.
-Start that comment with `Package` and the package name.
+If present, declaration comments start with the identifier's name and package comments with `Package` and the package name.
 
 Use table-driven subtests for pure logic when they fit the behavior under test.
 Use `t.Parallel()` for independent cases whose setup and shared resources permit it.
@@ -74,12 +71,12 @@ Run required configurations when build tags change the files being checked.
 The `comments` analyzer reports loose line and block comments inside Go functions and closures.
 It preserves parser-attached declaration documentation, SPDX and copyright markers, and recognized directives such as `//go:generate`, `//line`, `/*line ...*/`, `//nolint`, and Staticcheck's `//lint:ignore` and `//lint:file-ignore`.
 Preserve the directives' existing consumers and let the consumer's other lint rules check suppression policy.
-Remove comments that repeat the code and move caller contracts to their declarations.
+Remove comments that repeat the code.
 The checks supply diagnostics without editing source.
 
 Keep standard generated-file and `Deprecated:` markers where they communicate actual status to tools.
 Keep the `// Output:` marker in executable examples, including examples with empty output.
-Place blank imports where the executable or test owns the side effect and document library side effects that callers depend on.
+Place blank imports where the executable or test owns the side effect and verify that required registrations still run.
 
 The `gocritic` checks `commentedOutCode` and `commentedOutImport` look for disabled Go statements and imports.
 They use recognition heuristics and can miss snippets.

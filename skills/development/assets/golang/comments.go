@@ -79,7 +79,7 @@ func run(pass *analysis.Pass) (any, error) {
 						pass.Report(analysis.Diagnostic{
 							Pos:     comment.Pos(),
 							End:     comment.End(),
-							Message: "Remove redundant comments and commented-out code. Fix workarounds at their source. Move caller contracts to the declaration.",
+							Message: "Remove redundant comments and commented-out code. Fix workarounds at their source.",
 						})
 					}
 				}

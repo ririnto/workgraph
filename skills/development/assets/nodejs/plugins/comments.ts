@@ -79,7 +79,7 @@ export default {
       meta: {
         messages: {
           removeComment:
-            "Delete comments that restate code. Remove dead code and fix workarounds. Use declaration docs for contracts the code cannot express."
+            "Delete comments that restate code. Remove dead code and fix workarounds."
         },
         schema: [{ type: "boolean" }],
         type: "suggestion"

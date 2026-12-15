@@ -7,7 +7,8 @@ This page records decisions those files do not explain.
 
 | Area | Decision and reason |
 | --- | --- |
-| TSDoc | `tsdoc/require-export-tsdoc` runs in `format-only` mode so existing TSDoc is checked without requiring new documentation on every export. |
+| TSDoc | `tsdoc/format-export-tsdoc` checks multiline formatting only when an export or member has TSDoc. |
+| TypeScript directives | TypeScript rejects unused `@ts-expect-error` directives and lint rejects `@ts-ignore` and `@ts-nocheck` without requiring explanatory prose. |
 | Comments | `comments/no-body-comments` runs with its module-scope option to check loose comments across source files, while comment usefulness remains a review decision. |
 | Test spacing | `test-style/no-blank-lines-in-functions` and `test-style-spacing/sibling-test-spacing` recognize `node:test` imports and registrations. |
 | Trailing commas | Oxfmt sets `trailingComma` to `none` for this repository. |
@@ -23,7 +24,7 @@ The Node and Markdown sample lockfiles are separate and the frozen consumer chec
 
 ## Differences from upstream Sinon
 
-Workgraph adapts the Sinon Harness control flow while preserving its diagnostic contract.
+Workgraph adapts the Sinon Harness checks.
 The upstream Apache-2.0 license is retained in `LICENSES/sinon-harness.txt`.
 
 | Area | Confirmed difference and reason |

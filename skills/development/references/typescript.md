@@ -54,19 +54,14 @@ Preserve the binding's TypeScript type when inlining values.
 For values, exits, promises, and error boundaries, follow [JavaScript runtime behavior](javascript.md#javascript-runtime-behavior) and preserve TypeScript types.
 Use recursion only when the call bound is stack-safe and the recursive form is clearer.
 
-## Declaration documentation
-
-Follow documented project API and tooling requirements for TSDoc, including required tags and formatting.
-
 ## Body comments
 
 When the project adopts body-comment checks, apply the comment override from the [shared Oxlint config](../assets/nodejs/oxlint.config.sample.ts) to its `ts`, `tsx`, `mts`, and `cts` paths.
 Use the [frozen Ultracite example](javascript.md#adopt-the-oxlint-groups) to check both languages with one local installation.
 The [JavaScript placement and exceptions](javascript.md#javascript-body-comments) also apply to TypeScript.
 The rule recognizes TSDoc attached to local TypeScript declarations and existing TypeScript directives.
-Keep the project's independent rules for TSDoc quality and suppressions.
+Keep checks on existing TSDoc and suppression directives.
 Fix correctness and safety problems in the source.
-For a justified `@ts-expect-error`, explain the specific exception.
 
 Matching code in `session.ts` has an unattached block comment before a return statement.
 

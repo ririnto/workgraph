@@ -33,13 +33,12 @@ Reserve panics, `unwrap`, and `expect` for justified initialization or invariant
 When a panic is justified, prefer `expect` with a message that names the failed invariant.
 Propagate recoverable errors with `?` and preserve typed errors at module boundaries.
 Discard an error with `let _ =` only when failure is a valid no-op.
-Record the reason when the operation and its types leave it implicit.
 Use `must_use` when ignoring a result would be a defect.
 
 ## Model state and interfaces
 
 Add `mut` only where mutation occurs.
-Explain the concurrency or shared-state constraint behind interior mutability when the type leaves it implicit.
+Check that interior mutability preserves the required sharing and concurrency guarantees.
 Model distinct domain states with data-carrying enums and exhaustive matches.
 Avoid wildcard match arms when exhaustiveness checks can protect the contract.
 Use named fields and domain enums when tuples or boolean parameters obscure meaning.
@@ -50,17 +49,11 @@ Define traits for required polymorphism or extension methods rather than groupin
 Implement established standard traits and derive their implementations when appropriate.
 Return iterators when callers benefit from deferred traversal, retaining owned collections when the implementation or consumers need them.
 
-## Document public and unsafe contracts
+## Verify public and unsafe contracts
 
-Use `///` when an effectively public item has a caller contract beyond its signature.
-Account for enclosing module visibility when identifying public items.
-Document a re-export when its path adds a caller contract.
-Explain when callers get errors or panics and when they must use returned values.
-Add a documentation example when it demonstrates observable behavior callers need to understand.
-Run doctests with the existing Rust test setup.
+Check public paths and re-exports for changes to errors, panics and return-value obligations.
 Prefer safe APIs and types that enforce invariants.
-For unavoidable `unsafe` blocks, document the invariant that makes each operation sound.
-Keep unsafe operations narrowly scoped and document the caller's obligations on unsafe APIs.
+Keep unavoidable `unsafe` operations narrowly scoped and verify each caller satisfies their preconditions.
 
 ## Bound recursion
 

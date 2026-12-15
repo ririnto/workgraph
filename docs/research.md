@@ -865,7 +865,7 @@ This guidance supplies neither consumer test evidence nor proof of model adheren
 | Imports | Preserve wildcard imports and qualified names when name resolution is uncertain. |
 | Kotlin import conversion | Restrict syntax-only rules to type references and verify resolution beyond their single-file checks. |
 | Declaration names | Preserve Kotlin override, open, abstract, and interface contracts and Java's overridden names and supported unnamed bindings. |
-| Java documentation and spacing | Review multiline Javadoc, documentation quality, and method-body spacing beyond the selected tools' coverage. |
+| Java documentation and spacing | Review existing Javadoc for accuracy and multiline formatting, and method-body spacing beyond the selected tools' coverage. |
 | Logging | Avoid false-positive lexical checks against text blocks or shadowed names. |
 | Control flow | Preserve semantic edge cases instead of promising syntax-only automatic fixes. |
 
@@ -1034,7 +1034,7 @@ Package checks establish bundled instruction availability, not universal model a
 
 The root maintains compatible lint versions, a common check and fix surface, Markdown settings, and Ultracite ownership.
 Ultracite supplies the Oxlint source-lint preset and Oxfmt formatting defaults.
-`oxlint.config.ts` uses `tsdoc/require-export-tsdoc` in `format-only` mode for existing documentation on TypeScript exports.
+`oxlint.config.ts` uses `tsdoc/format-export-tsdoc` for existing documentation on TypeScript exports.
 Export syntax alone does not establish a public API documentation requirement.
 See the [contributor checks](../AGENTS.md#build-and-checks) for the configured commands.
 Workgraph also maintains its Markdown sentence and table-separator rules.

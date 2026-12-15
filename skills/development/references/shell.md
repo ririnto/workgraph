@@ -68,9 +68,8 @@ Use null-delimited file lists when filenames cross pipelines.
 Use supported `--` terminators for path arguments that could start with `-`.
 Do not parse `ls` output.
 
-## Validate and document scripts
+## Validate scripts
 
 For shell assets, run `shfmt` with the project's settings and test scripts with the shells they support.
 Report unavailable required checks instead of replacing them with weaker evidence.
 Treat a sourced function as public API when the script supports calls to it from other scripts.
-Document supported functions at their declarations when callers need details the code does not express, such as argument constraints, exit statuses, or side effects.

@@ -29,9 +29,8 @@ Count the companion object declaration as a whole at slot 1.
 
 ## Declarations and documentation
 
-Use multiline KDoc when an effectively public or protected declaration has a caller contract beyond its signature.
 Account for enclosing `internal` and `private` scopes when determining visibility.
-Put `/**` and `*/` on separate lines, with meaningful sentences on `*` lines.
+When writing KDoc, put `/**` and `*/` on separate lines, with meaningful sentences on `*` lines.
 Move top-level `val` and `fun` declarations into a class or object.
 Give class, object, and companion object properties explicit types.
 Use `val` for bindings that do not require reassignment.

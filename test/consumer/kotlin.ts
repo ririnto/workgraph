@@ -102,7 +102,7 @@ try {
   );
   assert.deepEqual(readReport("ktlintMainSourceSetCheck"), []);
   const message =
-    "Delete comments that restate code. Remove dead code and fix workarounds. Use declaration docs for contracts the code cannot express.";
+    "Delete comments that restate code. Remove dead code and fix workarounds.";
   const violations = readReport("ktlintTestSourceSetCheck");
   assert.ok(Array.isArray(violations));
   const reports: unknown[] = violations;
