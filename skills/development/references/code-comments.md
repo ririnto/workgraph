@@ -1,10 +1,8 @@
 # Code comments
 
-Review comments in the code you change.
 Explanatory comments are optional, including on packages, public declarations and overrides.
 Leave clear code uncommented.
 Prefer precise names, types, simple control flow and public contracts that callers can use directly.
-Test observable behavior instead of narrating the implementation.
 Remove restatements, stale notes and commented-out code.
 
 Trace safety assumptions and warnings such as `IMPORTANT` or `do not remove` to the caller, failing case or external specification.

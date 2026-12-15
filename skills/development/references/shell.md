@@ -2,10 +2,10 @@
 
 ## Use portable shell syntax
 
-Keep syntax compatible with the script's declared shell and supported platforms.
-Default new portable scripts to POSIX `sh` unless the contract requires another shell.
+Prefer POSIX `sh` syntax in scripts and workflow `run` blocks.
+Keep the required shell when a portable rewrite would change behavior, including which pipeline failures reach the caller.
 Give every script that runs as an entry point a shebang for its interpreter.
-Use Bash-specific syntax only with a Bash shebang or in a file sourced exclusively by Bash.
+Use Bash syntax only in Bash scripts, files sourced exclusively by Bash or workflow steps that run under Bash.
 Keep Bash syntax compatible with the supported Bash versions.
 Quote expansions unless the shell syntax or required splitting calls for another form.
 Forward arguments with `"$@"`.
@@ -53,7 +53,7 @@ Use `if command; then` instead of testing `$?` after intervening work.
 
 ## Print messages
 
-Prefer `echo` for a simple line of text.
+Prefer `echo` for a simple line when it preserves the output and exit status.
 Use `printf` for formatting, escape sequences or exact output such as a NUL delimiter or no trailing newline.
 Use a fixed `printf` format when the text can start with a hyphen or contain backslashes.
 

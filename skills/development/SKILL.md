@@ -6,25 +6,20 @@ disable-model-invocation: true
 
 # Development
 
-Start with the outcome the caller needs and the observation that would show it works.
-Trace the affected interface to its consumers.
+Make reversible decisions within scope.
+Ask only when a choice changes the requested outcome, needs missing authority or risks user data.
+For a named host, project thread, shared checkout or new worktree, [confirm who can write where](../delivery/references/project-ownership.md).
 When several projects need the same change, implement and verify it in one project first.
 Then port the behavior and checks using each project's own toolchain.
 
-Before using or changing a feature, check the consumer's resolved version in its lockfile, dependency graph or tool output.
-Compare the official documentation and any relevant installed guidance with the [upstream implementation and tests](references/dependencies.md#upstream-sources) for that version, including failure paths.
-Check how the project's callers differ and confirm the behavior through the affected interface.
+Check the version the consumer resolves in its lockfile, dependency graph or tool output.
+Compare the official documentation and relevant installed guidance with the [upstream implementation and tests](references/dependencies.md#upstream-sources) for that version, including failure paths.
+For an unfamiliar capability, confirm the entry point and supported options in the installed command's help, the exposed tool or the host manifest.
+Try the smallest supported operation that produces a usable result on the target host.
 
-If the project has neither Maven nor npm publishing configured, assume no external projects depend on it.
-Base migrations on production state.
-Skip migrations for undeployed intermediate revisions.
-
-Make reversible decisions within scope and start implementing once the evidence supports a choice.
-Ask only when a decision changes the requested outcome, needs missing authority, or could lose user data.
-For a named host, project thread, shared checkout or new worktree, [confirm who can write where](../delivery/references/project-ownership.md).
-When new evidence challenges a conclusion, check it against the original observation and correct any mistake.
-When blocked, record the failure, try another permitted route and finish independent work.
-Use progress updates for findings or changes of direction the user can act on.
+Base migrations on deployed state and consumers that existed before the change.
+If the project has neither Maven nor npm publishing configured, assume no external consumers unless you find concrete evidence of one.
+Skip migrations for intermediate revisions that never reached a consumer, including unmerged drafts.
 
 ## Choose the relevant guidance
 
@@ -45,8 +40,6 @@ Use the references for the files or decisions you change.
 
 ## Change the owning code
 
-Replace superseded interfaces and their callers together, then remove obsolete paths.
-Correct conflicting rules at their source.
 Use the library or framework's supported API and let it reject invalid input when it already provides the required failure.
 Limit style changes to project-owned source within scope.
 Exclude upstream, vendored and generated files from style changes.
@@ -80,7 +73,7 @@ For [lint rules and failing checks](references/lint.md), put mechanical rules in
 
 ## Check the result
 
-Exercise the changed behavior through the narrowest public interface that can show it.
+Verify the change through an existing consumer's entry point when one is available.
 Keep tests and stories in the framework's standard locations and use its runner and assertions.
 Move misplaced files with the change and verify discovery.
 Extend existing coverage for a requirement, a requested test or a credible uncovered regression.
@@ -92,9 +85,5 @@ Use a container only when the behavior depends on a service or isolation the exi
 Measure slow checks under comparable conditions before optimizing.
 
 For visual flows, interleavings, proofs or release checks, use [runtime and formal evidence](references/runtime-formal-evidence.md).
-Fix in-scope failures and repeat the affected checks.
 Keep passing evidence while its inputs, toolchain and behavior remain valid.
 When the assignment includes repository delivery, follow the [pull request procedure](../delivery/references/pull-requests.md) through the authorized endpoint.
-Finish when you verify the original outcome or exhaust the permitted routes.
-Explain what remains unverified and why.
-Give the intended reader the result, evidence and material assumptions they need, omitting internal notes.
