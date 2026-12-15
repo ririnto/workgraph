@@ -10,13 +10,23 @@ If cleanup is necessary, remove only the rows the test created.
 
 ## Choose the data access path
 
-For JPA entities, prefer existing domain operations and `JpaRepository` methods in production, fixture setup, assertions and cleanup.
+For JPA entities, prefer existing domain operations and standard `JpaRepository` methods in production and tests, including fixture setup, assertions and cleanup.
 Before using `sql.update` or a named JDBC update to change state or timestamps, check whether a domain operation can express the change.
 For fixtures, create the entity with the required values and save it when possible.
-Do not invent a mapping or wrap raw SQL just to call it through a repository.
+
+Use derived queries for fixed filters and [closed projections](https://docs.spring.io/spring-data/jpa/reference/repositories/projections.html) for a subset of mapped properties.
+For dynamic filters, compose [`Specification`](https://docs.spring.io/spring-data/jpa/reference/jpa/specifications.html) predicates.
+Use the fluent `JpaSpecificationExecutor.findBy` API to project or page the results.
+
+Use these options for new code and migrate existing JDBC CRUD and handwritten JPQL or native SQL in `@Query` when they preserve behavior.
+Declaring a handwritten `@Query` on a `JpaRepository` method does not complete the migration.
+Do not invent a mapping or hide SQL behind a wrapper.
+Verify that the replacement preserves ordering, pagination, projection shape, query count, transaction visibility, tenant scope and concurrency guarantees.
+
 Keep direct `EntityManager` access out of application code and tests when a repository query, projection, or lock expresses the operation.
 In production, isolate unavoidable direct access in a custom repository implementation and document the database behavior it preserves.
-Keep direct SQL when testing SQL itself or when repository operations cannot preserve transaction boundaries, locking or database-specific behavior.
+Keep a handwritten query when testing SQL itself or when repository operations cannot preserve transaction boundaries, locking, atomicity or database-specific behavior.
+Explain the concrete need, such as checking an unmapped value written by a trigger or claiming a row in one atomic conditional update.
 
 ## Create and change entities
 
