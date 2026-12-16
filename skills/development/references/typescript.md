@@ -13,17 +13,11 @@ First compare the current config with one that contains only `extends` for the s
 Keep only the overrides needed to preserve source coverage, emitted output and the strength of existing checks.
 
 For a new Node.js 24 project with TypeScript, copy the [TypeScript config example](../assets/typescript/tsconfig.json) over the `tsconfig.json` in the [shared Node lint project](javascript.md#adopt-the-oxlint-groups).
-It adds `noEmit` and includes TypeScript files anywhere in the project, including dotfiles and files in dot directories.
+The example checks TypeScript without emitting files.
 Run `pnpm check` for both checks or select `pnpm check:typecheck` for type checking and `pnpm check:lint` for type-aware linting of `src`.
 
-For each source extension already eligible in the project, use these four `include` patterns, replacing `E` with that extension.
-
-- `**/*.E`
-- `**/.*/**/*.E`
-- `**/.*.E`
-- `**/.*/**/.*.E`
-
-The recursive dotfile pattern covers root dotfiles.
+Adapt the [sample's `include` patterns](../assets/typescript/tsconfig.json) to each eligible source extension.
+The sample's recursive dotfile pattern also covers root dotfiles.
 Keep the existing project roots and compiler boundaries.
 Exclude only paths verified to contain non-source material for that project.
 Check TypeScript's wildcard behavior with the project's compiler version.
