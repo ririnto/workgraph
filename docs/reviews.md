@@ -19,7 +19,8 @@ Cover correctness, instruction ownership, portability, and safety where the chan
 Use host-specific review or execution evidence for changes whose behavior depends on that host.
 Report native behavior as unverified when the required host evidence is unavailable.
 Do not label a model alias in another host as a native Codex session.
-If the user requests an alternative review method, state which host behavior it can verify.
+Use the requested review method within the scope of your authority.
+State which host behavior the evidence can verify.
 
 ## Verify and record findings
 

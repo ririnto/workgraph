@@ -13,7 +13,8 @@ To adopt individual Markdown rules, use the [copy guide](copy-markdown-rules.md)
 An inferred function can return a value on one path and `undefined` on another.
 The preset's `unicorn/no-useless-undefined` rejects the explicit absent result while `typescript/consistent-return` rejects a bare return.
 Workgraph keeps the missing-return diagnostic and permits explicit `undefined`.
-See the [root lint cases](../test/tooling.test.ts) and [consumer checks](../test/consumer/node.ts) for the distinction.
+Compare `optional-result.ts` and `missing-result.ts` in the [root lint cases](../test/tooling.test.ts).
+The [Node consumer](../test/consumer/node.ts) also checks a React effect that returns either a cleanup function or `undefined`.
 
 ## Dependency audit
 
