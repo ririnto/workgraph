@@ -9,11 +9,11 @@ mkdir -p ~/.cursor/plugins/local
 git clone https://github.com/ririnto/workgraph.git ~/.cursor/plugins/local/workgraph
 ```
 
-Run Developer: Reload Window from Cursor's Command Palette.
+Run `Developer: Reload Window` from Cursor's Command Palette.
 Open Customize and confirm that Workgraph's skills appear.
 
-Cursor loads its native `.cursor-plugin/plugin.json` manifest and the shared `skills/` directory.
-Its [local plugin guide](https://cursor.com/docs/plugins#test-plugins-locally) explains local import controls and marketplace precedence.
+If the local copy does not appear, check the [native manifest](../../.cursor-plugin/plugin.json) and the path you cloned.
+The [local plugin guide](https://cursor.com/docs/plugins#test-plugins-locally) explains local import controls and marketplace precedence.
 Use the actual checkout inside the local plugin directory because Cursor rejects symlinks to repositories outside it.
 
 ## Install through a team marketplace
@@ -25,8 +25,7 @@ Choose the intended access and installation mode.
 Team members can then open Customize, find Workgraph in the team marketplace, and select Install.
 Cursor's [marketplace guide](https://cursor.com/docs/plugins#add-a-team-marketplace) describes the required plan and administrator controls.
 
-The repository's `.cursor-plugin/marketplace.json` catalog points to the same plugin root at `./`.
-The [plugin reference](https://cursor.com/docs/reference/plugins) defines that catalog and the native Cursor manifest.
+For import failures, compare the [catalog](../../.cursor-plugin/marketplace.json) with the [plugin reference](https://cursor.com/docs/reference/plugins).
 
 ## Start a task
 
@@ -41,12 +40,13 @@ Cursor honors the [manual invocation setting](https://cursor.com/docs/skills.md)
 
 ## Update
 
-For a local checkout:
+For a local installation, update the checkout you cloned.
 
 ```sh
 git -C ~/.cursor/plugins/local/workgraph pull --ff-only
 ```
 
-Reload the Cursor window.
+If the branches have diverged, preserve local changes and resolve the divergence before updating.
+After a successful update, reload the Cursor window.
 For a team marketplace, refresh its repository source in the dashboard and use the installed plugin's update controls.
 See the [verification map](../verification-map.md) for the package checks maintained by this repository.

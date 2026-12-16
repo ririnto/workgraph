@@ -5,16 +5,16 @@ The repository ships Markdown skills, host manifests, and validation scripts, wi
 
 ## Setup
 
-Install the Node.js and pnpm versions declared in `package.json`.
+Install the Node.js and pnpm versions in [package.json](package.json).
 Run `pnpm install --frozen-lockfile`.
-Use the Go toolchain declared in `go.mod` for actionlint, shfmt, and Task.
+Use the Go toolchain in [go.mod](go.mod) for actionlint, shfmt, and Task.
 Use JDK 21 or later for the Kotlin checks.
 
 ## Build and checks
 
-Run the narrowest `check:*` gate in `package.json` that covers the change, or `pnpm check` for the full gate.
-Use `pnpm check:plugin-version` for the skills-only package, `pnpm check:skill-metadata` for invocation policy, and `pnpm claude:check` for separate Claude plugin validation.
-The macOS job runs the package check without development dependencies.
+Choose the narrowest [check for the affected behavior](docs/verification-map.md) or run `pnpm check` for the full suite.
+Run `pnpm claude:check` separately for Claude plugin validation.
+Keep `check:plugin-version` runnable without development dependencies on macOS.
 
 See [the audit scope](docs/lint-standards.md#dependency-audit) before interpreting the audit result.
 Toolchains may write external caches, and consumer checks write only to temporary sample copies.
@@ -26,7 +26,7 @@ Keep one rule in one owner.
 Keep each skill usable on its own and link conditional procedures where the caller needs them.
 Do not restate behavior that the active host's instructions or tool descriptions already cover.
 Name independent checks `check:*` and keep the checkout unchanged.
-Keep separate commands outside that match and assign each new check to one Linux suite in the Check workflow.
+Keep separate commands outside that match and assign each new check to one Linux suite in the [Check workflow](.github/workflows/check.yaml).
 Keep fixes in `fix:*` scripts outside the check path.
 Keep allowlists beside the checks that use them and record the reason for each entry.
 Keep each skill folder compliant with the Agent Skills specification, with `SKILL.md`, `references/`, `scripts/`, and `assets/` as needed.
@@ -37,5 +37,5 @@ Keep skills user-invocable without startup hooks or implicit model invocation.
 Keep any bundled Node runtime code on built-ins and resolve files from their owning skill or executing module.
 For a change to shipped skills, manifests, or catalogs, use the [release procedure](README.md#version-updates).
 Keep root `plugin.json` absent.
-Use `docs/reviews.md` for contributor pull-request reviews.
+Follow the [review policy](docs/reviews.md) for contributor pull requests.
 Use repository-relative paths and keep private environment details out of committed content.

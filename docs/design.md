@@ -3,9 +3,9 @@
 ## Start from the requested outcome
 
 A user fixing a parser can start in [Development](../skills/development/SKILL.md) and go straight to the [bug fix playbook](../skills/development/playbooks/bug-fix.md) and the parser's language.
-A user checking an existing merge can start in [Delivery](../skills/delivery/SKILL.md) and run the [offline checker](../skills/delivery/references/handoff.md) without loading implementation advice.
+To compare recorded merge evidence, start in [Delivery](../skills/delivery/SKILL.md) and run the [offline checker](../skills/delivery/references/handoff.md).
+The checker cannot establish the current state of a remote branch.
 
-These requests need different inputs and end with different evidence.
 Development and Delivery share one [pull request procedure](../skills/delivery/references/pull-requests.md) for changes that include repository delivery.
 A caller can finish either task from the selected skill without invoking another one.
 
@@ -30,12 +30,9 @@ Repository conventions and [contributor reviews](reviews.md) apply to Workgraph 
 
 ## Package for each host
 
-| Host | Manifest | Marketplace |
-| --- | --- | --- |
-| Codex and ChatGPT | `.codex-plugin/plugin.json` | `.agents/plugins/marketplace.json` |
-| Claude Code | `.claude-plugin/plugin.json` | `.claude-plugin/marketplace.json` |
-| Cursor | `.cursor-plugin/plugin.json` | `.cursor-plugin/marketplace.json` |
-| GitHub Copilot | `.plugin/plugin.json` | `.claude-plugin/marketplace.json` |
+Use the [release paths](../release/plugin-release.ts) to locate each host manifest and catalog.
+Copilot uses the Claude Code catalog for discovery and its own OpenPlugin manifest for loading.
+Codex and ChatGPT share the OpenAI marketplace entry.
 
 Each catalog selects the repository root and each native loader uses the same `skills/` tree.
 A root `plugin.json` could [shadow native descriptors](research.md#codex-native-hook-discovery-and-trust).

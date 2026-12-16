@@ -1,7 +1,7 @@
 # Workgraph
 
-Choose a skill for the work you need.
-Workgraph loads no instructions when a session or subagent starts.
+Select a skill to start a task.
+Workgraph installs no startup hooks for sessions or subagents.
 
 ## Install
 
@@ -14,12 +14,6 @@ Follow the setup guide for your host, then select a skill and describe the task.
 | [Claude Code](docs/harness/claude-code.md) | `/workgraph:development` | `/workgraph:delivery` |
 | [GitHub Copilot](docs/harness/copilot.md) | `/development` | `/delivery` |
 | [Cursor](docs/harness/cursor.md) | `/development` | `/delivery` |
-
-In Claude Code, install directly from this repository.
-
-```text
-/plugin install workgraph --marketplace ririnto/workgraph
-```
 
 ## Skill invocation
 
@@ -36,8 +30,7 @@ $workgraph:development Fix the parser's escaped-quote bug and verify the origina
 | [Memory Maintenance](skills/memory-maintenance/SKILL.md) | Reconcile durable records and their index. |
 | [Codex Scoped Cleanup](skills/codex-scoped-cleanup/SKILL.md) | Retire selected Codex resources while preserving ongoing work. |
 
-Each skill works on its own.
-All four require explicit selection.
+Each skill runs only when you select it.
 The host controls permissions and model settings.
 After an upgrade, check the installed version and available skills in a fresh session.
 
@@ -46,22 +39,24 @@ After an upgrade, check the installed version and available skills in a fresh se
 [AGENTS.md](AGENTS.md) lists contributor setup and checks.
 [CONTRIBUTING.md](CONTRIBUTING.md) covers issue, commit, and pull request formats.
 The [verification map](docs/verification-map.md) explains CI timing and native evaluation.
+To reuse a lint check, follow [Copy Markdownlint rules](docs/copy-markdown-rules.md).
 Read [the design](docs/design.md) for instruction ownership and host packaging.
 [Third-party notices](THIRD_PARTY_NOTICES.md) retain attribution and link to supporting research.
 
 ## Version updates
 
-Use the same [`yyyy.M.d-seq` version](skills/development/references/dependencies.md#calendar-releases) across the four native host manifests and three marketplace entries.
-Claude Code reads the plugin manifest version before an optional marketplace entry version.
-Set the catalog's version only on the Workgraph plugin entry and omit it from the private development package.
-Keep root `plugin.json` absent so it cannot shadow the native manifests.
+Changes under `skills/`, including reference documentation, require a newer version.
+The same rule applies to [host manifests and marketplace catalogs](release/plugin-release.ts).
+Changes confined to tests or documentation outside those paths need no version bump.
 
-1. Run `pnpm version:sync <version>` with the next release number, such as `2026.12.1-1` for the first release on December 1, 2026.
-2. Verify the package with the [contributor checks](AGENTS.md#build-and-checks).
-3. Commit the changes and versions together.
+1. Choose the next [calendar version](skills/development/references/dependencies.md#calendar-releases) after the target branch's release.
+2. Run `pnpm version:sync <version>` to update the manifests and catalog entries together.
+3. Run `pnpm check:plugin-version origin/main` against the current base.
+   Run the other [checks for your change](AGENTS.md#build-and-checks).
+4. Commit the changes and versions together.
 
-PR CI compares shipped skills, manifests, and catalogs with the merge candidate's base parent and requires a newer release for changes to those files.
-Test changes alone do not require a release.
+PR CI compares the merge candidate with its first parent.
+If another release lands first, check the version again against the updated base.
 
 A working-branch push reaches installed users only when their marketplace source tracks that branch.
 Follow the authorized repository release process to update the distribution branch.

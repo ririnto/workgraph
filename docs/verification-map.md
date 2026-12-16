@@ -1,49 +1,52 @@
 # Verification map
 
-Use this map to find the implementation and verification evidence for a Workgraph behavior.
-See [contributor checks](../AGENTS.md#build-and-checks) for setup and gate selection.
+Choose the check for the behavior you changed.
+Follow [contributor setup](../AGENTS.md#setup) before running the [package scripts](../package.json).
 
-| User-visible behavior | Owning path | Check | Evidence and limits |
-| --- | --- | --- | --- |
-| Sessions and subagents start without Workgraph handlers. | Native manifests, catalogs, and `test/validation/plugin-version.ts`. | `pnpm check:plugin-version` | The package gate rejects registered hooks, default hook locations, and a shadowing root manifest. |
-| All four direct skills and the offline handoff checker ship together. | `skills/` and `test/validation/plugin-version.ts` | `pnpm check:plugin-version` and `pnpm check:test` | The package gate checks required entry points and rejects paths that escape the plugin. |
-| Markdown references resolve to files and headings. | `README.md`, `skills/`, and `docs/`. | `pnpm check:markdownlint-cli2` | The Markdown gate checks repository file and heading links through the adopted rule. |
-| Issue templates follow Workgraph's supported schema. | `.github/ISSUE_TEMPLATE/*.yml` and `.github/scripts/issue-forms.ts`. | `pnpm check:issue-forms` | `pnpm check:test` covers required fields, unique names, field IDs, and invalid forms. |
-| Native host packages share names and versions and have valid catalog destinations. | The four native manifests, host catalogs, and `test/validation/plugin-version.ts`. | `pnpm check:plugin-version` | `pnpm check:test` covers calendar releases, parity, contained paths, invalid catalog values, root-manifest shadowing, and prohibited hook declarations. |
-| Skills retain portable metadata, user invocation, blocked model invocation, and complete native prompt content. | `skills/`, each skill's `agents/openai.yaml`, `test/validation/skill-metadata.ts`, and `test/skill-metadata.test.ts`. | `pnpm check:skill-metadata` and `pnpm check:test` | Fixtures cover malformed YAML, field types, Unicode lengths, Codex's complete-file byte boundary, linked-directory identity, path containment, invocation controls, and relocated execution. |
-| Maintained YAML uses `.yaml` except consumers that require `.yml`. | `test/validation/check-yaml-extensions.ts`, `test/validation/yaml-extension-allowlist.json`, and `test/conventions.test.ts`. | `pnpm check:yaml` and `pnpm check:test` | Tests cover allowlisted issue forms and unlisted `.yml` files. |
-| Dependency versions stay in the pnpm catalog. | The root and bundled asset manifests and `test/validation/check-catalog-versions.ts`. | `pnpm check:catalog` and `pnpm check:test` | Tests cover inline versions and invalid dependency sections. |
-| Adopted lint rules preserve table separator diagnostics, deep traversal, class reuse, and filename selection. | `rules/table-separators.ts`, `plugins/tsdoc-plugin.ts`, `test/tooling.test.ts`, and `test/markdown-tooling.test.ts`. | `pnpm check:test` | Tests check Markdownlint parser diagnostics, structured token depth, and TSDoc visitor effects, including lazy reads. |
-| The [shared Oxlint configuration](../skills/development/assets/nodejs/oxlint.config.sample.ts) checks JavaScript and TypeScript placement and recognized exceptions. | `test/tooling.test.ts` | `pnpm check:test` | CLI fixtures exercise loose and attached comments and directives. |
-| The Kotlin sample finds its bundled ruleset and EditorConfig. | `test/consumer/kotlin.ts` | `pnpm check:kotlin` | [Gradle continues](https://docs.gradle.org/9.9.4/userguide/command_line_interface.html#sec:continue_build_on_failure) after the expected test-source failure so the same run checks clean main sources and build logic. |
-| | | | The check reads both source reports, verifies the failing task and exact diagnostics, and compares fixture bytes. |
-| The [Markdown configuration](../skills/development/assets/markdown/.markdownlint-cli2.jsonc) checks hidden notes and unused link definitions. | `test/markdown-tooling.test.ts` | `pnpm check:test` | The frozen sample install runs its own `pnpm check` on passing and failing input without changing source. |
+## Package and repository checks
 
-The package and metadata checks inspect repository source, not native host activation.
-Installed-host activation, interactive invocation menus, and model adherence require direct host-session evidence.
-Do not report those outcomes as verified from passing repository checks.
+| Change | Run | What to inspect |
+| --- | --- | --- |
+| Host manifests, catalogs or shipped skills | `pnpm check:plugin-version origin/main` | The [package check](../test/validation/plugin-version.ts) compares versions, rejects startup hooks and root manifest shadowing, and checks that bundled files stay inside the plugin. |
+| Skill metadata and invocation | `pnpm check:skill-metadata` | The [metadata tests](../test/skill-metadata.test.ts) exercise YAML, Unicode and byte limits, path containment and explicit invocation. |
+| Markdown links or prose | `pnpm check:markdownlint-cli2` | Check local files and headings, then verify the [copied rules](copy-markdown-rules.md#run-the-repository-tests) if the loader changes. |
+| GitHub issue forms | `pnpm check:issue-forms` | Compare required fields and identifiers with the [supported form schema](../.github/scripts/issue-forms.ts). |
+| YAML filenames | `pnpm check:yaml` | Keep exceptions for consumers that require `.yml` in the [allowlist](../test/validation/yaml-extension-allowlist.json). |
+| Dependency declarations | `pnpm check:catalog` | The [catalog check](../test/validation/check-catalog-versions.ts) covers the root and bundled manifests. |
+
+For an offline handoff, run the [Delivery example](../skills/delivery/references/handoff.md) and compare the [failure cases](../test/handoff.test.ts).
+Use `pnpm check:test:core` for the repository fixtures, including [conventions](../test/conventions.test.ts), [package validation](../test/validation.test.ts), [TSDoc and lint diagnostics](../test/tooling.test.ts) and [Markdown parsing and fixes](../test/markdown-tooling.test.ts).
+Run `pnpm check:test` to include the toolchain tests and Node consumer.
+
+## Consumer checks
+
+| Sample | Run | Evidence |
+| --- | --- | --- |
+| [Node](../skills/development/assets/nodejs/package.json) | `pnpm check:test:node-consumer` | The [copied project](../test/consumer/node.ts) checks JavaScript types, Promise diagnostics, React effect boundaries and hidden TypeScript sources. |
+| [Markdown](../skills/development/assets/markdown/.markdownlint-cli2.jsonc) | `node --test test/markdown-tooling.test.ts` | The [sample test](../test/markdown-tooling.test.ts) installs from the lockfile and checks passing and failing files without changing their contents. |
+| [Go](../skills/development/assets/golang/go.mod) | `pnpm check:go:consumer` | The [Go consumer](../test/consumer/go.ts) checks the custom linter and formatter in a temporary module. |
+| [Kotlin](../skills/development/assets/gradle/build.gradle.kts) | `pnpm check:kotlin` | The [Kotlin consumer](../test/consumer/kotlin.ts) checks the failing task, both source reports, exact diagnostics and fixture bytes. |
+
+The Kotlin test expects its test-source lint task to fail.
+[Gradle continues](https://docs.gradle.org/9.9.4/userguide/command_line_interface.html#sec:continue_build_on_failure) so the same run checks clean main sources and build logic.
+Only [build logic compilation](../test/consumer/gradle-compile-cache.gradle) can reuse cached task output.
+Both lint reports must come from the current run.
+
+Package checks establish what ships.
+Use a fresh host session to verify discovery, interactive selection and behavior.
 
 ## CI timing
 
-The Check workflow splits `pnpm check` across three Linux runners.
-Core runs `pnpm check:test:core`, `pnpm check:test:node-consumer` and the Node.js validation checks.
-Toolchain runs `pnpm check:test:toolchain` and the Go, shell, shfmt and workflow checks.
-Kotlin runs `pnpm check:kotlin`.
-For all three test scopes together, run `pnpm check:test`.
-Core also runs `pnpm claude:check` separately.
-Each validation step reports its duration without runner setup, dependency installation, or the separate Claude package check.
-For the combined Linux validation window, compare the earliest validation-step start with the latest validation-step finish on the same run.
-Use the job timestamps for the end-to-end runner time and keep that metric separate from the 30-second validation goal.
-Use the workflow's `measure` input to run the combined `pnpm check` gate five times after an initial run on one Linux runner.
-Each sample runs the complete gate and reports its wall time.
-The Kotlin check uses the normal Gradle daemon registry and sets a one-minute idle timeout for a new daemon.
-The Kotlin compiler runs in the same JVM.
-Each run uses a fresh sample copy and allows the build cache only for Kotlin compilation in `buildSrc`.
-Both lint reports are generated again.
-The prepared budget is a median of at most 30 seconds and no sample above 60 seconds.
-Compare runner image, cache state, sample range, and pass results before claiming an improvement.
-The first-run goal for each parallel gate is 30 seconds.
-The prepared budget is evaluated separately.
+Use the [Check workflow](../.github/workflows/check.yaml) to find the Linux suite responsible for a failed command.
+For the combined validation window, compare the earliest validation-step start with the latest validation-step finish in the same run.
+Exclude setup, dependency installation and the separate `pnpm claude:check` step.
+Report end-to-end job times separately.
+The first-run goal is 30 seconds per parallel gate.
+
+Use the workflow's `measure` input to assess the prepared budget on one Linux runner.
+Compare the median and slowest full run with the limits in the workflow after the initial warmup.
+Record the runner image, cache state, sample range and failures before claiming an improvement.
+The [Kotlin runner](../test/consumer/kotlin.ts) can reuse a Gradle daemon even though each run uses a fresh sample.
 
 ## Native evaluation cases
 
