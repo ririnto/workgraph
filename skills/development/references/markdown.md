@@ -47,7 +47,7 @@ Use `<!-- sample -->` as the marker in examples.
 
 ## Adopt Markdownlint CLI2 checks
 
-Copy the directory containing the [sample config](../assets/markdown/.markdownlint-cli2.jsonc), [manifest](../assets/markdown/package.json), [catalog](../assets/markdown/pnpm-workspace.yaml), [lockfile](../assets/markdown/pnpm-lock.yaml), and [custom rule](../assets/markdown/rules/comments.ts).
+Copy the [Markdown sample](../assets/markdown/) with its [hidden configuration file](../assets/markdown/.markdownlint-cli2.jsonc) and lockfile, excluding any local `node_modules/`.
 Use a Node runtime that supports type stripping.
 
 ```sh
@@ -64,16 +64,9 @@ Check conforming and violating Markdown with the consumer's normal read-only com
 
 When the project adopts an external rule, use [Markdownlint CLI2 custom rules](https://github.com/DavidAnson/markdownlint-cli2#markdownlint-cli2jsonc) to load it from the project's development dependencies.
 For example, [markdownlint-rule-relative-links](https://github.com/theoludwig/markdownlint-rule-relative-links) checks local paths and Markdown heading links.
-Install it with the project's package manager and merge this fragment into the intended directory's `.markdownlint-cli2.jsonc`.
-
-```json
-{
-  "customRules": ["markdownlint-rule-relative-links"],
-  "config": {
-    "relative-links": true
-  }
-}
-```
+Install it with the project's package manager.
+Merge its `customRules` registration and `relative-links` settings from the [repository configuration](../../../.markdownlint-cli2.jsonc).
+Set `root_path` relative to the lint working directory only if you want to check links that start with `/`.
 
 Run the project's normal read-only Markdownlint CLI2 command against Markdown that links to a present file and Markdown that links to a missing file.
 Keep the rest of the project's enabled rules and file selection.
@@ -81,10 +74,5 @@ Check compatibility with the project's Node runtime and Markdownlint CLI2.
 The package checks Markdown links and images, not equivalent raw HTML.
 An existing path is not proof that a skill link points inside the distributed plugin.
 
-| Policy | Workgraph decision |
-| --- | --- |
-| Relative link resolution | Adopt the external rule where the project needs local file and heading checks. |
-| ASCII tree markers | Already covered by the repository's diagnostic-only `docs/no-box-drawing` rule. |
-| Hidden reference definitions | Already covered by the asset's `link-image-reference-definitions` setting. |
-| Hidden notes nested in raw HTML | Review in context rather than searching text that might not be a note. |
-| Skill-package link boundaries and authored table separators | Keep project-specific checks for bundled destinations and table delimiters. |
+Use the [copy guide](../../../docs/copy-markdown-rules.md) for prose checks and ASCII tree markers.
+Keep project checks for skill package boundaries and authored table separators.

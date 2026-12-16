@@ -51,10 +51,10 @@ Limit searches to generic public queries and extraction to public URLs.
 If DDGS only supports extraction, use it to read public pages found through web search.
 Open the original sources and follow relevant links in the documentation indexes.
 
-| Tool | Start with | Local upstream checkout |
-| --- | --- | --- |
-| Kotest | Available Kotest guidance and the [official documentation](https://kotest.io/docs/) | `~/Projects/github.com/kotest/kotest` |
-| `Taskfile.yaml` | [Task documentation index](https://taskfile.dev/llms.txt) | `~/Projects/github.com/go-task/task` |
-| Ultracite | [Ultracite documentation index](https://www.ultracite.ai/llms.txt) | `~/Projects/github.com/haydenbleasel/ultracite` |
-| Oxc | [Oxc documentation index](https://oxc.rs/llms.txt) | `~/Projects/github.com/oxc-project/oxc` |
-| Poe the Poet | [Official Poe documentation](https://poethepoet.natn.io/) | `~/Projects/github.com/nat-n/poethepoet` |
+Use each project's documentation to locate the relevant option and its upstream repository.
+
+- [Kotest](https://kotest.io/docs/) and any available Kotest guidance
+- [Task](https://taskfile.dev/llms.txt) for `Taskfile.yaml`
+- [Ultracite](https://www.ultracite.ai/llms.txt)
+- [Oxc](https://oxc.rs/llms.txt)
+- [Poe the Poet](https://poethepoet.natn.io/)

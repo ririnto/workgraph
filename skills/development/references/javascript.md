@@ -40,10 +40,10 @@ Remove empty JSDoc blocks and tags added solely to satisfy a lint requirement.
 
 ## Adopt the Oxlint groups
 
-For a standalone project, copy the Node sample directory containing its [manifest](../assets/nodejs/package.json), [catalog](../assets/nodejs/pnpm-workspace.yaml), [lockfile](../assets/nodejs/pnpm-lock.yaml), [Oxlint config](../assets/nodejs/oxlint.config.sample.ts), [Oxfmt config](../assets/nodejs/oxfmt.config.sample.ts), and [TypeScript project config](../assets/nodejs/tsconfig.json).
+For a standalone project, copy the [Node sample](../assets/nodejs/) with its dotfiles and lockfile, excluding any local `node_modules/`.
 In the standalone copy, rename `oxlint.config.sample.ts` to `oxlint.config.ts` and `oxfmt.config.sample.ts` to `oxfmt.config.ts`.
 Keep the sample names in Workgraph so [Oxfmt](https://oxc.rs/docs/guide/usage/formatter/config) and [Oxlint](https://oxc.rs/docs/guide/usage/linter/nested-config) use the repository settings there.
-Keep the [comment plugin](../assets/nodejs/plugins/comments.ts) in `plugins/` and the [renderer](../assets/nodejs/src/render.ts) and [session example](../assets/nodejs/src/session.ts) in `src/`.
+Keep the [comment plugin](../assets/nodejs/plugins/comments.ts) and example sources at their original relative paths.
 The standalone sample targets Node.js 24.
 For another runtime, align `engines.node`, the TypeScript preset and `@types/node` with the consumer's supported versions.
 Run these commands from the consumer root.
@@ -73,11 +73,11 @@ Verify that a missing return still fails for a declared `number` result.
 
 ## Discarded values and Promises
 
-Override the core preset with `"eslint/no-void": ["error", { "allowAsStatement": false }]`.
+Use the [sample override](../assets/nodejs/oxlint.config.sample.ts) to reject unary `void` even when it starts a statement.
 Check that both `void document.title;` and `const value = void document.title;` report `eslint/no-void`.
 A TypeScript `void` return type remains valid.
 
-Enable type-aware linting and set `"typescript/no-floating-promises": ["error", { "ignoreVoid": false }]`.
+Enable type-aware linting and keep the sample's floating Promise check active even for calls prefixed with `void`.
 With a Promise-returning `save`, verify that both `save();` and `void save();` report `typescript/no-floating-promises`.
 Check that `await save();` passes in an async function.
 
