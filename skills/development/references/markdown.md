@@ -65,7 +65,7 @@ Check conforming and violating Markdown with the consumer's normal read-only com
 When the project adopts an external rule, use [Markdownlint CLI2 custom rules](https://github.com/DavidAnson/markdownlint-cli2#markdownlint-cli2jsonc) to load it from the project's development dependencies.
 For example, [markdownlint-rule-relative-links](https://github.com/theoludwig/markdownlint-rule-relative-links) checks local paths and Markdown heading links.
 Install it with the project's package manager.
-Merge its `customRules` registration and `relative-links` settings from the [repository configuration](../../../.markdownlint-cli2.jsonc).
+From the [repository configuration](../../../.markdownlint-cli2.jsonc), merge only the `markdownlint-rule-relative-links` entry in `customRules` and the `relative-links` settings.
 Set `root_path` relative to the lint working directory only if you want to check links that start with `/`.
 
 Run the project's normal read-only Markdownlint CLI2 command against Markdown that links to a present file and Markdown that links to a missing file.

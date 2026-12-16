@@ -17,7 +17,7 @@ The example checks TypeScript without emitting files.
 Run `pnpm check` for both checks or select `pnpm check:typecheck` for type checking and `pnpm check:lint` for type-aware linting of `src`.
 
 Adapt the [sample's `include` patterns](../assets/typescript/tsconfig.json) to each eligible source extension.
-The recursive dotfile pattern covers root dotfiles.
+The sample's recursive dotfile pattern also covers root dotfiles.
 Keep the existing project roots and compiler boundaries.
 Exclude only paths verified to contain non-source material for that project.
 Check TypeScript's wildcard behavior with the project's compiler version.
