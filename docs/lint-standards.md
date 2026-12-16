@@ -1,26 +1,28 @@
 # Workgraph lint decisions
 
-The effective rules live in `.markdownlint-cli2.jsonc`, `oxlint.config.ts`, `oxfmt.config.ts`, and the `package.json` scripts.
-This page records decisions those files do not explain.
+Start with the [Markdown rules](../.markdownlint-cli2.jsonc), [Oxlint rules](../oxlint.config.ts), [formatter](../oxfmt.config.ts) and [check commands](../package.json).
+To adopt individual Markdown rules, use the [copy guide](copy-markdown-rules.md).
 
 ## Non-default choices
 
-| Area | Decision and reason |
-| --- | --- |
-| TSDoc | `tsdoc/format-export-tsdoc` checks multiline formatting only when an export or member has TSDoc. |
-| TypeScript directives | TypeScript rejects unused `@ts-expect-error` directives and lint rejects `@ts-ignore` and `@ts-nocheck` without requiring explanatory prose. |
-| Comments | `comments/no-body-comments` runs with its module-scope option to check loose comments across source files, while comment usefulness remains a review decision. |
-| Test spacing | `test-style/no-blank-lines-in-functions` and `test-style-spacing/sibling-test-spacing` recognize `node:test` imports and registrations. |
-| Trailing commas | Oxfmt sets `trailingComma` to `none` for this repository. |
-| Type checks | `pnpm check:typecheck` runs `tsc` without emitting files. |
-| | Oxlint uses type information for lint rules without repeating compiler diagnostics. |
+- Format existing TSDoc without requiring comments on every export or member.
+- Use `@ts-expect-error` for a verified type error so the compiler catches a directive that outlives the error.
+- Review comment usefulness separately from the [placement check](../skills/development/assets/nodejs/plugins/comments.ts).
+- Check unhandled Promises independently of unary `void`, which can also discard synchronous values.
+
+An inferred function can return a value on one path and `undefined` on another.
+The preset's `unicorn/no-useless-undefined` rejects the explicit absent result while `typescript/consistent-return` rejects a bare return.
+Workgraph keeps the missing-return diagnostic and permits explicit `undefined`.
+Compare `optional-result.ts` and `missing-result.ts` in the [root lint cases](../test/tooling.test.ts).
+The [Node consumer](../test/consumer/node.ts) also checks a React effect that returns either a cleanup function or `undefined`.
 
 ## Dependency audit
 
 The root `check:production-audit` contacts the pnpm registry and checks only production dependencies.
 The root manifest currently declares none, so the check guards future additions rather than auditing the development toolchain.
-The configured Dependabot npm update target is the root package.
-The Node and Markdown sample lockfiles are separate and the frozen consumer checks verify consistency, not the absence of advisories.
+Check the [Dependabot targets](../.github/dependabot.yaml) before assuming an update covers a sample.
+Audit the [Node](../skills/development/assets/nodejs/pnpm-lock.yaml) and [Markdown](../skills/development/assets/markdown/pnpm-lock.yaml) dependency graphs separately.
+A frozen install verifies lockfile consistency but cannot rule out advisories.
 
 ## Differences from upstream Sinon
 

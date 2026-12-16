@@ -2,6 +2,14 @@
 
 ## Install and load
 
+In Claude Code, install from the repository.
+
+```text
+/plugin install workgraph --marketplace ririnto/workgraph
+```
+
+From a terminal, register the marketplace and install the plugin with the CLI instead.
+
 ```sh
 claude plugin marketplace add ririnto/workgraph
 claude plugin install workgraph@workgraph
@@ -34,7 +42,10 @@ The [evaluation guide](https://code.claude.com/docs/en/plugin-evals) describes g
 
 ## Updates
 
-After the release reaches your marketplace source, run the update command.
+Run `claude plugin list --json` to find the installed plugin ID and scope.
+After the release reaches that marketplace, use the reported ID in the update command.
+For a project installation, run it from that project with `--scope project`.
+Use `--scope user` to target a user installation when both exist.
 
 ```sh
 claude plugin update workgraph@workgraph

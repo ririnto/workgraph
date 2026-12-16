@@ -10,12 +10,11 @@ copilot plugin install workgraph@workgraph
 copilot plugin list
 ```
 
+If you want to enable a disabled installation, run `copilot plugin enable workgraph@workgraph`.
 Start a new session after installation.
-If the installed plugin is disabled, run `copilot plugin enable workgraph`.
 
 These commands follow GitHub's [installation guide](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-finding-installing).
-Copilot CLI discovers the repository's `.claude-plugin/marketplace.json` catalog.
-The plugin uses the OpenPlugin manifest at `.plugin/plugin.json` and the shared `skills/` directory.
+When troubleshooting discovery, check the [marketplace entry](../../.claude-plugin/marketplace.json) and [OpenPlugin manifest](../../.plugin/plugin.json).
 The [CLI plugin reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference) and [VS Code authoring reference](https://code.visualstudio.com/docs/agents/reference/agent-plugin-reference) document that format.
 
 ## Use the shared skills
@@ -46,8 +45,10 @@ Each surface controls available tools, delegation, and permissions.
 
 ## Update
 
+Use the marketplace-qualified name from `copilot plugin list`.
+
 ```sh
-copilot plugin update workgraph
+copilot plugin update workgraph@workgraph
 copilot plugin list
 ```
 
