@@ -37,10 +37,7 @@
     "check:workflows:actionlint": "GOWORK=off go tool actionlint -shellcheck=",
     "check:workflows:inputs": "node .github/scripts/check-workflow-inputs.ts",
     "claude:check": "sh test/validation/check-claude.sh claude:version claude:package claude:manifest",
-    "claude:version": "run-s claude:version:platform claude:version:path \"claude:version:cli {@}\" --",
-    "claude:version:platform": "uname -sm",
-    "claude:version:path": "command -v claude",
-    "claude:version:cli": "claude --version",
+    "claude:version": "sh test/validation/check-claude.sh --version",
     "claude:package": "claude plugin validate --strict ./",
     "claude:manifest": "claude plugin validate --strict .claude-plugin/plugin.json"
   },
