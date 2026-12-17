@@ -1,13 +1,13 @@
 ---
 name: codex-scoped-cleanup
-description: Archive Codex threads or retire selected connections, worktrees, recovery copies or caches.
-disable-model-invocation: true
+description: Use for requests to archive Codex threads or clean up selected Codex connections, worktrees, recovery copies, or caches.
 ---
 
 # Codex scoped cleanup
 
 ## Identify the resources
 
+Act on an identified cleanup request and keep the requested operation and scope.
 Match the requested operation to exact resource IDs, owners and current state using supported Codex controls.
 Keep archive, permanent deletion, detachment and physical removal separate.
 Permanent deletion requires explicit human authorization for that scope and any confirmation the host requires.

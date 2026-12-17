@@ -14,14 +14,11 @@ import {
 } from "./fixtures/cli.ts";
 
 const sample = "sample-skill";
-const disabled = "disable-model-invocation: true";
 const fields = `name: ${sample}\ndescription: Task.`;
-const skill = (
-  yaml = `${fields}\n${disabled}`,
-  body = "Run the sample task.\n"
-) => `---\n${yaml}\n---\n${body}`;
+const skill = (yaml = fields, body = "Run the sample task.\n") =>
+  `---\n${yaml}\n---\n${body}`;
 const namedSkill = (name: string) =>
-  skill(`name: ${JSON.stringify(name)}\ndescription: Task.\n${disabled}`);
+  skill(`name: ${JSON.stringify(name)}\ndescription: Task.`);
 const check = (content: string, diagnostic = "", directory = sample) => {
   assert.deepEqual(
     validateSkillContent(content, directory),
@@ -41,7 +38,6 @@ metadata:
   author: Sample maintainer
   version: "1.0"
 argument-hint: "[goal]"
-${disabled}
 user-invocable: true`);
   check(content);
   check(`\uFEFF${content.replaceAll("\n", "\r\n")}`);
@@ -68,7 +64,7 @@ await test("skill metadata checks required fields and directory identity", () =>
     ["name: НАВЫК\ndescription: Task.", "НАВЫК", lowercase]
   ];
   for (const [yaml, directory, diagnostic] of cases) {
-    check(skill(`${yaml}\n${disabled}`), diagnostic, directory);
+    check(skill(yaml), diagnostic, directory);
   }
   check(
     namedSkill(` ${sample} `),
@@ -114,7 +110,6 @@ await test("skill metadata counts and normalizes Unicode characters", () => {
       const yaml = JSON.stringify({
         name: sample,
         description: "Task.",
-        "disable-model-invocation": true,
         [key]: field
       });
       check(
@@ -154,31 +149,28 @@ await test("skill metadata rejects invalid optional field types", () => {
   ];
   for (const [key, values, type] of cases) {
     for (const value of values) {
-      check(
-        skill(`${fields}\n${disabled}\n${key}: ${value}`),
-        `${key} must be ${type}.`
-      );
+      check(skill(`${fields}\n${key}: ${value}`), `${key} must be ${type}.`);
     }
   }
 });
 
-await test("skill metadata blocks model invocation and keeps user invocation on", () => {
-  const model = "disable-model-invocation";
-  const user = "user-invocable";
-  for (const [key, yaml, error] of [
-    [model, fields, "must be true."],
-    [user, `${fields}\n${disabled}`, "must keep the skill user-invocable."]
-  ]) {
-    for (const value of ["true", "YES", "On", "1", '"true"']) {
-      check(skill(`${yaml}\n${key}: ${value}`));
-    }
-    for (const value of ["false", "NO", "Off", "0", "null", "[]"]) {
-      check(skill(`${yaml}\n${key}: ${value}`), `${key} ${error}`);
-    }
-  }
-  check(skill(fields), `${model} must be true.`);
+await test("skill metadata preserves model and user invocation", () => {
+  check(skill());
   check(
-    skill(`${fields}\n${disabled}\nhooks: { SessionStart: [] }`),
+    skill(`${fields}\ndisable-model-invocation: true`),
+    "omit disable-model-invocation to use the host default."
+  );
+  for (const value of ["true", "YES", "On", "1", '"true"']) {
+    check(skill(`${fields}\nuser-invocable: ${value}`));
+  }
+  for (const value of ["false", "NO", "Off", "0", "null", "[]"]) {
+    check(
+      skill(`${fields}\nuser-invocable: ${value}`),
+      "user-invocable must keep the skill user-invocable."
+    );
+  }
+  check(
+    skill(`${fields}\nhooks: { SessionStart: [] }`),
     "skill frontmatter must not register hooks."
   );
 });
@@ -211,13 +203,13 @@ await test("skill metadata rejects malformed frontmatter and empty bodies", () =
   check(skill(undefined, " \n\t"), "skill body must contain text.");
   check(
     skill(
-      `name: &name ${sample}\ndescription: Task.\n${disabled}\nmetadata:\n  short: *name`
+      `name: &name ${sample}\ndescription: Task.\nmetadata:\n  short: *name`
     )
   );
 });
 
 const policy = "agents/openai.yaml";
-const policyBody = "policy:\n  allow_implicit_invocation: false\n";
+const policyBody = "policy:\n  allow_implicit_invocation: true\n";
 const packageSkill = `skills/${sample}`;
 const skillFile = `${packageSkill}/SKILL.md`;
 const policyFile = `${packageSkill}/${policy}`;
@@ -264,11 +256,11 @@ await suite("skill metadata CLI", { concurrency: 2 }, async () => {
     writeFixtureFiles(root, { [skillFile]: namedSkill("different") });
     rmSync(path.join(root, policyFile));
     writeFixtureFiles(root, { [`skills/absent-skill/${policy}`]: policyBody });
-    const wrongPolicy = "policy.allow_implicit_invocation must be false.";
+    const wrongPolicy = "policy.allow_implicit_invocation must be true.";
     const policies = [
+      ["blocked", "policy:\n  allow_implicit_invocation: false", wrongPolicy],
       ["malformed", "policy: [", "policy file must contain valid YAML."],
-      ["missing", "policy: {}", wrongPolicy],
-      ["permitted", "policy:\n  allow_implicit_invocation: true", wrongPolicy]
+      ["missing", "policy: {}", wrongPolicy]
     ];
     for (const [name, content] of policies) {
       writeFixtureFiles(root, {

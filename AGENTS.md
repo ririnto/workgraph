@@ -33,7 +33,7 @@ Keep each skill folder compliant with the Agent Skills specification, with `SKIL
 Use a skill's `scripts/` only for that skill's procedure.
 Do not add tests for document or prompt prose.
 Assert strings by exact equality.
-Keep skills user-invocable without startup hooks or implicit model invocation.
+Keep skills available for explicit and automatic selection without startup hooks.
 Keep any bundled Node runtime code on built-ins and resolve files from their owning skill or executing module.
 For a change to shipped skills, manifests, or catalogs, use the [release procedure](README.md#version-updates).
 Keep root `plugin.json` absent.
