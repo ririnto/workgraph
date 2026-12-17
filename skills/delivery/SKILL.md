@@ -1,19 +1,17 @@
 ---
 name: delivery
-description: Prepare, review or merge a repository change, verify a handoff, or update a released plugin.
-disable-model-invocation: true
+description: Review, publish, or merge a pull request, verify a handoff, or update an installed plugin.
 ---
 
 # Repository delivery
 
-Choose the path that matches the request.
+Use the requested operation and destination to decide what to read.
+Confirm authorization before publishing, merging, or changing an installation.
 
-| Request | Procedure |
-| --- | --- |
-| Check a handoff without touching the repository | Run the [offline checker](references/handoff.md) on the supplied observations. |
-| Review, publish or integrate a change | Follow the [pull request procedure](references/pull-requests.md) for the requested operations. |
-| Work through assigned issues | Use the [fix queue](references/fix-queues.md) to coordinate independent changes and verify closure. |
-| Update an account plugin or marketplace installation | Follow the [plugin update procedure](references/plugin-updates.md) for the intended installation. |
+- For a review, publication, or merge, follow the [pull request procedure](references/pull-requests.md).
+- To verify supplied handoff evidence offline, use the [handoff checker](references/handoff.md).
+- To work through independently assigned issues, use the [fix queue](references/fix-queues.md).
+- To update an account plugin or installed copy, follow the [plugin update procedure](references/plugin-updates.md).
 
 Before assigning project work, sharing a checkout or creating a worktree, [verify the owner and checkout](references/project-ownership.md).
 Distinguish a proposed change, an observed merge and a working installation.

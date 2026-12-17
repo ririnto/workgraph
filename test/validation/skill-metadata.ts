@@ -106,19 +106,17 @@ const validateInvocation = (
   if (Object.hasOwn(metadata, "hooks")) {
     report("skill frontmatter must not register hooks.");
   }
-  for (const [key, requirement] of [
-    ["disable-model-invocation", "must be true."],
-    ["user-invocable", "must keep the skill user-invocable."]
-  ] as const) {
-    if (key === "disable-model-invocation" || Object.hasOwn(metadata, key)) {
-      const value = metadata[key];
-      if (
-        !enabledValues.has(
-          typeof value === "string" ? value.toLowerCase() : value
-        )
-      ) {
-        report(`${key} ${requirement}`);
-      }
+  if (Object.hasOwn(metadata, "disable-model-invocation")) {
+    report("omit disable-model-invocation to use the host default.");
+  }
+  if (Object.hasOwn(metadata, "user-invocable")) {
+    const value = metadata["user-invocable"];
+    if (
+      !enabledValues.has(
+        typeof value === "string" ? value.toLowerCase() : value
+      )
+    ) {
+      report("user-invocable must keep the skill user-invocable.");
     }
   }
 };
@@ -252,9 +250,9 @@ const run = () => {
       try {
         const metadata = yamlParser(content);
         const policy = isMapping(metadata) ? metadata.policy : undefined;
-        if (!isMapping(policy) || policy.allow_implicit_invocation !== false) {
+        if (!isMapping(policy) || policy.allow_implicit_invocation !== true) {
           errors.push(
-            `${policySource}: policy.allow_implicit_invocation must be false.`
+            `${policySource}: policy.allow_implicit_invocation must be true.`
           );
         }
       } catch {

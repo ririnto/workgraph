@@ -172,7 +172,7 @@ Workgraph uses native host delegation.
 Superpowers' [v6.2.0 release](https://github.com/obra/superpowers/releases/tag/v6.2.0) introduced its revised [test-quality guidance](https://github.com/obra/superpowers/blob/main/skills/test-driven-development/writing-good-tests.md).
 Development now names the real failure a new test detects and requires independently derived expectations.
 Structural checks still verify explicit structural contracts without claiming host execution or model adherence.
-The [Development verification guidance](../skills/development/SKILL.md#check-the-result) gives the criteria for adding a regression check.
+The [Development verification guidance](../skills/development/SKILL.md#implement-and-verify) gives the criteria for adding a regression check.
 
 The official public embed of the [supplied post](https://x.com/Im_IrushiK/status/2116182482152460479) exposes a truncated excerpt reporting 6,000 product lines and 115,000 test lines.
 Those figures are the author's report, not an independently inspected repository or evidence about every task performed by that model.
@@ -459,8 +459,8 @@ The specification recommends fewer than 500 lines per body and one level of refe
 Each skill is selected directly and retains its own procedures and conditional references.
 Consumer references remain inside their owning plugin so installation and activation do not depend on another plugin.
 Agents resolve links relative to the selected skill.
-All skills remain user-invocable and block model invocation, following the Agent Skills invocation boundary.
-Each frontmatter sets `disable-model-invocation: true`.
+In the version reviewed here, all skills were user-invocable and blocked model invocation.
+Each frontmatter in that release set `disable-model-invocation: true`.
 Claude defaults `user-invocable` to `true`, so Workgraph omits that redundant frontmatter field.
 Their bodies define role and scope boundaries independently of invocation metadata.
 Claude's installed Skill loader strips YAML, preserves trailing body whitespace, and prepends a base-directory line.
@@ -639,16 +639,16 @@ The examples and reported business metrics describe the speaker's environment.
 
 | Time | Practice | Owner or rule | Effect or evidence |
 | --- | --- | --- | --- |
-| 01:32–02:41 | Make correct behavior the default through API design, types, and module ownership. | [Development automation](../skills/development/SKILL.md#use-the-projects-tools) | Shared interfaces prevent callers from reaching invalid states and retain only required effects. |
+| 01:32–02:41 | Make correct behavior the default through API design, types, and module ownership. | [Development automation](../skills/development/references/project-changes.md#configure-project-tools) | Shared interfaces prevent callers from reaching invalid states and retain only required effects. |
 | 02:09–03:21 | Prefer compiler, lint, and deterministic tests for corrections they can express. | [Lint rule guidance](../skills/development/references/lint.md) | Local and CI commands report invalid syntax or behavior reproducibly. |
-| 02:09–02:41 | Use runtime and formal checks for properties and product intent, with prose for judgment. | [Development verification](../skills/development/SKILL.md#check-the-result) and [instruction design](../skills/development/references/instruction-design.md) | Check actual transitions and effects, with human judgment for scope and meaning. |
+| 02:09–02:41 | Use runtime and formal checks for properties and product intent, with prose for judgment. | [Development verification](../skills/development/SKILL.md#implement-and-verify) and [instruction design](../skills/development/references/instruction-design.md) | Check actual transitions and effects, with human judgment for scope and meaning. |
 | 03:21–04:39, 08:54, 14:55–15:27 | Prevent new workarounds, migrate callers, and remove old patterns. | [Lint rule guidance](../skills/development/references/lint.md) and [refactoring](../skills/development/playbooks/refactoring.md) | Remove examples agents could copy after preserving required behavior and resources through the replacement. |
 | 04:39–06:01 | Restrict product `useEffect` access and give synchronization an owner. | [React effects](../skills/development/references/react-electron.md#react-effects) and `eslint/no-restricted-imports` | Avoid effects for derivation and user actions, preserve subscription and cleanup behavior in the integration. |
 | 06:01–06:32 | Separate Electron main and renderer code in the directory and dependency graph. | [Electron process imports](../skills/development/references/react-electron.md#electron-process-imports) and the dependency-cruiser rules | Block resolved cross-process paths that can bring blocking work into the renderer. |
 | 06:32–07:12 | Remove workaround justifications in docs and keep case-specific corrections local. | [Documentation and comments](../skills/development/references/code-comments.md), [instruction design](../skills/development/references/instruction-design.md), and `comments/no-hidden-notes` | Parsed hidden notes can be flagged mechanically, while visible prose and policy scope need review. |
 | 07:12–08:20 | Keep imperative timers out of product coordination. | [Scheduled work](../skills/development/references/react-electron.md#scheduled-work) and `eslint/no-restricted-globals` | Moving lifecycle work to its owner avoids repeated timer allocation and stale callbacks while preserving required timing. |
 | 07:44–08:54 | Remove body narration, commented-out code, and stale paths. | [Local lint assets](../skills/development/references/lint.md), `comments/no-body-comments`, `comments:no-body-comments`, Go `comments`, `commentedOutCode`, `commentedOutImport`, `unused`, `standard:no-unused-imports`, and `MD053` | Syntax and dead-path checks flag concrete cases without editing code. |
-| 08:20–08:54 | Keep declaration contracts, consumed directives, legal text, and verified external constraints. | [Effect checks](../skills/development/SKILL.md#change-the-owning-code) | Removing a directive can change lint, formatting, coverage, build output, or documentation, so preserve its actual consumer. |
+| 08:20–08:54 | Keep declaration contracts, consumed directives, legal text, and verified external constraints. | [Effect checks](../skills/development/references/project-changes.md#change-code) | Removing a directive can change lint, formatting, coverage, build output, or documentation, so preserve its actual consumer. |
 | 08:54–09:30 | Put the correct next action in lint messages. | [Lint rule guidance](../skills/development/references/lint.md) | A diagnostic identifies the prohibited form and directs the author to the owning API, declaration, or cleanup. |
 | 09:30–10:01, 12:43 | Review acceptance artifacts that show what ran and what happened. | [Delivery evidence](../skills/delivery/references/pull-requests.md#check-the-candidate) | Attach the relevant video, screenshot, trace, diagram, model check, or proof to support the behavior under review. |
 | 10:01–10:33 | Run the application and debug it through its real interfaces. | [Runtime verification](../skills/development/references/runtime-formal-evidence.md#runtime-verification) | Browser drivers or devtools can observe the actual UI, events, and performance. |
@@ -954,8 +954,9 @@ They do not establish compatibility for a particular repository or replace indep
 ### Native skill and subagent contracts
 
 The official [Claude Code subagent documentation](https://code.claude.com/docs/en/sub-agents) describes host execution.
-Workgraph retains task-specific guidance and explicit invocation.
-Every Workgraph skill sets `disable-model-invocation: true`, so the `Skill` tool refuses it and `/workgraph:<name>` stays the user form.
+The release examined in this section supported explicit invocation for its task-specific guidance.
+In that release the `Skill` tool refused implicit selection because the frontmatter set `disable-model-invocation: true`.
+Users could still select `/workgraph:<name>`.
 The [skills documentation](https://code.claude.com/docs/en/skills) states that a refused call also tells the model not to reproduce the steps another way.
 The control also removes descriptions from the model catalog and prevents subagent `skills:` preloading, which Workgraph does not use.
 The Codex [skill discovery loader](https://github.com/openai/codex/blob/rust-v0.166.0/codex-rs/ext/skills/src/loader/discovery.rs) reads `agents/openai.yaml` beside each `SKILL.md`, and its [metadata loader](https://github.com/openai/codex/blob/rust-v0.166.0/codex-rs/ext/skills/src/loader/metadata.rs) reads `policy.allow_implicit_invocation`.
@@ -979,7 +980,7 @@ The metadata validator uses that boundary rule when locating the YAML to parse.
 Inline dashes remain in frontmatter, while indented delimiter lines end it.
 
 The [Claude Code skills reference](https://code.claude.com/docs/en/skills) documents skill invocation controls and `${CLAUDE_PLUGIN_ROOT}` substitution in skill Markdown.
-Workgraph uses these controls for [manual invocation](../README.md#skill-invocation).
+See the [current invocation options](../README.md#skill-invocation) for later releases.
 The [Agent Skills specification](https://agentskills.io/specification) defines optional per-skill references and assets.
 The [Agent Skills best practices](https://agentskills.io/skill-creation/best-practices) recommend keeping core guidance inline and naming when to read a focused reference.
 We read the complete [combined Agent Skills source](https://agentskills.io/llms-full.txt) rather than a generated summary.

@@ -36,7 +36,7 @@ Type `/` in chat and select the installed [skill](../../README.md#skill-invocati
 ```
 
 Use `/delivery` to review an existing change.
-Cursor honors the [manual invocation setting](https://cursor.com/docs/skills.md) in each skill.
+Cursor can also [select a skill from your request](https://cursor.com/docs/skills.md).
 
 ## Update
 

@@ -1,12 +1,12 @@
 ---
 name: memory-maintenance
-description: Reconcile durable preferences, project records and their index before a memory update.
-disable-model-invocation: true
+description: Update or reconcile durable user preferences, project memory, or the index used to find those records.
 ---
 
 # Memory maintenance
 
 Identify the authorized store, its format, index and current writer.
+Write durable records only when the user has authorized a memory update.
 Keep project decisions with the project and reusable preferences in user memory where the store supports that split.
 Use the store's supported write mechanism and preserve another writer's work.
 

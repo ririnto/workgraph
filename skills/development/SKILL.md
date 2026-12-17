@@ -1,89 +1,32 @@
 ---
 name: development
-description: Implement a change, reproduce a defect, refactor code, or verify behavior through the user's entry point.
-disable-model-invocation: true
+description: Implement, debug, refactor, or validate software changes through the project's normal entry points.
 ---
 
 # Development
 
 Make reversible decisions within scope.
-Ask only when a choice changes the requested outcome, needs missing authority or risks user data.
-For a named host, project thread, shared checkout or new worktree, [confirm who can write where](../delivery/references/project-ownership.md).
-When several projects need the same change, implement and verify it in one project first.
-Then port the behavior and checks using each project's own toolchain.
+Ask when a choice changes the requested outcome, needs missing authority, or risks user data.
+For a named host, project thread, shared checkout, or new worktree, [confirm who can write where](../delivery/references/project-ownership.md).
+For changes shared across projects, prove the behavior in one consumer before porting it.
 
-Check the version the consumer resolves in its lockfile, dependency graph or tool output.
-Compare the official documentation and relevant installed guidance with the [upstream implementation and tests](references/dependencies.md#upstream-sources) for that version, including failure paths.
-For an unfamiliar capability, confirm the entry point and supported options in the installed command's help, the exposed tool or the host manifest.
-Try the smallest supported operation that produces a usable result on the target host.
-
-Base migrations on deployed state and consumers that existed before the change.
-If the project has neither Maven nor npm publishing configured, assume no external consumers unless you find concrete evidence of one.
-Skip migrations for intermediate revisions that never reached a consumer, including unmerged drafts.
-
-## Choose the relevant guidance
-
-For a [bug fix](playbooks/bug-fix.md), [refactoring](playbooks/refactoring.md), or [performance change](playbooks/performance.md), follow the matching playbook.
+Use the [bug fix](playbooks/bug-fix.md), [refactoring](playbooks/refactoring.md), or [performance](playbooks/performance.md) playbook when it matches the task.
 For new behavior, model states and transitions when they exclude invalid states or simplify branching.
 
-Use the references for the files or decisions you change.
+## Implement and verify
 
-| Change | Reference |
-| --- | --- |
-| JVM code or tests | [Java](references/java.md), [Kotlin and Kotest](references/kotlin.md), [persistence and JPA](references/persistence.md) |
-| JavaScript applications or UI | [JavaScript](references/javascript.md), [TypeScript](references/typescript.md), [React and Electron](references/react-electron.md) |
-| Plugin versions and date-based tags | [Calendar releases](references/dependencies.md#calendar-releases) |
-| Python, shell or tooling | [Dependency versions](references/dependencies.md), [Node.js tooling and advisories](references/nodejs.md), [Python and Poe](references/python.md), [shell and task commands](references/shell.md) |
-| Go or Rust | [Go](references/go.md), [Rust](references/rust.md) |
-| Documentation or agent instructions | [Markdown](references/markdown.md), [instruction design](references/instruction-design.md) |
-| Shared code, identifiers, fixtures or loops | [Structure and abstractions](references/structure.md), [control flow](references/control-flow.md) |
+Change the owning code through supported APIs and keep unrelated source out of scope.
+Use the project's existing commands and verify the result through an affected consumer's normal entry point.
+Extend existing coverage for a changed requirement, requested test, or credible uncovered regression.
+Keep passing evidence while its inputs, toolchain, and behavior remain valid.
 
-## Change the owning code
+Read only the guidance that applies to the change.
 
-Use the library or framework's supported API and let it reject invalid input when it already provides the required failure.
-Limit style changes to project-owned source within scope.
-Exclude upstream, vendored and generated files from style changes.
-For wrapper changes, follow the [dependency and wrapper guidance](references/dependencies.md#hashes-and-wrappers).
+- For dependency behavior, code structure, tooling, or test maintenance, open the relevant section of [Project changes](references/project-changes.md).
+- For [lint rules](references/lint.md), [wrappers](references/dependencies.md#hashes-and-wrappers), or [calendar releases](references/dependencies.md#calendar-releases), follow the procedure for the changed tool.
+- For source changes, use [Java](references/java.md), [Kotlin](references/kotlin.md), [persistence](references/persistence.md), [JavaScript](references/javascript.md), [TypeScript](references/typescript.md), [React and Electron](references/react-electron.md), [Python](references/python.md), [Node.js tooling](references/nodejs.md), [shell](references/shell.md), [Go](references/go.md), or [Rust](references/rust.md) as relevant.
+- For [Markdown](references/markdown.md) or [agent instructions](references/instruction-design.md), check the changed document through its normal reader or host.
+- For new abstractions or a change to branching, see [structure](references/structure.md) or [control flow](references/control-flow.md).
+- For visual flows, interleavings, or proofs, use [runtime and formal evidence](references/runtime-formal-evidence.md).
 
-Prefer immutable bindings.
-Leave variables declared inside each test in place, even when used once.
-Elsewhere, inline single-use bindings and logic when lint permits and observable effects, resource lifetimes and required interfaces hold.
-Prefer a private member or module-level function over a nested helper for a distinct operation.
-Preserve callbacks, DSL receivers and necessary captures.
-Remove unnecessary blank lines inside function bodies.
-Keep blank lines between distinct test registrations and preserve spacing required by the formatter.
-Use named regex captures, backreferences and replacements where supported, including for full matches.
-Prefer a parser or literal operation when it expresses the intent more clearly.
-
-Check scheduling, cancellation and error propagation when changing async code.
-Preserve required cleanup on every exit and check the cost and exposure of new logging.
-Review [comments and directives](references/code-comments.md) in changed code.
-
-## Use the project's tools
-
-Start with the repository's Taskfile targets when available, or the ecosystem's native commands.
-Prefer `check` over `verify` or `validate` when naming project-controlled commands, scripts, tasks and related identifiers.
-Update all callers when renaming an entry point and use the same command locally and in CI.
-Preserve tool-defined names and terms that describe domain validation.
-For logic the tools cannot express, prefer the project's primary language, existing libraries, build system and test runner.
-Put GitHub Actions helpers and GitHub-only checks in `.github/scripts/`.
-Keep shared tools with their owners and verify that type checks, lint and tests still discover moved files under hidden directories.
-Use `compose.yaml` for Docker Compose.
-For [lint rules and failing checks](references/lint.md), put mechanical rules in the existing configuration and leave judgment to review.
-
-## Check the result
-
-Verify the change through an existing consumer's entry point when one is available.
-Keep tests and stories in the framework's standard locations and use its runner and assertions.
-Move misplaced files with the change and verify discovery.
-Extend existing coverage for a requirement, a requested test or a credible uncovered regression.
-Remove duplicate cases and tests that only repeat configuration or source text, preserving checks of real structural contracts and failure paths.
-
-Give independent cases separate data and run them in parallel.
-Wait for the event or use the framework's test clock instead of blocking sleeps.
-Use a container only when the behavior depends on a service or isolation the existing test environment cannot supply.
-Measure slow checks under comparable conditions before optimizing.
-
-For visual flows, interleavings, proofs or release checks, use [runtime and formal evidence](references/runtime-formal-evidence.md).
-Keep passing evidence while its inputs, toolchain and behavior remain valid.
-When the assignment includes repository delivery, follow the [pull request procedure](../delivery/references/pull-requests.md) through the authorized endpoint.
+When the assignment includes publishing or integrating the result, use the [pull request procedure](../delivery/references/pull-requests.md).

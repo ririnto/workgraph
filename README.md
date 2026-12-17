@@ -1,11 +1,12 @@
 # Workgraph
 
-Select a skill to start a task.
-Workgraph installs no startup hooks for sessions or subagents.
+Describe the task and your host can select the matching Workgraph skill.
+You can also choose a skill directly.
 
 ## Install
 
-Follow the setup guide for your host, then select a skill and describe the task.
+Follow the setup guide for your host.
+The table shows how to select a skill directly.
 
 | Host | Implement a change | Check a handoff |
 | --- | --- | --- |
@@ -30,8 +31,8 @@ $workgraph:development Fix the parser's escaped-quote bug and verify the origina
 | [Memory Maintenance](skills/memory-maintenance/SKILL.md) | Reconcile durable records and their index. |
 | [Codex Scoped Cleanup](skills/codex-scoped-cleanup/SKILL.md) | Retire selected Codex resources while preserving ongoing work. |
 
-Each skill runs only when you select it.
 The host controls permissions and model settings.
+Skill selection leaves operation approvals to the host and user.
 After an upgrade, check the installed version and available skills in a fresh session.
 
 ## Development

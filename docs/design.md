@@ -22,8 +22,10 @@ The [instruction design reference](../skills/development/references/instruction-
 
 The host owns delegation, permissions, model selection and lifecycle events.
 A common startup procedure would make every task load host and coordination rules before reaching its own work.
-Workgraph installs no hooks and each skill disables implicit model invocation.
-The [host adapters](../README.md#install) explain explicit selection and updates.
+Workgraph installs no hooks.
+Skill descriptions tell the host when to load each procedure.
+Authority for operations such as publishing or deleting resources is checked in the procedure.
+The [host adapters](../README.md#install) explain direct selection and updates.
 
 Repository conventions and [contributor reviews](reviews.md) apply to Workgraph development.
 [Research](research.md) records evidence and its limitations outside the user's skill path.

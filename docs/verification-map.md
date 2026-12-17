@@ -8,7 +8,7 @@ Follow [contributor setup](../AGENTS.md#setup) before running the [package scrip
 | Change | Run | What to inspect |
 | --- | --- | --- |
 | Host manifests, catalogs or shipped skills | `pnpm check:plugin-version origin/main` | The [package check](../test/validation/plugin-version.ts) compares versions, rejects startup hooks and root manifest shadowing, and checks that bundled files stay inside the plugin. |
-| Skill metadata and invocation | `pnpm check:skill-metadata` | The [metadata tests](../test/skill-metadata.test.ts) exercise YAML, Unicode and byte limits, path containment and explicit invocation. |
+| Skill metadata and invocation | `pnpm check:skill-metadata` | The [metadata tests](../test/skill-metadata.test.ts) exercise YAML, Unicode and byte limits, path containment and invocation policy. |
 | Markdown links or prose | `pnpm check:markdownlint-cli2` | Check local files and headings, then verify the [copied rules](copy-markdown-rules.md#run-the-repository-tests) if the loader changes. |
 | GitHub issue forms | `pnpm check:issue-forms` | Compare required fields and identifiers with the [supported form schema](../.github/scripts/issue-forms.ts). |
 | YAML filenames | `pnpm check:yaml` | Keep exceptions for consumers that require `.yml` in the [allowlist](../test/validation/yaml-extension-allowlist.json). |
@@ -58,6 +58,8 @@ Choose the case that exercises the changed behavior in a trusted checkout.
 | [Delivery](../evals/delivery-handoff/case.yaml) | The installed checker accepts the sample and rejects a different merged tree. |
 
 Both cases select a skill explicitly, so use `--ablation none`.
+To verify automatic selection, repeat with a natural request that leaves out the skill name.
+Try a nearby request outside that skill’s scope and inspect the host’s recorded skill selection.
 Only the offline checker case needs a shell grant.
 The evaluator uses an isolated home, so put the resolved Node binary directory on `PATH` if a version-manager shim depends on the usual home directory.
 
