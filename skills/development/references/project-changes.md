@@ -13,6 +13,8 @@ Skip migrations for intermediate revisions that never reached a consumer, includ
 
 ## Change code
 
+Keep style changes in project-owned source and exclude upstream, vendored, and generated files.
+Use the supported library or framework API to reject invalid input when it already provides the required failure.
 Prefer immutable bindings.
 Leave variables declared inside each test in place, even when used once.
 Elsewhere, inline single-use bindings and logic when lint permits and observable effects, resource lifetimes and required interfaces hold.

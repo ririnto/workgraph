@@ -27,6 +27,6 @@ Read only the guidance that applies to the change.
 - For source changes, use [Java](references/java.md), [Kotlin](references/kotlin.md), [persistence](references/persistence.md), [JavaScript](references/javascript.md), [TypeScript](references/typescript.md), [React and Electron](references/react-electron.md), [Python](references/python.md), [Node.js tooling](references/nodejs.md), [shell](references/shell.md), [Go](references/go.md), or [Rust](references/rust.md) as relevant.
 - For [Markdown](references/markdown.md) or [agent instructions](references/instruction-design.md), check the changed document through its normal reader or host.
 - For new abstractions or a change to branching, see [structure](references/structure.md) or [control flow](references/control-flow.md).
-- For visual flows, interleavings, or proofs, use [runtime and formal evidence](references/runtime-formal-evidence.md).
+- For visual flows, interleavings, proofs, or release-triggered checks, use [runtime and formal evidence](references/runtime-formal-evidence.md).
 
 When the assignment includes publishing or integrating the result, use the [pull request procedure](../delivery/references/pull-requests.md).
