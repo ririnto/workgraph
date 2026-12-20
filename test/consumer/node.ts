@@ -115,7 +115,7 @@ writeFileSync(
     .replace('region = "North"', 'region = "West"')
 );
 assert.equal(
-  run(["check:typecheck", "--pretty", "false", "--listEmittedFiles"], 1).trim(),
+  run(["check:typecheck", "--pretty", "false", "--listEmittedFiles"], 2).trim(),
   [
     "src/labels.js(12,3): error TS2322: Type 'number' is not assignable to type 'string'.",
     "src/labels.js(21,9): error TS2322: Type '\"West\"' is not assignable to type 'Region'."
@@ -261,7 +261,7 @@ const outside = path.join(hidden, ".entry.ts");
 const mistyped = "export const marker: string = 1;\n";
 writeFileSync(outside, mistyped);
 assert.equal(
-  run(["check:typecheck", "--pretty", "false", "--listEmittedFiles"], 1).trim(),
+  run(["check:typecheck", "--pretty", "false", "--listEmittedFiles"], 2).trim(),
   ".hidden/.entry.ts(1,14): error TS2322: Type 'number' is not assignable to type 'string'."
 );
 assertSource(outside, mistyped);
