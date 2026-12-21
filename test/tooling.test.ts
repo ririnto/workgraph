@@ -47,14 +47,14 @@ await test("the script suffix check reports indexed and untracked JavaScript in 
   const indexed = [
     "release/nested/indexed.js",
     "scripts/indexed.js",
-    "skills/delivery/scripts/indexed.js",
+    "skills/example/scripts/indexed.js",
     "test/validation/nested/indexed.js"
   ];
   const invalid = [
     ...indexed,
     "legacy.mjs",
     "release/untracked.js",
-    "skills/delivery/scripts/nested/untracked.js",
+    "skills/example/scripts/nested/untracked.js",
     "test/consumer/untracked.js",
     "test/validation/untracked.js"
   ];

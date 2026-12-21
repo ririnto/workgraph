@@ -271,10 +271,6 @@ const copyPluginPackage = (
     "skills/codex-scoped-cleanup/SKILL.md",
     "skills/memory-maintenance/SKILL.md",
     "skills/development/SKILL.md",
-    "skills/delivery/SKILL.md",
-    "skills/delivery/references/handoff.md",
-    "skills/delivery/scripts/check-handoff.ts",
-    "skills/delivery/assets/handoff.json",
     pluginVersionScript,
     "release/plugin-release.ts"
   ]);
@@ -638,32 +634,20 @@ await test("plugin command rejects a missing skill directory", async (t) => {
   );
 });
 
-await suite(
-  "plugin command rejects escaping package symlinks",
-  { concurrency: 2 },
-  async () => {
-    await Promise.all(
-      [
-        "./skills/development/SKILL.md",
-        "./skills/delivery/scripts/check-handoff.ts"
-      ].map(async (reference) => {
-        await test(reference, async (t) => {
-          const root = copyPluginPackage(t);
-          const outside = fixtureDirectory(t, "workgraph-outside-");
-          const target = path.join(outside, "reference.md");
-          writeFileSync(target, "Outside\n");
-          rmSync(path.join(root, reference));
-          symlinkSync(target, path.join(root, reference));
-          assertCommand(
-            await runValidation(root, pluginVersionScript),
-            "",
-            `Plugin version validation failed: ${reference} must resolve inside the plugin root.\n`
-          );
-        });
-      })
-    );
-  }
-);
+await test("plugin command rejects an escaping skill symlink", async (t) => {
+  const reference = "./skills/development/SKILL.md";
+  const root = copyPluginPackage(t);
+  const outside = fixtureDirectory(t, "workgraph-outside-");
+  const target = path.join(outside, "reference.md");
+  writeFileSync(target, "Outside\n");
+  rmSync(path.join(root, reference));
+  symlinkSync(target, path.join(root, reference));
+  assertCommand(
+    await runValidation(root, pluginVersionScript),
+    "",
+    `Plugin version validation failed: ${reference} must resolve inside the plugin root.\n`
+  );
+});
 
 await test(
   "validation entrypoints execute from unrelated directories through real and symlinked paths",

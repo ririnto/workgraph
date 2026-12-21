@@ -8,13 +8,13 @@ You can also choose a skill directly.
 Follow the setup guide for your host.
 The table shows how to select a skill directly.
 
-| Host | Implement a change | Check a handoff |
+| Host | Implement a change | Maintain memory |
 | --- | --- | --- |
-| [Codex](docs/harness/codex.md) | `$workgraph:development` | `$workgraph:delivery` |
-| [ChatGPT](docs/harness/codex.md) | Select `development` from `@`. | Select `delivery` from `@`. |
-| [Claude Code](docs/harness/claude-code.md) | `/workgraph:development` | `/workgraph:delivery` |
-| [GitHub Copilot](docs/harness/copilot.md) | `/development` | `/delivery` |
-| [Cursor](docs/harness/cursor.md) | `/development` | `/delivery` |
+| [Codex](docs/harness/codex.md) | `$workgraph:development` | `$workgraph:memory-maintenance` |
+| [ChatGPT](docs/harness/codex.md) | Select `development` from `@`. | Select `memory-maintenance` from `@`. |
+| [Claude Code](docs/harness/claude-code.md) | `/workgraph:development` | `/workgraph:memory-maintenance` |
+| [GitHub Copilot](docs/harness/copilot.md) | `/development` | `/memory-maintenance` |
+| [Cursor](docs/harness/cursor.md) | `/development` | `/memory-maintenance` |
 
 ## Skill invocation
 
@@ -27,7 +27,6 @@ $workgraph:development Fix the parser's escaped-quote bug and verify the origina
 | Skill | When to use it |
 | --- | --- |
 | [Development](skills/development/SKILL.md) | Implement, debug or verify a change using the relevant playbook and language guidance. |
-| [Delivery](skills/delivery/SKILL.md) | Review or integrate a change, [check a handoff offline](skills/delivery/references/handoff.md) or update a released plugin. |
 | [Memory Maintenance](skills/memory-maintenance/SKILL.md) | Reconcile durable records and their index. |
 | [Codex Scoped Cleanup](skills/codex-scoped-cleanup/SKILL.md) | Retire selected Codex resources while preserving ongoing work. |
 

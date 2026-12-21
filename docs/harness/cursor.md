@@ -35,7 +35,6 @@ Type `/` in chat and select the installed [skill](../../README.md#skill-invocati
 /development Fix the parser's escaped-quote bug and verify the original trigger.
 ```
 
-Use `/delivery` to review an existing change.
 Cursor can also [select a skill from your request](https://cursor.com/docs/skills.md).
 
 ## Update

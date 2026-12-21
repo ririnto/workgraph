@@ -70,7 +70,7 @@ We reviewed package `0.15.36` on the [main branch](https://github.com/cursor/plu
 Its Babysit and Shipping playbooks informed explicit merge authority and distinguishing queued requests from completed integration.
 Workgraph uses independently written policy and retains its own review, evidence-reuse, and native execution contracts.
 The installed `0.15.36` package's `disable-model-invocation` frontmatter and Claude Code adapter informed Workgraph's model-invocation boundary and link-based skill reads.
-Lauren Tan's [Loops You Can Trust](https://x.com/poteto/article/2069824386283319343) and [pstack guide](https://x.com/poteto/article/2097732320606507506) articles and a [post on adversarial review](https://x.com/poteto/status/2117437607940681849) informed reproduction-backed findings and evidence retention in the delivery samples.
+Lauren Tan's [Loops You Can Trust](https://x.com/poteto/article/2069824386283319343) and [pstack guide](https://x.com/poteto/article/2097732320606507506) articles and a [post on adversarial review](https://x.com/poteto/status/2117437607940681849) informed reproduction-backed findings and evidence retention in the former delivery samples.
 Workgraph applies those ideas through its own contracts without copying pstack text.
 
 ## Irushi on test growth
@@ -125,7 +125,7 @@ These adaptations retain model-specific evidence limits and do not redistribute 
 
 We read the complete original [How the Claude Code team does code review](https://claude.dev/blog/solving-code-review-at-anthropic.md).
 The article credits Addy Osmani, Morgan Westlee Lunt, and Qing Wang.
-Its layered review, verified findings, risk selection, and convergence lessons informed Workgraph's Delivery procedure and contributor review guidance.
+Its layered review, verified findings, risk selection, and convergence lessons informed Workgraph's former Delivery procedure and its contributor review guidance.
 Workgraph adapts those workflow decisions without redistributing the article or activating Anthropic review products.
 
 We read the complete official [Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2.md) guide.

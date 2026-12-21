@@ -3,11 +3,6 @@
 ## Start from the requested outcome
 
 A user fixing a parser can start in [Development](../skills/development/SKILL.md) and go straight to the [bug fix playbook](../skills/development/playbooks/bug-fix.md) and the parser's language.
-To compare recorded merge evidence, start in [Delivery](../skills/delivery/SKILL.md) and run the [offline checker](../skills/delivery/references/handoff.md).
-The checker cannot establish the current state of a remote branch.
-
-Development and Delivery share one [pull request procedure](../skills/delivery/references/pull-requests.md) for changes that include repository delivery.
-A caller can finish either task from the selected skill without invoking another one.
 
 [Memory Maintenance](../skills/memory-maintenance/SKILL.md) handles durable records and their index.
 [Codex Scoped Cleanup](../skills/codex-scoped-cleanup/SKILL.md) handles native resources whose recovery and ownership can outlive a checkout.

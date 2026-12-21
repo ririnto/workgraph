@@ -8,7 +8,7 @@ Each study measures its own tasks, models, and evaluation methods.
 Use Workgraph evaluations to measure Workgraph performance or model adherence.
 
 Maintainers can use these sources when changing context boundaries, task dependencies, verification, or writing rules.
-See [the design](design.md) for delivery mechanics and [third-party notices](../THIRD_PARTY_NOTICES.md) for attribution.
+See [the design](design.md) for skill design and [third-party notices](../THIRD_PARTY_NOTICES.md) for attribution.
 Use the [host adapters](../README.md#install) for current installation and verification steps.
 
 ## Plugin standards and distribution
@@ -37,7 +37,7 @@ The metadata gate uses the existing YAML parser without adding a runtime depende
 It checks required fields, documented optional types, directory identity, character limits, and invocation policy.
 The standard's 500-line body guidance remains a recommendation rather than a rejection threshold.
 
-The `development-direct` and `delivery-handoff` cases exercise explicit skill selection and task outcomes.
+The `development-direct` case exercises explicit skill selection and task outcomes.
 Package checks, context measurements, native activation, and model outcomes remain separate evidence.
 
 ### Codex marketplace resolution and updates
@@ -66,7 +66,7 @@ That [refresh path](https://github.com/openai/codex/blob/main/codex-rs/core-plug
 Codex CLI `0.166.0` exposes no separate local refresh command that preserves disabled state.
 Its [plugin browser](https://github.com/openai/codex/blob/main/codex-rs/tui/src/app/background_requests.rs) lists plugins without requesting that refresh.
 Its [JSON listing](https://github.com/openai/codex/blob/main/codex-rs/cli/src/plugin_cmd.rs) reports the installed version and enabled state for readback.
-The [Codex adapter](harness/codex.md#update) and [Delivery update reference](../skills/delivery/references/plugin-updates.md#marketplace-installations) apply these distinctions.
+The [Codex adapter](harness/codex.md#update) applies these distinctions.
 
 ### Codex native hook discovery and trust
 
@@ -150,7 +150,7 @@ The restored native Codex manifest selects a different loading path, while the e
 Explicit selection does not exempt the skill, and the separate catalog metadata budget does not increase its body limit.
 This dated branch review does not establish the user's installed or deployed Codex version.
 
-Delivery, Development, and Codex Scoped Cleanup previously exceeded that limit, so their final required instructions could be omitted on this path.
+Development and Codex Scoped Cleanup previously exceeded that limit, so their final required instructions could be omitted on this path.
 They now keep required procedures inline through concise wording and removal of duplicated same-context rules.
 The existing skill gate checks complete-file bytes, with exact-boundary, multibyte, BOM, and CRLF fixtures.
 This check protects a documented host implementation boundary rather than imposing a universal Agent Skills size rule.
@@ -161,7 +161,7 @@ The Development skill keeps required instructions in its body and links conditio
 
 Pstack's [Babysit playbook](https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/babysit.md) distinguishes merge readiness from an explicit request to merge, land, or ship.
 Its [Shipping playbook](https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/shipping.md) checks actual merged state rather than treating queue enrollment as a completed merge.
-Delivery adopts these distinctions, preserves prior scoped user authorization, and completes preparation without adding a mandatory confirmation ritual.
+The former Delivery skill adopted these distinctions, preserved prior scoped user authorization, and completed preparation without adding a mandatory confirmation ritual.
 The merge-authority clause predates the October 27 change and is not attributed to that commit.
 
 Pstack's October 27 change removed its orchestration CLI and state store in favor of native host capabilities.
@@ -210,7 +210,6 @@ The removed Writing skill applied those lessons to agent-facing contracts and in
 Authors audit actual loading points, replace conflicting consumers, and evaluate decision boundaries instead of testing exact prose.
 The user's approved scope determines Git delivery authority, while host permissions and server protections remain unchanged.
 A guide's sample approval prompt does not require renewed approval for operations already authorized by the user.
-The [Delivery skill](../skills/delivery/references/pull-requests.md#establish-the-destination) owns operation-specific repository access checks.
 
 The maintainer requested recommended procedures that permit explicit supported alternatives, without arbitrary activity windows or archive-status exclusions.
 Role and task instructions now distinguish those defaults from actual permission, security, acceptance, and conflicting-write boundaries.
@@ -428,7 +427,6 @@ Use model identifiers supported by the active host and preserve explicitly requi
 Record requested settings and report resolved settings only when the host supplies them, otherwise mark them unknown.
 Follow the current tool contract for fork inheritance and override support.
 
-Delivery remains conditional and retains Workgraph's authorization, check reuse, and independent review rules.
 Host adapters use current tool names and supported model settings.
 The current host's fork contract governs inheritance and overrides.
 These structural choices supply no model-performance evidence.
@@ -650,7 +648,6 @@ The examples and reported business metrics describe the speaker's environment.
 | 07:44–08:54 | Remove body narration, commented-out code, and stale paths. | [Local lint assets](../skills/development/references/lint.md), `comments/no-body-comments`, `comments:no-body-comments`, Go `comments`, `commentedOutCode`, `commentedOutImport`, `unused`, `standard:no-unused-imports`, and `MD053` | Syntax and dead-path checks flag concrete cases without editing code. |
 | 08:20–08:54 | Keep declaration contracts, consumed directives, legal text, and verified external constraints. | [Effect checks](../skills/development/references/project-changes.md#change-code) | Removing a directive can change lint, formatting, coverage, build output, or documentation, so preserve its actual consumer. |
 | 08:54–09:30 | Put the correct next action in lint messages. | [Lint rule guidance](../skills/development/references/lint.md) | A diagnostic identifies the prohibited form and directs the author to the owning API, declaration, or cleanup. |
-| 09:30–10:01, 12:43 | Review acceptance artifacts that show what ran and what happened. | [Delivery evidence](../skills/delivery/references/pull-requests.md#check-the-candidate) | Attach the relevant video, screenshot, trace, diagram, model check, or proof to support the behavior under review. |
 | 10:01–10:33 | Run the application and debug it through its real interfaces. | [Runtime verification](../skills/development/references/runtime-formal-evidence.md#runtime-verification) | Browser drivers or devtools can observe the actual UI, events, and performance. |
 | 10:01–10:33 | Maintain user-facing feature names and access paths for recurring verification. | [Runtime verification](../skills/development/references/runtime-formal-evidence.md#runtime-verification) | The feature map lets reviewers and drivers exercise the same intended flow. |
 | 10:33–11:06 | Reuse testable drivers and CLIs. | [Runtime verification](../skills/development/references/runtime-formal-evidence.md#runtime-verification) | Repeated runs share setup and actions and can reproduce findings. |
@@ -658,7 +655,7 @@ The examples and reported business metrics describe the speaker's environment.
 | 11:37–12:43 | Explore UI behaviors with generated actions and explicit properties. | [Invariants and generated actions](../skills/development/references/runtime-formal-evidence.md#invariants-and-generated-actions) | Bombadil checks properties on explored interactions and produces replay evidence for failures. |
 | 12:43–13:18 | Inspect statecharts beside visible runtime evidence. | [Invariants and generated actions](../skills/development/references/runtime-formal-evidence.md#invariants-and-generated-actions) | Reviewers can compare visible outcomes with expected states, guards, and failure transitions. |
 | 09:30, 14:55–16:20 | Require reliable checks before scaling automation. | [Release-triggered verification](../skills/development/references/runtime-formal-evidence.md#release-triggered-verification) | The deployment and integration policies retain their own acceptance and authority requirements. |
-| 16:20–16:56 | Trigger runtime exploration of the released build and route reproduced failures to fixes. | [Release-triggered verification](../skills/development/references/runtime-formal-evidence.md#release-triggered-verification) and [Delivery](../skills/delivery/references/pull-requests.md#establish-the-destination) | The release event identifies the build and retained evidence supports authorized fix publication and integration. |
+| 16:20–16:56 | Trigger runtime exploration of the released build and route reproduced failures to fixes. | [Release-triggered verification](../skills/development/references/runtime-formal-evidence.md#release-triggered-verification) | The release event identifies the build and retained evidence supports authorized fix publication and integration. |
 
 ### Multi-agent failure modes
 
@@ -691,7 +688,7 @@ That layout provides a comparison for Workgraph's bundled references.
 | Lesson | Workgraph application |
 | --- | --- |
 | Artifacts beat plausible explanations, and abstract review drifts into nitpicks. | Development calls for reproducible evidence. |
-| Evidence should travel with the work it supports. | Delivery asks reviewers to assess the candidate and its evidence. |
+| Evidence should travel with the work it supports. | The contributor review policy asks reviewers to assess the candidate and its evidence. |
 | Configured settings must reach every stage. | Host settings remain outside Workgraph instructions. |
 | Encode recurring corrections in structure. | The skill metadata gate requires the invocation policy and each Codex policy file. |
 | pstack hides its skills from the model and reads them by path. | Workgraph skills require explicit user invocation. |
@@ -710,11 +707,11 @@ This practitioner report does not establish Workgraph effectiveness or authorize
 | Article lesson | Workgraph application |
 | --- | --- |
 | Runnable verification precedes review. | Development requires observable checks, commands, outcomes, and evidence limits. |
-| Review evaluates intent and system impact. | Delivery now supplies the complete candidate, project review instructions, acceptance, and affected real consumers. |
-| Findings need verification and disposition. | Delivery now distinguishes introduced defects, pre-existing issues, evidence-based rejection, fixes, and tracked deferrals. |
-| Review effort follows risk. | Delivery selects reviewer staffing and depth by task risk and explicit requirements. |
-| Review must converge. | Delivery retains prior dispositions and reassesses affected interactions without repeating resolved findings. |
-| Human authority and ownership remain explicit. | Delivery preserves required human approvals and records recovery considerations. |
+| Review evaluates intent and system impact. | The former Delivery skill supplied the complete candidate, project review instructions, acceptance, and affected real consumers. |
+| Findings need verification and disposition. | The former Delivery skill distinguished introduced defects, pre-existing issues, evidence-based rejection, fixes, and tracked deferrals. |
+| Review effort follows risk. | The former Delivery skill selected reviewer staffing and depth by task risk and explicit requirements. |
+| Review must converge. | The former Delivery skill retained prior dispositions and reassessed affected interactions without repeating resolved findings. |
+| Human authority and ownership remain explicit. | The former Delivery skill preserved required human approvals and recorded recovery considerations. |
 | Repeated failures should improve the responsible layer. | Development already prioritizes root causes, existing checks, and narrowly justified instruction changes. |
 
 Workgraph scales review to the task and refreshes it when changed scope or invalidated evidence requires new coverage.
@@ -1025,9 +1022,7 @@ Use failing-first regression checks when required or when practical for the defe
 Refactoring captures required behavior before structural changes and verifies equivalence afterward.
 Performance work needs baseline traces and comparable measurements.
 Verification checks the actual artifact rather than a proxy.
-Delivery checks that review verdicts still cover the current candidate.
 
-Delivery covers publication and evidence freshness.
 Codex Scoped Cleanup covers its named cleanup task.
 Package checks establish bundled instruction availability, not universal model adherence.
 

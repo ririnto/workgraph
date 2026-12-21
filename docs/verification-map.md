@@ -14,7 +14,6 @@ Follow [contributor setup](../AGENTS.md#setup) before running the [package scrip
 | YAML filenames | `pnpm check:yaml` | Keep exceptions for consumers that require `.yml` in the [allowlist](../test/validation/yaml-extension-allowlist.json). |
 | Dependency declarations | `pnpm check:catalog` | The [catalog check](../test/validation/check-catalog-versions.ts) covers the root and bundled manifests. |
 
-For an offline handoff, run the [Delivery example](../skills/delivery/references/handoff.md) and compare the [failure cases](../test/handoff.test.ts).
 Use `pnpm check:test:core` for the repository fixtures, including [conventions](../test/conventions.test.ts), [package validation](../test/validation.test.ts), [TSDoc and lint diagnostics](../test/tooling.test.ts) and [Markdown parsing and fixes](../test/markdown-tooling.test.ts).
 Run `pnpm check:test` to include the toolchain tests and Node consumer.
 
@@ -50,28 +49,24 @@ The [Kotlin runner](../test/consumer/kotlin.ts) can reuse a Gradle daemon even t
 
 ## Native evaluation cases
 
-Choose the case that exercises the changed behavior in a trusted checkout.
+Run the following case in a trusted checkout.
 
 | Case | What to observe |
 | --- | --- |
 | [Development](../evals/development-direct/case.yaml) | The returned Python function isolates default lists and updates a supplied list in place, including an empty one. |
-| [Delivery](../evals/delivery-handoff/case.yaml) | The installed checker accepts the sample and rejects a different merged tree. |
 
-Both cases select a skill explicitly, so use `--ablation none`.
+This case selects a skill explicitly, so use `--ablation none`.
 To verify automatic selection, repeat with a natural request that leaves out the skill name.
 Try a nearby request outside that skill’s scope and inspect the host’s recorded skill selection.
-Only the offline checker case needs a shell grant.
-The evaluator uses an isolated home, so put the resolved Node binary directory on `PATH` if a version-manager shim depends on the usual home directory.
 
 ```sh
 claude plugin eval ./ --case development-direct --ablation none --no-publish
-PATH="$(dirname "$(node -p process.execPath)"):$PATH" claude plugin eval ./ --case delivery-handoff --ablation none --no-publish --allow-tools Bash
 ```
 
 Inspect individual outcomes and tool results, including incomplete runs.
-To compare releases, repeat the same cases with matching inputs, tool grants and model settings.
+To compare releases, repeat the same case with matching inputs, tool grants and model settings.
 The [native evaluation guide](https://code.claude.com/docs/en/plugin-evals) covers sandboxing and grader configuration.
 
 For an upgrade, install the earlier release in an isolated host profile, update it through the [host adapter](../README.md#install) and check the active version and enabled state.
 Compare the installed skill directories with the release and verify that retired entries disappeared from discovery.
-Run the chosen cases from the updated package before attributing behavior to that release.
+Run the case from the updated package before attributing behavior to that release.

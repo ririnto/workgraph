@@ -25,12 +25,6 @@ In ChatGPT, use `@` to choose the bundled skill.
 $workgraph:development Fix the parser's escaped-quote bug and verify the original trigger.
 ```
 
-To check a handoff without changing a repository, start directly with Delivery.
-
-```text
-$workgraph:delivery Run the bundled example offline and explain what the checker can verify.
-```
-
 ## Verify the loaded copy
 
 ```sh
