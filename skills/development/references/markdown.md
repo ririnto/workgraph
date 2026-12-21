@@ -51,11 +51,10 @@ Matching content contains a hidden workaround.
 <!-- Keep this workaround until the next refactor. -->
 ```
 
-Non-matching content uses a legal marker and displays a comment as a code example.
+Non-matching content uses a Markdownlint directive and displays a comment as a code example.
 
 ```markdown
-<!-- SPDX-License-Identifier: MIT -->
-
+<!-- markdownlint-disable-next-line line-length -->
 Use `<!-- sample -->` as the marker in examples.
 ```
 
@@ -64,6 +63,9 @@ Use `<!-- sample -->` as the marker in examples.
 Use a Node.js runtime that supports type stripping.
 
 ### Start a standalone project
+
+The sample checks fenced code, heading scope, inline HTML, compact tables and relative links.
+It also loads the custom rules below.
 
 1. Copy the [Markdown sample](../assets/markdown/) with its [hidden configuration](../assets/markdown/.markdownlint-cli2.jsonc) and lockfile, excluding any local `node_modules/`.
 2. From the copy, run `pnpm install --frozen-lockfile` and `pnpm check`.
@@ -74,6 +76,8 @@ Use a Node.js runtime that supports type stripping.
 | --- | --- |
 | Separate sentences in prose | [docs/prose-format](../assets/markdown/rules/prose-format.ts) |
 | Use ASCII tree markers | [docs/no-box-drawing](../assets/markdown/rules/no-box-drawing.ts) |
+| Flag em dashes in authored prose | [docs/no-em-dash](../assets/markdown/rules/no-em-dash.ts) |
+| Check table separators | [docs/table-separators](../assets/markdown/rules/table-separators.ts) with `no-em-dash.ts` for shared helpers |
 | Report hidden notes | [comments/no-hidden-notes](../assets/markdown/rules/comments.ts) |
 | Report unused or duplicate link definitions | Built-in `link-image-reference-definitions` |
 
@@ -117,10 +121,10 @@ printf '# Example\n\n\342\224\200 child\n' | pnpm exec markdownlint-cli2 --no-gl
 Remove the old box-drawing entry from `search-replace` once the new check works.
 Remove the registration and dependency only if no other rules use them.
 
-## Reuse a Markdownlint rule
+## Check relative links
 
-Use [Markdownlint CLI2 custom rules](https://github.com/DavidAnson/markdownlint-cli2#markdownlint-cli2jsonc) to load a rule from the project's development dependencies.
-For example, [markdownlint-rule-relative-links](https://github.com/theoludwig/markdownlint-rule-relative-links) checks local paths and Markdown heading links.
+The sample loads [markdownlint-rule-relative-links](https://github.com/theoludwig/markdownlint-rule-relative-links) to check local paths and Markdown heading links.
+To adopt it in an existing project:
 
 1. Check compatibility with the project's Node runtime and Markdownlint CLI2.
 2. Install the package with the project's package manager.
@@ -131,4 +135,4 @@ For example, [markdownlint-rule-relative-links](https://github.com/theoludwig/ma
 The package checks Markdown links and images, not equivalent raw HTML.
 An existing path is not proof that a skill link points inside the distributed plugin.
 
-Keep project checks for skill package boundaries and authored table separators.
+Keep checks for skill package boundaries specific to the project layout.

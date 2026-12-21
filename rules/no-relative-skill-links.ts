@@ -5,7 +5,7 @@ import type { Rule } from "markdownlint";
 import {
   protectedDocument,
   sourceAttributedQuoteRanges
-} from "./no-em-dash.ts";
+} from "../skills/development/assets/markdown/rules/no-em-dash.ts";
 
 const alertPattern =
   /^ {0,3}(?:>[ \t]*)+\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*(?:\r\n|\r|\n|$)/iu;

@@ -1,15 +1,42 @@
 {
+  "$schema": "./node_modules/markdownlint-cli2/schema/markdownlint-cli2-config-schema.json",
   "config": {
+    "code-block-style": {
+      "style": "fenced"
+    },
     "comments/no-hidden-notes": true,
     "docs/no-box-drawing": true,
+    "docs/no-em-dash": true,
     "docs/prose-format": true,
-    "link-image-reference-definitions": { "ignored_definitions": [] }
+    "docs/table-separators": true,
+    "line-length": false,
+    "link-image-reference-definitions": {
+      "ignored_definitions": []
+    },
+    "no-duplicate-heading": {
+      "siblings_only": true
+    },
+    "no-emphasis-as-heading": true,
+    "no-inline-html": {
+      "allowed_elements": ["details", "summary", "kbd", "img", "code"],
+      "table_allowed_elements": ["br"]
+    },
+    "relative-links": {
+      "root_path": "."
+    },
+    "table-column-style": {
+      "style": "compact"
+    }
   },
   "customRules": [
     "./rules/comments.ts",
     "./rules/no-box-drawing.ts",
-    "./rules/prose-format.ts"
+    "./rules/no-em-dash.ts",
+    "./rules/prose-format.ts",
+    "./rules/table-separators.ts",
+    "markdownlint-rule-relative-links"
   ],
+  "gitignore": true,
   "globs": ["**/*.md"],
   "ignores": ["**/node_modules/**"]
 }

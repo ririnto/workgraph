@@ -14,12 +14,12 @@ import { applyFixes } from "markdownlint";
 import type { LintError, Rule } from "markdownlint";
 import { lint } from "markdownlint/sync";
 
-import noEmDash from "../rules/no-em-dash.ts";
 import noRelativeSkillLinks from "../rules/no-relative-skill-links.ts";
-import tableSeparators from "../rules/table-separators.ts";
 import comments from "../skills/development/assets/markdown/rules/comments.ts";
 import noBoxDrawing from "../skills/development/assets/markdown/rules/no-box-drawing.ts";
+import noEmDash from "../skills/development/assets/markdown/rules/no-em-dash.ts";
 import proseFormat from "../skills/development/assets/markdown/rules/prose-format.ts";
+import tableSeparators from "../skills/development/assets/markdown/rules/table-separators.ts";
 import {
   assertCommand,
   copyRepositoryFiles,
@@ -338,11 +338,10 @@ await test("copied CLI rules preserve exact diagnostics and bytes", async (t) =>
     details.join("")
   );
   assert.deepEqual(readFileSync(file("invalid.md")), readFileSync(invalid));
-  copyRepositoryFiles(cwd, [
-    config,
-    `${sample}/rules/prose-format.ts`,
-    `${sample}/rules/no-box-drawing.ts`
-  ]);
+  copyRepositoryFiles(cwd, [config]);
+  cpSync(path.join(root, sample, "rules"), file(`${sample}/rules`), {
+    recursive: true
+  });
   const boxLines = boxInput.split("\n");
   const messageBox =
     "Unicode box drawing characters are not allowed in Markdown";

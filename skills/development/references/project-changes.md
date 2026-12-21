@@ -43,7 +43,7 @@ Keep a brief explanation only when a verified external constraint would otherwis
 For example, check the protocol specification before keeping a warning that a peer reserves zero.
 Do not move a rejected body comment into declaration documentation just to pass lint.
 
-Preserve licenses, type metadata, executable examples and directives that tools consume.
+Preserve required headers, type metadata, executable examples and directives that tools consume.
 Check what each lint or type suppression hides and fix correctness or safety defects at their source.
 When documentation is present, check its accuracy and put each sentence on a separate source line where syntax permits.
 
