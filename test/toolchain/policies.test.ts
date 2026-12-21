@@ -24,7 +24,7 @@ const createTrackedFixture = (
 };
 
 /**
- * @param stderr Diagnostics from the check process.
+ * @param stderr - Diagnostics from the check process.
  * @returns The path and rule of each diagnostic.
  */
 const ruleDiagnostics = (stderr: string): { file: string; rule: string }[] =>

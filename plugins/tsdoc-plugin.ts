@@ -15,7 +15,7 @@ type RuleContext = Pick<Context, "report" | "sourceCode"> &
 /**
  * Extract a printable name from an identifier, literal, or qualified name node.
  *
- * @param value Candidate AST node or nullish value.
+ * @param value - Candidate AST node or nullish value.
  * @returns The printable name, or undefined when the node carries none.
  */
 const nameOf = (value: unknown): string | undefined => {
@@ -44,7 +44,7 @@ const nameOf = (value: unknown): string | undefined => {
 /**
  * Extract the display name for a declaration, method, or property node.
  *
- * @param node Declaration, method, or property node to name for diagnostics.
+ * @param node - Declaration, method, or property node to name for diagnostics.
  * @returns The declared name or "[anonymous]" when no stable name exists.
  */
 const nodeName = (node: ESTree.Node): string =>
@@ -80,7 +80,7 @@ const declarationKinds: Readonly<Record<string, string>> = {
 /**
  * Narrow an AST node to a class declaration.
  *
- * @param node AST node to inspect.
+ * @param node - AST node to inspect.
  * @returns True when the node is a class declaration.
  */
 const isClassDeclaration = (
@@ -91,7 +91,7 @@ const isClassDeclaration = (
 /**
  * Extract the display name for the first declarator in a variable declaration.
  *
- * @param node Variable declaration node to inspect.
+ * @param node - Variable declaration node to inspect.
  * @returns The first binding identifier name, or a generic declaration label.
  */
 const variableName = (node: ESTree.VariableDeclaration): string =>
@@ -100,7 +100,7 @@ const variableName = (node: ESTree.VariableDeclaration): string =>
 /**
  * Describe an export statement that has no inline declaration for diagnostics.
  *
- * @param node Export list or re-export statement.
+ * @param node - Export list or re-export statement.
  * @returns The exported names followed by the re-export source when present.
  */
 const exportStatementName = (
@@ -122,7 +122,7 @@ const exportTsdocRule = {
     /**
      * Find TSDoc blocks before a node or its export wrapper.
      *
-     * @param node AST node to inspect.
+     * @param node - AST node to inspect.
      * @returns Documentation comment tokens without their block delimiters.
      */
     const tsdocComments = (node: ESTree.Node): Comment[] =>
@@ -160,7 +160,7 @@ const exportTsdocRule = {
     /**
      * Report documentation diagnostics for an exposed class's public members.
      *
-     * @param node Exposed class declaration node to validate.
+     * @param node - Exposed class declaration node to validate.
      * @returns Nothing.
      */
     const reportClassMembers = (node: ESTree.Class): void => {
@@ -177,7 +177,7 @@ const exportTsdocRule = {
     /**
      * Validate an exposed class once without reading already checked members.
      *
-     * @param node Exposed class declaration node to validate.
+     * @param node - Exposed class declaration node to validate.
      * @returns Nothing.
      */
     const validateClassMembers = (node: ESTree.Class): void => {
@@ -189,7 +189,7 @@ const exportTsdocRule = {
     /**
      * Validate TSDoc on a supported exported declaration node.
      *
-     * @param node Exported declaration node from an export wrapper.
+     * @param node - Exported declaration node from an export wrapper.
      * @returns Nothing.
      */
     const validateExportedDeclaration = (
@@ -222,8 +222,8 @@ const exportTsdocRule = {
     /**
      * Resolve a local class declaration or expression in the export statement's scope.
      *
-     * @param node Export statement referencing a local binding.
-     * @param name Local identifier to resolve.
+     * @param node - Export statement referencing a local binding.
+     * @param name - Local identifier to resolve.
      * @returns Nothing.
      */
     const validateLocalClass = (

@@ -38,8 +38,8 @@ const exitGuard = new RegExp(
 );
 
 /**
- * @param source The script bytes.
- * @param node A parsed node with byte offsets.
+ * @param source - The script bytes.
+ * @param node - A parsed node with byte offsets.
  * @returns The spelling of the parsed syntax.
  */
 const spelling = (source: Buffer, node: Syntax | undefined): string =>
@@ -48,7 +48,7 @@ const spelling = (source: Buffer, node: Syntax | undefined): string =>
     : "";
 
 /**
- * @param part A parsed shell word part.
+ * @param part - A parsed shell word part.
  * @returns Its literal text when it needs no expansion.
  */
 const literal = (part: Syntax): string | null => {

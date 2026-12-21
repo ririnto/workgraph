@@ -30,23 +30,23 @@ const metadataFields = [
 const nativeFields = new Set(["$schema", ...metadataFields, "skills"]);
 
 /**
- * @param value Input value.
+ * @param value - Input value.
  * @returns Whether the value is a JSON object.
  */
 const isObject = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
 /**
- * @param value Input value.
+ * @param value - Input value.
  * @returns Whether the value is an array.
  */
 const isArray = (value: unknown): value is unknown[] => Array.isArray(value);
 
 /**
- * @param codexVersion Codex version.
- * @param claudeVersion Claude version.
- * @param cursorVersion Cursor version.
- * @param copilotVersion Copilot version.
+ * @param codexVersion - Codex version.
+ * @param claudeVersion - Claude version.
+ * @param cursorVersion - Cursor version.
+ * @param copilotVersion - Copilot version.
  */
 export const validatePluginVersions = (
   codexVersion: unknown,
@@ -69,8 +69,8 @@ export const validatePluginVersions = (
 };
 
 /**
- * @param marketplaces Catalog manifests.
- * @param packageManifest Private package manifest.
+ * @param marketplaces - Catalog manifests.
+ * @param packageManifest - Private package manifest.
  */
 const validateVersionPlacement = (
   marketplaces: [string, Record<string, unknown>][],
@@ -97,10 +97,10 @@ const validateVersionPlacement = (
 };
 
 /**
- * @param root Plugin root.
- * @param value Declared path.
- * @param label Diagnostic label.
- * @param kind Expected path kind.
+ * @param root - Plugin root.
+ * @param value - Declared path.
+ * @param label - Diagnostic label.
+ * @param kind - Expected path kind.
  * @returns Canonical path inside the package.
  */
 const bundledPath = (
@@ -139,8 +139,8 @@ const bundledPath = (
 };
 
 /**
- * @param root Plugin root.
- * @param filename Manifest path.
+ * @param root - Plugin root.
+ * @param filename - Manifest path.
  * @returns Parsed manifest.
  */
 const readManifest = (
@@ -157,8 +157,8 @@ const readManifest = (
 };
 
 /**
- * @param manifest Manifest data.
- * @param host Host name.
+ * @param manifest - Manifest data.
+ * @param host - Host name.
  */
 const validateNativeManifest = (
   manifest: Record<string, unknown>,
@@ -207,10 +207,10 @@ const validateNativeManifest = (
 };
 
 /**
- * @param root Plugin root.
- * @param name Catalog label.
- * @param marketplace Catalog data.
- * @param codex Native manifest.
+ * @param root - Plugin root.
+ * @param name - Catalog label.
+ * @param marketplace - Catalog data.
+ * @param codex - Native manifest.
  */
 const validateMarketplace = (
   root: string,

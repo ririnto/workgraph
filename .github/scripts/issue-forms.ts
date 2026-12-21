@@ -14,21 +14,21 @@ const fieldTypes: readonly string[] = [
   "upload"
 ];
 /**
- * @param value Input value.
+ * @param value - Input value.
  * @returns Whether the value is a mapping.
  */
 const isMapping = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 /**
- * @param value Input value.
+ * @param value - Input value.
  * @returns Whether the value is a non-empty string.
  */
 const nonEmptyString = (value: unknown): value is string =>
   typeof value === "string" && value.trim() !== "";
 
 /**
- * @param form Parsed form.
- * @param report Diagnostic sink.
+ * @param form - Parsed form.
+ * @param report - Diagnostic sink.
  */
 const validateTopLevel = (
   form: Record<string, unknown>,
@@ -49,10 +49,10 @@ const validateTopLevel = (
 };
 
 /**
- * @param id Candidate ID.
- * @param fieldName Field location.
- * @param ids Seen IDs.
- * @param report Diagnostic sink.
+ * @param id - Candidate ID.
+ * @param fieldName - Field location.
+ * @param ids - Seen IDs.
+ * @param report - Diagnostic sink.
  */
 const validateFieldId = (
   id: unknown,
@@ -77,10 +77,10 @@ const validateFieldId = (
 };
 
 /**
- * @param label Candidate label.
- * @param fieldName Field location.
- * @param labels Seen labels.
- * @param report Diagnostic sink.
+ * @param label - Candidate label.
+ * @param fieldName - Field location.
+ * @param labels - Seen labels.
+ * @param report - Diagnostic sink.
  */
 const validateFieldLabel = (
   label: unknown,
@@ -100,10 +100,10 @@ const validateFieldLabel = (
 };
 
 /**
- * @param attributes Candidate attributes.
- * @param fieldName Field location.
- * @param labels Seen labels.
- * @param report Diagnostic sink.
+ * @param attributes - Candidate attributes.
+ * @param fieldName - Field location.
+ * @param labels - Seen labels.
+ * @param report - Diagnostic sink.
  */
 const validateAttributes = (
   attributes: unknown,
@@ -119,8 +119,8 @@ const validateAttributes = (
 };
 
 /**
- * @param body Form fields.
- * @param report Diagnostic sink.
+ * @param body - Form fields.
+ * @param report - Diagnostic sink.
  */
 const validateFields = (body: unknown[], report: (message: string) => void) => {
   const ids = new Set<string>();
@@ -147,8 +147,8 @@ const validateFields = (body: unknown[], report: (message: string) => void) => {
 };
 
 /**
- * @param body Candidate fields.
- * @param report Diagnostic sink.
+ * @param body - Candidate fields.
+ * @param report - Diagnostic sink.
  */
 const validateBody = (body: unknown, report: (message: string) => void) => {
   if (Array.isArray(body) && body.length > 0) {
@@ -157,8 +157,8 @@ const validateBody = (body: unknown, report: (message: string) => void) => {
 };
 
 /**
- * @param form Parsed form.
- * @param report Diagnostic sink.
+ * @param form - Parsed form.
+ * @param report - Diagnostic sink.
  */
 const validateMappedForm = (
   form: Record<string, unknown>,
@@ -171,8 +171,8 @@ const validateMappedForm = (
 
 /**
  * Validate the issue-form fields Workgraph uses.
- * @param form Parsed YAML value.
- * @param source Diagnostic source label.
+ * @param form - Parsed YAML value.
+ * @param source - Diagnostic source label.
  * @returns Schema diagnostics.
  */
 export const validateIssueForm = (
@@ -180,7 +180,7 @@ export const validateIssueForm = (
   source = "<form>"
 ): string[] => {
   const errors: string[] = [];
-  /** @param message Diagnostic text. */
+  /** @param message - Diagnostic text. */
   const report = (message: string) => {
     errors.push(`${source}: ${message}`);
   };
@@ -193,8 +193,8 @@ export const validateIssueForm = (
 };
 
 /**
- * @param content YAML text.
- * @param source Diagnostic source.
+ * @param content - YAML text.
+ * @param source - Diagnostic source.
  * @returns Form value and diagnostics.
  */
 const parseIssueFormContent = (
@@ -223,7 +223,7 @@ const parseIssueFormContent = (
 
 /**
  * Validate issue forms together, including unique chooser names.
- * @param forms Labeled YAML sources.
+ * @param forms - Labeled YAML sources.
  * @returns Parse, schema, and duplicate-name diagnostics.
  */
 const validateIssueForms = (

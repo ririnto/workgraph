@@ -97,12 +97,17 @@ const createUltraciteFixture = (t: TestContext): string => {
   const root = path.resolve(import.meta.dirname, "..");
   const directory = fixtureDirectory(t, "ultracite-fixture-");
   copyRepositoryFiles(directory, [
+    ".github/action-inputs.json",
     "oxlint.config.ts",
     "oxfmt.config.ts",
     "package.json",
     "tsconfig.json"
   ]);
-  for (const entry of ["plugins", "skills/development/assets/nodejs"]) {
+  for (const entry of [
+    ".github/scripts",
+    "plugins",
+    "skills/development/assets/nodejs"
+  ]) {
     cpSync(path.join(root, entry), path.join(directory, entry), {
       filter: (source) => path.basename(source) !== "node_modules",
       recursive: true
