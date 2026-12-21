@@ -284,7 +284,6 @@ const validateBundledSkills = (root: string) => {
   );
   for (const name of [
     "development",
-    "delivery",
     "memory-maintenance",
     "codex-scoped-cleanup"
   ]) {
@@ -294,13 +293,6 @@ const validateBundledSkills = (root: string) => {
   }
   for (const skill of skills) {
     const file = `./skills/${skill}/SKILL.md`;
-    bundledPath(root, file, file, "file");
-  }
-  for (const file of [
-    "./skills/delivery/references/handoff.md",
-    "./skills/delivery/scripts/check-handoff.ts",
-    "./skills/delivery/assets/handoff.json"
-  ]) {
     bundledPath(root, file, file, "file");
   }
 };

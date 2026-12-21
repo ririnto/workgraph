@@ -1,7 +1,6 @@
 # Workgraph contributor reviews
 
 Use this policy for Workgraph pull requests.
-For publication and merge steps, follow the [pull request procedure](../skills/delivery/references/pull-requests.md).
 
 ## Select useful review coverage
 

@@ -2,18 +2,12 @@
   "author": {
     "name": "ririnto"
   },
-  "description": "Choose a skill for software development, repository delivery, memory maintenance, or Codex cleanup.",
+  "description": "Choose a skill for software development, memory maintenance, or Codex cleanup.",
   "homepage": "https://github.com/ririnto/workgraph",
-  "keywords": [
-    "engineering",
-    "instructions",
-    "development",
-    "delivery",
-    "skills"
-  ],
+  "keywords": ["engineering", "instructions", "development", "skills"],
   "license": "MIT",
   "name": "workgraph",
   "repository": "https://github.com/ririnto/workgraph",
   "skills": "./skills/",
-  "version": "2026.12.20-1"
+  "version": "2026.12.21-1"
 }

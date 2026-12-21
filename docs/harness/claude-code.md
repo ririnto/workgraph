@@ -17,7 +17,7 @@ claude plugin details workgraph
 ```
 
 For a checkout, inspect it from its root with `claude --plugin-dir ./ plugin details workgraph`.
-Expect four skills and no Workgraph hooks.
+Expect three skills and no Workgraph hooks.
 Check the reported version and source before comparing installations.
 The [usage guide](https://code.claude.com/docs/en/plugins/measure) describes what the token estimates measure.
 
@@ -27,12 +27,6 @@ Select a [skill](../../README.md#skill-invocation) with its plugin-qualified sla
 
 ```text
 /workgraph:development Fix the parser's escaped-quote bug and verify the original trigger.
-```
-
-For an existing handoff, start directly with Delivery.
-
-```text
-/workgraph:delivery Check the bundled handoff example offline and explain what it establishes.
 ```
 
 ## Evaluate discovery and outcomes

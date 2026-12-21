@@ -25,7 +25,6 @@ Select the [skill](../../README.md#skill-invocation) for the task with a slash c
 /development Fix the parser's escaped-quote bug and verify the original trigger.
 ```
 
-Use `/delivery` to review an existing change.
 The [VS Code agent skills guide](https://code.visualstudio.com/docs/copilot/customization/agent-skills) documents the manual invocation setting.
 
 Use `copilot skill list` to inspect available skills.

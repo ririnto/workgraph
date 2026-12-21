@@ -44,4 +44,4 @@ Use [continuation rows](skills/development/references/markdown.md#sentence-per-l
 Explain the problem, resulting changes, verification, and remaining limitations.
 Link an issue when one exists and use a closing reference only when the change satisfies its acceptance criteria.
 Track new requirements separately in the task, PR, or an issue when useful.
-Follow the [contributor review policy](docs/reviews.md) and the [pull request procedure](skills/delivery/references/pull-requests.md) through cleanup.
+Follow the [contributor review policy](docs/reviews.md).
