@@ -123,8 +123,7 @@ For an existing Gradle project:
 1. Keep the project's catalog and settings and merge only the needed entries.
 2. Attach the ruleset through the existing plugin configuration.
 3. Use the same ktlint version for the worker and the compile-only API dependencies.
-4. For [ktlint 2.x](https://ktlint.github.io/ktlint/2.0.0/api/migrate-to-ktlint-2.x/), register `lint.rules.LintRules` as a `RuleSetV2Provider` and remove the old service entry.
-5. Run the consumer's normal lint command on both a conforming source and a violation.
+4. Run the consumer's normal lint command on both a conforming source and a violation.
 
 ## Kotlin body comments
 

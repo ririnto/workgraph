@@ -3,7 +3,7 @@
 ## Project configuration
 
 Use TypeScript for first-party JavaScript configuration, scripts, tests and application source.
-Migrate existing `.js`, `.mjs`, `.cjs` and `.jsx` files with their callers, keeping fixtures that test a specific file format.
+Keep fixtures that test a specific file format.
 If a runtime requires JavaScript, generate it from TypeScript at build or package time and preserve the module format and minimum runtime version.
 Test the native loader and the packaged entry point on the minimum supported runtime.
 

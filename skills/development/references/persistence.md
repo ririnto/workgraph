@@ -21,10 +21,8 @@ For fixtures, create the entity with the required values and save it when possib
 | Dynamic filters | Compose [`Specification`](https://docs.spring.io/spring-data/jpa/reference/jpa/specifications.html) predicates. |
 | Projection or pagination of those results | Fluent `JpaSpecificationExecutor.findBy` |
 
-Use these options for new code and migrate existing JDBC CRUD and handwritten JPQL or native SQL in `@Query` when they preserve behavior.
-Declaring a handwritten `@Query` on a `JpaRepository` method does not complete the migration.
 Do not invent a mapping or hide SQL behind a wrapper.
-Verify that the replacement preserves:
+Verify the query preserves:
 
 - Result order, pagination and projection shape
 - Query count
@@ -46,7 +44,7 @@ Assign simple values directly when the entity allows it and no rule or side effe
 Use the same creation and change paths in tests.
 Keep persistence and transaction handling outside the entity.
 Avoid reflection, test-only setters, and bulk updates that skip the behavior under test.
-If a test needs an invalid or legacy row that the domain cannot create, isolate that setup in the persistence test and explain why.
+If a test needs a row that the domain cannot create, isolate that setup in the persistence test and explain why.
 
 ## Spring Boot database tests
 

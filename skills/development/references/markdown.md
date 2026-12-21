@@ -122,9 +122,6 @@ echo '# Example
 printf '# Example\n\n\342\224\200 child\n' | pnpm exec markdownlint-cli2 --no-globs -
 ```
 
-Remove the old box-drawing entry from `search-replace` once the new check works.
-Remove the registration and dependency only if no other rules use them.
-
 ## Check relative links
 
 The sample loads [markdownlint-rule-relative-links](https://github.com/theoludwig/markdownlint-rule-relative-links) to check local paths and Markdown heading links.

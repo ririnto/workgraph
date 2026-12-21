@@ -42,10 +42,10 @@ Use `go.work` when repository modules need workspace coordination and the declar
 Declare adopted tools and their versions in the Go project that uses them.
 A workspace can make the declared tools available when a check runs from another module in that workspace.
 
-| Declared Go version | Record a [tool dependency](https://go.dev/doc/modules/managing-dependencies#tools) | Run it |
-| --- | --- | --- |
-| 1.24 or later | `go get -tool <tool-package>@<version>` | `go tool <tool-package>` |
-| Earlier | Use blank imports in `tools.go` with build constraints supported by that version. | Run `go run <tool-package>` without a version suffix to use the module's dependency requirements. |
+For Go 1.24 or later:
+
+1. Record a [tool dependency](https://go.dev/doc/modules/managing-dependencies#tools) with `go get -tool <tool-package>@<version>`.
+2. Run it with `go tool <tool-package>`.
 
 See the [workspace reference](https://go.dev/ref/mod#workspaces) for multi-module projects.
 
