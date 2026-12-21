@@ -1,15 +1,15 @@
 catalog:
-  "@anthropic-ai/claude-code": ^2.1.305
+  "@anthropic-ai/claude-code": ^2.1.353
   "@oxlint/plugins": ^1.98.0
   "@tsconfig/node-lts": ^24.0.1
   "@types/node": ^24.19.5
   husky: ^9.1.7
   markdownlint: ^0.42.2
-  markdownlint-cli2: ^0.24.2
+  markdownlint-cli2: ^0.25.0
   markdownlint-rule-relative-links: ^5.1.4
   npm-run-all2: ^9.1.0
   oxc-resolver: ^11.25.0
-  oxfmt: ^0.82.0
+  oxfmt: ^0.83.0
   oxlint: ^1.98.0
   tsrs: ^7.1.0
   typescript: ^7.1.2
