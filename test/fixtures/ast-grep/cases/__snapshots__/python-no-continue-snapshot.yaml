@@ -1,0 +1,14 @@
+id: python-no-continue
+snapshots:
+  "for n in numbers:\n    if n < 0: continue\n    emit(n)\n":
+    labels:
+      - source: continue
+        style: primary
+        start: 32
+        end: 40
+  "while pending:\n    try:\n        process(pending.pop())\n    except ValueError:\n        continue\n    save()\n":
+    labels:
+      - source: continue
+        style: primary
+        start: 86
+        end: 94

@@ -71,7 +71,8 @@ Do not disable a rule, relax a threshold or add a suppression to make a run pass
 5. If a consumer must change first, record the affected upstream rule, tests and sample paths with the reproducing cases for follow-up.
 
 Use compatible built-in rules before adding custom rules.
-Keep formatters and linters within their own language.
+Use the linter's supported extension API before adding a dependency.
+Do not implement syntax checks with standalone scripts or text searches.
 Scope a custom rule to the recurring syntax or path it checks and name the violation and its fix in the diagnostic.
 
 Register consumer-relative paths and merge settings into the project's existing checks and formatters.

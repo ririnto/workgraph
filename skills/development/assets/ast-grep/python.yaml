@@ -1,0 +1,6 @@
+id: python-no-continue
+language: Python
+rule:
+  kind: continue_statement
+severity: error
+message: Invert the guard or extract the loop body instead of using continue.

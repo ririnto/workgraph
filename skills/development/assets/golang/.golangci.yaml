@@ -13,3 +13,8 @@ linters:
       enabled-checks:
         - commentedOutCode
         - commentedOutImport
+        - ruleguard
+      settings:
+        ruleguard:
+          rules: "${base-path}/rules/no-continue.go"
+          failOn: all

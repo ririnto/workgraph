@@ -616,7 +616,7 @@ await test(
           assertCommand(
             await runValidation(root, pluginVersionScript),
             "",
-            `Plugin version validation failed: Remove ${filename}; Workgraph ships native skills only.\n`
+            `Plugin version validation failed: Remove ${filename}. Workgraph ships native skills only.\n`
           );
         });
       })

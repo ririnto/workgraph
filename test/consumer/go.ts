@@ -35,7 +35,17 @@ const args = [
   "./example/..."
 ];
 const fixture = path.join(example, "fixture.go");
-const clean = "package status\n\nfunc Probe() int {\n\treturn 1\n}\n";
+const clean = `package status
+
+func Probe() int {
+	for _, word := range []string{"continue"} {
+		if word != "" {
+			break
+		}
+	}
+	return 1
+}
+`;
 const exampleTest = path.join(example, "status_test.go");
 const examples = `package status
 
@@ -73,6 +83,32 @@ assert.partialDeepStrictEqual(JSON.parse(readFileSync(report, "utf-8")), {
   ]
 });
 assertSource(fixture, source);
+const loops = `package status
+
+func Probe(rows [][]int) {
+outer:
+	for _, row := range rows {
+		for _, value := range row {
+			if value == 0 {
+				continue
+			}
+			if value < 0 {
+				continue outer
+			}
+			println(value)
+		}
+	}
+}
+`;
+writeFileSync(fixture, loops);
+run(args, 1);
+assert.partialDeepStrictEqual(JSON.parse(readFileSync(report, "utf-8")), {
+  Issues: [
+    { FromLinter: "gocritic", Pos: { Line: 8 } },
+    { FromLinter: "gocritic", Pos: { Line: 11 } }
+  ]
+});
+assertSource(fixture, loops);
 const script = path.join(example, "fixture.sh");
 const shell = "#!/bin/sh\nif true; then\n  echo ok\nfi\n";
 writeFileSync(script, shell);

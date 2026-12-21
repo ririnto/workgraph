@@ -54,7 +54,7 @@ const oxlintResolver = new ResolverFactory({
 
 const resolveOxlintPlugin = (specifier: string) => {
   const failure = {
-    error: `${JSON.stringify(specifier)}: jsPlugins could not resolve a repository file or an installed module; use an exact file path inside the checkout.`
+    error: `${JSON.stringify(specifier)}: jsPlugins could not resolve a repository file or an installed module. Use an exact file path inside the checkout.`
   };
   try {
     const { path: candidate } = oxlintResolver.sync(root, specifier);
@@ -146,7 +146,7 @@ const results = await Promise.all(
           : entry;
       if (typeof specifier !== "string") {
         return key === "jsPlugins"
-          ? "jsPlugins must name a module; use an exact file path inside the checkout."
+          ? "jsPlugins must name a module. Use an exact file path inside the checkout."
           : null;
       }
       const local =

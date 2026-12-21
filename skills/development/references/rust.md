@@ -92,7 +92,11 @@ Use the existing Clippy lint set, adding individual rules for a demonstrated req
 Do not enable the entire `clippy::restriction` group because its rules can conflict.
 Keep human review for ownership, API semantics, and unsafe invariants that lints cannot establish.
 
-### Verify Cargo projects
+`clippy::needless_continue` only reports redundant jumps.
+To reject all `continue` expressions, copy the [ast-grep rule](../assets/ast-grep/rust.yaml) and run `ast-grep scan --rule rust.yaml src` alongside Clippy.
+Use the workspace's source paths and declare `ast-grep` in its development tools.
+
+### Check Cargo projects
 
 Run existing repository checks first.
 When establishing checks for an ordinary Cargo workspace, start with:

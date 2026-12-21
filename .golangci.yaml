@@ -79,6 +79,10 @@ linters:
     exhaustive:
       default-signifies-exhaustive: true
     gocritic:
+      settings:
+        ruleguard:
+          rules: "${base-path}/rules/no-continue.go"
+          failOn: all
       enabled-tags:
         - diagnostic
         - style

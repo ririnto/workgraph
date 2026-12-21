@@ -65,7 +65,7 @@ jobs:
         run: |
           case "$SUITE" in
             core)
-              set -- exec run-p check:test:core check:test:node-consumer \
+              set -- exec run-p check:test:core check:test:ast-grep check:test:node-consumer \
                 check:issue-forms check:catalog check:yaml check:markdownlint-cli2 \
                 check:plugin-version check:production-audit check:skill-metadata \
                 check:typecheck check:lint-rule-ownership check:typescript-scripts check:ultracite
@@ -86,7 +86,7 @@ jobs:
         run: |
           git diff --check HEAD^1 HEAD
           pnpm check:plugin-version HEAD^1
-      - name: Validate Claude plugin package and manifest
+      - name: Check Claude plugin package and manifest
         if: matrix.suite == 'core' || matrix.suite == 'all'
         run: pnpm claude:check
       - name: Measure prepared validation
