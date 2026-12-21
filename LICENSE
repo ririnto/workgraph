@@ -31,15 +31,11 @@ SOFTWARE.
 Apache License 2.0 components
 =============================
 
-The following components retain their Apache License 2.0 terms:
+- Adaptations of Sinon Harness by ririnto, including Kotlin EditorConfig
+  and Gradle ktlint settings (see THIRD_PARTY_NOTICES.md).
+- Gradle Wrapper 9.9.4.
 
-- Sinon Harness by ririnto: adapted TSDoc, spacing, script suffix,
-  Markdown and Kotlin tooling as described in THIRD_PARTY_NOTICES.md.
-- The bundled Gradle Wrapper (Gradle 9.9.4).
-
-The custom Kotlin rule and the Markdown prose-format and box-drawing
-rules are covered by the MIT License above.
-
+The Workgraph Kotlin rule, prose-format and box-drawing rules remain MIT.
 
                                  Apache License
                            Version 2.0, January 2004

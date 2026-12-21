@@ -1,6 +1,0 @@
-The Kotlin EditorConfig and Gradle ktlint setup adapt the Sinon Harness Kotlin tooling by ririnto.
-Original source https://github.com/ririnto/sinon/tree/main/plugins/harness/tooling/kotlin
-The adapted material uses Apache-2.0.
-The bundled Gradle Wrapper is from Gradle 9.9.4 and retains its Apache-2.0 notices.
-The custom Kotlin rule retains the Workgraph MIT license.
-Both license texts are in the repository root LICENSE.
