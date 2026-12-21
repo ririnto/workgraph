@@ -182,7 +182,7 @@ writeFileSync(
     effect: () => undefined | (() => void),
     deps: string[]
   ) => void;
-  export const useState: (value: string) => [string, (next: string) => void];
+  export const useState: <T>(value: T) => [T, (next: T) => void];
 }
 `
 );
@@ -207,23 +207,42 @@ export const useTitle = (title: string, extra: string) => {
 };
 `
 );
+mkdirSync(path.join(consumer, "src/product"));
+const counter = path.join(consumer, "src/product/counter.ts");
+writeFileSync(
+  counter,
+  `import { useState } from "react";
+
+export const useCounter = () => {
+  const [state, setState] = useState({ count: 0 });
+  state.count += 1;
+  return { count: state.count + Math.random(), setState };
+};
+`
+);
 const hooks = checkLint();
-for (const [code, line] of [
-  ["react(set-state-in-effect)", 6],
-  ["react(exhaustive-effect-dependencies)", 10],
-  ["react(exhaustive-effect-dependencies)", 13],
-  ["react-hooks(exhaustive-deps)", 10]
+for (const [code, filename, line] of [
+  ["react(immutability)", "src/product/counter.ts", 5],
+  ["react(purity)", "src/product/counter.ts", 6],
+  ["react(set-state-in-effect)", "src/integrations/effects.ts", 6],
+  ["react(exhaustive-effect-dependencies)", "src/integrations/effects.ts", 10],
+  ["react(exhaustive-effect-dependencies)", "src/integrations/effects.ts", 13],
+  ["react-hooks(exhaustive-deps)", "src/integrations/effects.ts", 10]
 ] as const) {
   assert.partialDeepStrictEqual(hooks, {
-    diagnostics: [
-      {
-        code,
-        filename: "src/integrations/effects.ts",
-        labels: [{ span: { line } }]
-      }
-    ]
+    diagnostics: [{ code, filename, labels: [{ span: { line } }] }]
   });
 }
+writeFileSync(
+  counter,
+  `import { useState } from "react";
+
+export const useCounter = () => {
+  const [state, setState] = useState({ count: 0 });
+  return { count: state.count + 1, setState };
+};
+`
+);
 writeFileSync(
   effects,
   `import { useEffect } from "react";
@@ -242,8 +261,7 @@ export const useTitle = (title: string) => {
 };
 `
 );
-run(["check:lint"]);
-mkdirSync(path.join(consumer, "src/product"));
+run(["check"]);
 cpSync(effects, path.join(consumer, "src/product/title.ts"));
 assert.partialDeepStrictEqual(checkLint(), {
   diagnostics: [

@@ -9,19 +9,24 @@ Use `useSyncExternalStore` with a working unsubscribe function for external stor
 Put remaining synchronization behind the integration API that owns setup, cleanup, and retries.
 Verify resubscription, stale results, unmount cleanup, and duplicate execution as applicable.
 
-For React projects, extend the core Oxlint preset with `ultracite/oxlint/react`.
+## React Compiler checks
 
-| Case | Expected diagnostic |
-| --- | --- |
-| Synchronous state update in an effect | `react/set-state-in-effect` |
-| Missing or extra effect dependency | `react/exhaustive-effect-dependencies` |
-| Missing Hook dependency | `react/exhaustive-deps` emits `react-hooks(exhaustive-deps)` in JSON output. |
+Extend the core Oxlint config with the [React profile](../assets/nodejs/react.config.ts) for ESM projects using the automatic JSX runtime.
+It includes `ultracite/oxlint/react`, which enables [React Compiler checks](https://oxc.rs/blog/2026-08-18-react-compiler-support) without a build transform.
 
-Run the same checks with complete dependency lists and values derived during render.
-Add explicit rules only for checks the installed preset leaves inactive.
+| Case | Expected diagnostic | Passing alternative |
+| --- | --- | --- |
+| Mutating an object returned by `useState` | `react/immutability` | Derive a value without mutating state. |
+| Calling `Math.random()` during render | `react/purity` | Pass a stable value into the component. |
+| Synchronous state update in an effect | `react/set-state-in-effect` | Derive the value during render. |
+| Missing or extra effect dependency | `react/exhaustive-effect-dependencies` | List the effect's dependencies. |
+| Missing Hook dependency | `react-hooks(exhaustive-deps)` in JSON output | Include the referenced value. |
 
-For ESM product code with the automatic JSX runtime and an integration boundary, use the [React profile](../assets/nodejs/react.config.ts).
-It includes the React preset, so extend the core config with the profile once.
+For build-time memoization in a Vite 8 project, install `oxc-transform-react` alongside `@vitejs/plugin-react` 6.1 or later and enable `react({ compiler: true })` in the Vite config.
+Verify the production build separately from linting.
+
+## Product imports
+
 The profile also checks autofocus, forwarded refs, array index keys, and unknown DOM properties across React modules.
 Match the override to the product source paths and keep integration modules under the preset.
 The override uses `eslint/no-restricted-imports` to reject named `useEffect` imports and default and namespace React imports that expose it.
