@@ -12,7 +12,7 @@ const quoteAfterLinkPattern =
 /**
  * Identify generated documents and license files whose original content is preserved.
  *
- * @param params Markdownlint input for one document.
+ * @param params - Markdownlint input for one document.
  * @returns Whether the document has a recognized generated marker or license filename.
  */
 export const protectedDocument = (params: RuleParams): boolean =>
@@ -28,7 +28,7 @@ export const protectedDocument = (params: RuleParams): boolean =>
 /**
  * Find quotations after a parsed inline source link on the same line.
  *
- * @param params Markdownlint source lines and parsed tokens.
+ * @param params - Markdownlint source lines and parsed tokens.
  * @returns Quotation ranges keyed by their 1-based source line.
  */
 export const sourceAttributedQuoteRanges = (
