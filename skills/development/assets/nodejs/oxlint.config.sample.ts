@@ -5,7 +5,7 @@ import core from "ultracite/oxlint/core";
 
 export default defineConfig({
   extends: [core],
-  options: { typeAware: true },
+  options: { typeAware: true, typeCheck: true },
   jsPlugins: [
     fileURLToPath(new URL("plugins/comments.ts", import.meta.url)),
     "eslint-plugin-regexp"

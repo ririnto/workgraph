@@ -14,7 +14,7 @@ export default defineConfig({
     "./plugins/test-style/sibling-test-spacing.ts",
     "./skills/development/assets/nodejs/plugins/comments.ts"
   ],
-  options: { typeAware: true },
+  options: { typeAware: true, typeCheck: true },
   overrides: [
     {
       files: ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],

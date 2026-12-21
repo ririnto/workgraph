@@ -15,19 +15,10 @@ Test the native loader and the packaged entry point on the minimum supported run
 First compare the current config with one that contains only `extends` for the selected preset.
 Keep only the overrides needed to preserve source coverage, emitted output and the strength of existing checks.
 
-For a new Node.js 24 project with TypeScript, copy the [TypeScript config example](../assets/typescript/tsconfig.json) over the `tsconfig.json` in the [shared Node lint project](javascript.md#adopt-the-oxlint-groups).
-The example checks TypeScript without emitting files.
-
-| Scope | Command |
-| --- | --- |
-| Both checks | `pnpm check` |
-| Type checking | `pnpm check:typecheck` |
-| Type-aware linting of `src` | `pnpm check:lint` |
-
-The sample uses `"include": ["**/*"]` for the source types enabled by the compiler options.
-TypeScript skips dotfiles and hidden directories during wildcard discovery.
+For a TypeScript-only project, replace `tsconfig.json` in the [Node sample](javascript.md#adopt-the-oxlint-groups) with the [TypeScript example](../assets/typescript/tsconfig.json).
+Wildcard discovery skips dotfiles and hidden directories.
 List required hidden entry points in `files`.
-The compiler also checks imported dependencies even when the glob does not match them.
+Imported dependencies are included automatically.
 
 Compare compiler membership before and after each configuration change:
 
