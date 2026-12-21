@@ -1,6 +1,6 @@
 id: rust-no-continue
 valid:
-  - |
+  - |-
     fn run() {
         loop {
             println!("continue");
@@ -8,14 +8,14 @@ valid:
         }
     }
 invalid:
-  - |
+  - |-
     fn run() {
         for n in 0..10 {
             if n == 2 { continue; }
             println!("{n}");
         }
     }
-  - |
+  - |-
     fn run() {
         'outer: for row in [[0, 1]] {
             for n in row {

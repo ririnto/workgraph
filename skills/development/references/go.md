@@ -123,7 +123,7 @@ Copy the [Go sample](../assets/golang/) with these files:
 - [Checksums](../assets/golang/go.sum)
 
 The module declares the local golangci-lint command and shfmt.
-The [command's plugin import](../assets/golang/cmd/golangci-lint/plugins.go) registers the bundled analyzer through golangci-lint's [manual module plugin procedure](https://golangci-lint.run/docs/plugins/module-plugins/#the-manual-way).
+The [command's plugin import](../assets/golang/cmd/golangci-lint/plugins.go) registers the bundled analyzers through golangci-lint's [manual module plugin procedure](https://golangci-lint.run/docs/plugins/module-plugins/#the-manual-way).
 Run the commands from the copied module root to check the [example package](../assets/golang/example/status.go).
 
 ```sh
@@ -135,9 +135,12 @@ In an existing project, merge the selected `linters.enable` entries and settings
 For `continue` and `continue label`, keep the `gocritic` ruleguard settings and copy `rules/no-continue.go` relative to the configured base path.
 For dead paths alone, use `commentedOutCode`, `commentedOutImport` and `unused` without the ruleguard configuration.
 
-To add the body-comment check:
+The [rangevalues analyzer](../assets/golang/rangevalues.go) checks files targeting Go 1.23 or later.
+It reports a discarded index or key in `for _, value := range items` and `for _, value = range items` without rewriting the loop.
 
-1. Copy the [analyzer source](../assets/golang/comments.go) into a package in the consumer's module.
+To add either module analyzer:
+
+1. Copy [comments.go](../assets/golang/comments.go), [rangevalues.go](../assets/golang/rangevalues.go) or both into one package in the consumer's module.
 2. Copy both files into `cmd/golangci-lint/`:
    - [Command](../assets/golang/cmd/golangci-lint/main.go)
    - [Plugin import](../assets/golang/cmd/golangci-lint/plugins.go)

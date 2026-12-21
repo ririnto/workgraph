@@ -47,6 +47,7 @@ linters:
     - perfsprint
     - prealloc
     - predeclared
+    - rangevalues
     - reassign
     - recvcheck
     - revive
@@ -66,6 +67,10 @@ linters:
     - wastedassign
     - whitespace
   settings:
+    custom:
+      rangevalues:
+        type: module
+        description: Require slices.Values or maps.Values for value-only loops
     cyclop:
       max-complexity: 15
     errcheck:
