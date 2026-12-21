@@ -3,6 +3,7 @@ import org.jlleitschuh.gradle.ktlint.reporter.ReporterType
 import java.net.JarURLConnection
 
 plugins {
+    checkstyle
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.ktlint)
 }
@@ -20,6 +21,10 @@ java {
 
 kotlin {
     compilerOptions.jvmTarget.set(JvmTarget.JVM_21)
+}
+
+checkstyle {
+    toolVersion = libs.versions.checkstyle.get()
 }
 
 ktlint {

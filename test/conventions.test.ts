@@ -296,7 +296,7 @@ await suite("lint rule ownership", { concurrency: 2 }, async () => {
       unresolved
         .map(
           (specifier) =>
-            `${JSON.stringify(specifier)}: jsPlugins could not resolve a repository file or an installed module; use an exact file path inside the checkout.\n`
+            `${JSON.stringify(specifier)}: jsPlugins could not resolve a repository file or an installed module. Use an exact file path inside the checkout.\n`
         )
         .join("")
     );

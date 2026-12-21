@@ -40,6 +40,7 @@ try {
     "buildSrc/build.gradle.kts",
     "buildSrc/settings.gradle.kts",
     "buildSrc/src",
+    "config",
     "gradle",
     "gradlew",
     "settings.gradle.kts",
@@ -74,6 +75,13 @@ try {
   writeFileSync(path.join(defaults, ".editorconfig"), "root = true\n");
   const trailingComma = path.join(defaults, "TrailingComma.kt");
   cpSync(path.join(fixtures, "TrailingComma.kt"), trailingComma);
+  const loop = path.join(rejectedSources, "Loop.kt");
+  cpSync(path.join(fixtures, "Loop.kt"), loop);
+  const javaFixtures = path.resolve("test/fixtures/checkstyle");
+  const allowed = path.join(consumer, "src/main/java/Allowed.java");
+  const denied = path.join(consumer, "src/test/java/Loops.java");
+  cpSync(path.join(javaFixtures, "Allowed.java"), allowed);
+  cpSync(path.join(javaFixtures, "Loops.java"), denied);
   const matching = path.join(rejectedSources, "Matching.kt");
   cpSync(path.join(fixtures, "Matching.kt"), matching);
   const noNewline = path.join(rejectedSources, "MissingFinalNewline.kt");
@@ -89,15 +97,21 @@ try {
       "--console=plain",
       "--continue",
       ":buildSrc:ktlintCheck",
-      "ktlintCheck"
+      "ktlintCheck",
+      "checkstyleMain",
+      "checkstyleTest"
     ],
     1
   );
   assert.deepEqual(
     output
       .split(/\r?\n/u)
-      .filter((line) => line.startsWith("> Task ") && line.endsWith(" FAILED")),
-    ["> Task :ktlintTestSourceSetCheck FAILED"],
+      .filter((line) => line.startsWith("> Task ") && line.endsWith(" FAILED"))
+      .toSorted(),
+    [
+      "> Task :checkstyleTest FAILED",
+      "> Task :ktlintTestSourceSetCheck FAILED"
+    ],
     output
   );
   assert.deepEqual(readReport("ktlintMainSourceSetCheck"), []);
@@ -106,7 +120,27 @@ try {
   const violations = readReport("ktlintTestSourceSetCheck");
   assert.ok(Array.isArray(violations));
   const reports: unknown[] = violations;
-  const [comments, newline, commas, ...unexpected] = reports;
+  const [control, comments, newline, commas, ...unexpected] = reports;
+  const loopMessage =
+    "Invert the guard or extract the loop body instead of using continue.";
+  assert.deepEqual(control, {
+    file: loop,
+    errors: [
+      { line: 5, column: 32, message: loopMessage, rule: "flow:no-continue" },
+      { line: 8, column: 17, message: loopMessage, rule: "flow:no-continue" }
+    ]
+  });
+  const javaReport = readFileSync(
+    path.join(consumer, "build/reports/checkstyle/test.xml"),
+    "utf-8"
+  );
+  for (const line of [5, 9]) {
+    assert.ok(javaReport.includes(`line="${line}"`), javaReport);
+  }
+  assert.ok(javaReport.includes("IllegalTokenCheck"), javaReport);
+  assertSource(allowed, readFileSync(path.join(javaFixtures, "Allowed.java")));
+  assertSource(denied, readFileSync(path.join(javaFixtures, "Loops.java")));
+  assertSource(loop, readFileSync(path.join(fixtures, "Loop.kt")));
   assert.deepEqual(unexpected, []);
   assert.partialDeepStrictEqual(commas, {
     file: trailingComma,

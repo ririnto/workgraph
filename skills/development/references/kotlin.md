@@ -86,7 +86,7 @@ Keep Java methods when no Kotlin equivalent satisfies the contract.
 For authorized Kotlin lint automation, prefer ktlint built-in rules.
 For unused imports and body comments, see the [adoptable Kotlin lint checks](#kotlin-body-comments).
 For that automation, use ktlint's supported custom-rule API when built-ins cannot express a safe requirement.
-Verify compatibility with the project's ktlint version before implementing custom rules or fixes.
+Check compatibility with the project's ktlint version before implementing custom rules or fixes.
 Check Kotlin, Gradle, JVM, ktlint engine, and plugin compatibility together before selecting versions.
 Stay within Kotlin's officially supported Gradle range even when a newer stable Gradle release exists.
 Attach custom rulesets to the consumer's actual ktlint runtime instead of relying on `buildSrc` visibility.
@@ -104,6 +104,7 @@ Include the following files:
 
 - [Gradle wrapper](../assets/gradle/gradlew)
 - [Default catalog](../assets/gradle/gradle/libs.versions.toml)
+- [Checkstyle configuration for Java sources](../assets/gradle/config/checkstyle/checkstyle.xml)
 - [buildSrc build](../assets/gradle/buildSrc/build.gradle.kts)
   - All `buildSrc` sources
   - [Provider registration](../assets/gradle/buildSrc/src/main/resources/META-INF/services/io.github.ktlint.core.cli.ruleset.core.api.RuleSetV2Provider)
@@ -115,6 +116,9 @@ This is newer than the [maximum fully supported Gradle version for Kotlin 2.5.0]
 ```sh
 ./gradlew ktlintCheck
 ```
+
+The [flow rule](../assets/gradle/buildSrc/src/main/kotlin/lint/rules/NoContinue.kt) reports `continue` and `continue@label`, including jumps after `?:`.
+Keep `lint.rules.FlowRules` in the provider registration when copying that rule.
 
 Gradle builds `buildSrc` before the sample and the root build adds its managed output to ktlint's worker classpath via `ktlintRuleset`.
 

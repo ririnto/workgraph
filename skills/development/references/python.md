@@ -21,6 +21,12 @@ Remove docstrings that merely repeat declarations when their text has no observa
 If present, a docstring goes first in its module, class, or function body.
 Preserve observable docstring text, including text used by introspection, documentation tools, or doctests.
 
+## Loop control
+
+Ruff's `F702` checks `continue` outside a loop.
+To reject it inside loops too, copy the [ast-grep rule](../assets/ast-grep/python.yaml) and run `ast-grep scan --rule python.yaml src` alongside Ruff.
+Use the project's source paths and declare `ast-grep` in its development tools.
+
 ## Project tasks
 
 For a Python project with repeatable tasks, use Poe the Poet in `pyproject.toml`.

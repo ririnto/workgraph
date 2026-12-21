@@ -307,7 +307,7 @@ const run = () => {
   ]) {
     if (lstatSync(path.join(root, filename), { throwIfNoEntry: false })) {
       throw new Error(
-        `Remove ${filename}; Workgraph ships native skills only.`
+        `Remove ${filename}. Workgraph ships native skills only.`
       );
     }
   }

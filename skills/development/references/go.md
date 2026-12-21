@@ -118,6 +118,7 @@ func Read() int {
 Copy the [Go sample](../assets/golang/) with these files:
 
 - [Lint configuration](../assets/golang/.golangci.yaml)
+- [Ruleguard rule](../assets/golang/rules/no-continue.go)
 - [Go module](../assets/golang/go.mod)
 - [Checksums](../assets/golang/go.sum)
 
@@ -131,7 +132,8 @@ GOWORK=off go tool shfmt -i 2 -d example/
 ```
 
 In an existing project, merge the selected `linters.enable` entries and settings with the existing config.
-To adopt only the dead-path checks, keep `gocritic` and `unused` and run the project's declared golangci-lint directly.
+For `continue` and `continue label`, keep the `gocritic` ruleguard settings and copy `rules/no-continue.go` relative to the configured base path.
+For dead paths alone, use `commentedOutCode`, `commentedOutImport` and `unused` without the ruleguard configuration.
 
 To add the body-comment check:
 

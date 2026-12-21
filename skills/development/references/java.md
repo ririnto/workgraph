@@ -22,6 +22,10 @@ Check compatibility separately from the compilation target:
 - Build tool
 - Lint runtime
 
+To reject both forms of `continue`, merge the [Checkstyle `IllegalToken` setting](../assets/gradle/config/checkstyle/checkstyle.xml) into `TreeWalker`.
+Keep existing tokens when adding `LITERAL_CONTINUE`.
+Run `./gradlew checkstyleMain checkstyleTest` in the Gradle sample or the consumer's equivalent tasks.
+
 Check existing Javadoc for accuracy and multiline formatting.
 Review method-body spacing beyond the selected tools' proven coverage.
 Do not treat lexical logging patterns as semantic checks because text blocks and shadowed names can produce false positives.

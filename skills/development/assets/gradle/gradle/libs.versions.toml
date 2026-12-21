@@ -1,4 +1,5 @@
 [versions]
+checkstyle = "14.3.0"
 kotlin = "2.5.0"
 ktlint-plugin = "15.0.1"
 ktlint-engine = "2.0.0"

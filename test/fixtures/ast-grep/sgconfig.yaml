@@ -1,0 +1,4 @@
+ruleDirs:
+  - ../../../skills/development/assets/ast-grep
+testConfigs:
+  - testDir: cases

@@ -15,7 +15,7 @@ Follow [contributor setup](../AGENTS.md#setup) before running the [package scrip
 | Dependency declarations | `pnpm check:catalog` | The [catalog check](../test/validation/check-catalog-versions.ts) covers the root and bundled manifests. |
 
 Use `pnpm check:test:core` for the repository fixtures, including [conventions](../test/conventions.test.ts), [package validation](../test/validation.test.ts), [TSDoc and lint diagnostics](../test/tooling.test.ts) and [Markdown parsing and fixes](../test/markdown-tooling.test.ts).
-Run `pnpm check:test` to include the toolchain tests and Node consumer.
+Run `pnpm check:test` to include the toolchain tests, Node consumer and ast-grep cases.
 
 ## Consumer checks
 
@@ -24,12 +24,13 @@ Run `pnpm check:test` to include the toolchain tests and Node consumer.
 | [Node](../skills/development/assets/nodejs/package.json) | `pnpm check:test:node-consumer` | The [copied project](../test/consumer/node.ts) checks JavaScript types, Promise diagnostics, React Compiler diagnostics, effect boundaries and nested TypeScript entry points with hidden imports. |
 | [Markdown](../skills/development/assets/markdown/.markdownlint-cli2.jsonc) | `node --test test/markdown-tooling.test.ts` | The [sample test](../test/markdown-tooling.test.ts) installs from the lockfile and checks passing and failing files without changing their contents. |
 | [Go](../skills/development/assets/golang/go.mod) | `pnpm check:go:consumer` | The [Go consumer](../test/consumer/go.ts) checks the custom linter and formatter in a temporary module. |
-| [Kotlin](../skills/development/assets/gradle/build.gradle.kts) | `pnpm check:kotlin` | The [Kotlin consumer](../test/consumer/kotlin.ts) checks the failing task, both source reports, exact diagnostics and fixture bytes. |
+| [Python and Rust](../skills/development/assets/ast-grep/) | `pnpm check:test:ast-grep` | The native runner checks both rules against [passing and failing inputs](../test/fixtures/ast-grep/cases/). |
+| [Kotlin and Java](../skills/development/assets/gradle/build.gradle.kts) | `pnpm check:kotlin` | The [Kotlin consumer](../test/consumer/kotlin.ts) checks the failing task, both source reports, exact diagnostics and fixture bytes. |
 
-The Kotlin test expects its test-source lint task to fail.
+The Gradle consumer expects `ktlintTestSourceSetCheck` and `checkstyleTest` to reject the test sources.
 [Gradle continues](https://docs.gradle.org/9.9.4/userguide/command_line_interface.html#sec:continue_build_on_failure) so the same run checks clean main sources and build logic.
 Only [build logic compilation](../test/consumer/gradle-compile-cache.gradle) can reuse cached task output.
-Both lint reports must come from the current run.
+All lint reports must come from the current run.
 
 Package checks establish what ships.
 Use a fresh host session to verify discovery, interactive selection and behavior.

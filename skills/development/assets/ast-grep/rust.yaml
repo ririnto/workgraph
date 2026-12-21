@@ -1,0 +1,6 @@
+id: rust-no-continue
+language: Rust
+rule:
+  kind: continue_expression
+severity: error
+message: Invert the guard or extract the loop body instead of using continue.

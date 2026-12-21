@@ -9,3 +9,4 @@ ktlint_standard_no-unused-imports = enabled
 ktlint_standard_trailing-comma-on-call-site = disabled
 ktlint_standard_trailing-comma-on-declaration-site = disabled
 ktlint_comments_no-body-comments = enabled
+ktlint_flow_no-continue = enabled
