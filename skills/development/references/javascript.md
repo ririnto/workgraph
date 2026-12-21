@@ -64,12 +64,13 @@ pnpm install --frozen-lockfile
 pnpm check
 ```
 
-The root config enables type-aware linting through the catalog-owned Oxlint backend.
+The sample uses [tsrs for type-aware linting](https://oxc.rs/blog/2026-12-18-tsrs-7-1).
+Oxlint 1.92 or later selects `tsrs-lint` automatically when `tsrs` is installed alongside `oxlint` and `typeAware` is enabled.
+The separate `tsc` command checks the full project, including files outside the lint scope.
 For an existing project, merge the selected `jsPlugins` entries and overrides into its root config.
 Keep existing rules and formatter settings.
 Adapt the source globs.
 Merge the sample's JSDoc rule settings if the project adopts its JSDoc policy.
-The sample runs type-aware linting and JSDoc type checks together.
 The comments check needs the local rule.
 The indexed named capture check needs `eslint-plugin-regexp`.
 Let CI select pnpm from `packageManager` and provision Node where the project needs it.
