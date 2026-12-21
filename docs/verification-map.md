@@ -23,7 +23,7 @@ Run `pnpm check:test` to include the toolchain tests, Node consumer and ast-grep
 | --- | --- | --- |
 | [Node](../skills/development/assets/nodejs/package.json) | `pnpm check:test:node-consumer` | The [copied project](../test/consumer/node.ts) checks JavaScript types, Promise diagnostics, React Compiler diagnostics, effect boundaries and nested TypeScript entry points with hidden imports. |
 | [Markdown](../skills/development/assets/markdown/.markdownlint-cli2.jsonc) | `node --test test/markdown-tooling.test.ts` | The [sample test](../test/markdown-tooling.test.ts) installs from the lockfile and checks passing and failing files without changing their contents. |
-| [Go](../skills/development/assets/golang/go.mod) | `pnpm check:go:consumer` | The [Go consumer](../test/consumer/go.ts) checks the custom linter and formatter in a temporary module. |
+| [Go](../skills/development/assets/golang/go.mod) | `pnpm check:go:consumer` | The [Go consumer](../test/consumer/go.ts) checks comment handling, `continue`, version-aware value iteration and shell formatting in a temporary module. |
 | [Python and Rust](../skills/development/assets/ast-grep/) | `pnpm check:test:ast-grep` | The native runner checks both rules against [passing and failing inputs](../test/fixtures/ast-grep/cases/). |
 | [Kotlin and Java](../skills/development/assets/gradle/build.gradle.kts) | `pnpm check:kotlin` | The [Kotlin consumer](../test/consumer/kotlin.ts) checks the failing task, both source reports, exact diagnostics and fixture bytes. |
 

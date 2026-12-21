@@ -3,12 +3,16 @@ linters:
   enable:
     - comments
     - gocritic
+    - rangevalues
     - unused
   settings:
     custom:
       comments:
         type: module
         description: Report loose comments in function bodies
+      rangevalues:
+        type: module
+        description: Require slices.Values or maps.Values for value-only loops
     gocritic:
       enabled-checks:
         - commentedOutCode

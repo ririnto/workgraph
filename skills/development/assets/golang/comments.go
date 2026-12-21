@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/doc"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -74,19 +75,19 @@ func collectCommentBoundaries(file *ast.File, outputs map[string]bool) commentBo
 }
 
 func run(pass *analysis.Pass) (any, error) {
-	for _, file := range pass.Files {
+	for file := range slices.Values(pass.Files) {
 		filename := pass.Fset.PositionFor(file.Pos(), false).Filename
 		outputs := make(map[string]bool)
 		if strings.HasSuffix(filename, "_test.go") {
-			for _, example := range doc.Examples(file) {
+			for example := range slices.Values(doc.Examples(file)) {
 				outputs["Example"+example.Name] = example.Output != "" || example.EmptyOutput
 			}
 		}
 		boundaries := collectCommentBoundaries(file, outputs)
 		bodies := boundaries.bodies
-		for _, group := range file.Comments {
+		for group := range slices.Values(file.Comments) {
 			if !boundaries.kept[group] {
-				for _, comment := range group.List {
+				for comment := range slices.Values(group.List) {
 					for len(bodies) > 0 && bodies[0].End() < comment.Pos() {
 						bodies = bodies[1:]
 					}

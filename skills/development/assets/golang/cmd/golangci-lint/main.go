@@ -1,4 +1,4 @@
-// Package main builds golangci-lint with the bundled comments analyzer.
+// Package main builds golangci-lint with the bundled analyzers.
 package main
 
 import (

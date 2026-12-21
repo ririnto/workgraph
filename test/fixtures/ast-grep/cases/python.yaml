@@ -1,17 +1,17 @@
 id: python-no-continue
 valid:
-  - |
+  - |-
     for word in words:
         if word == "continue":
             break
         # continue
         may_continue(word)
 invalid:
-  - |
+  - |-
     for n in numbers:
         if n < 0: continue
         emit(n)
-  - |
+  - |-
     while pending:
         try:
             process(pending.pop())
