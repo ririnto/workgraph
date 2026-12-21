@@ -6,7 +6,8 @@
     "check": "markdownlint-cli2"
   },
   "devDependencies": {
-    "markdownlint-cli2": "catalog:"
+    "markdownlint-cli2": "catalog:",
+    "markdownlint-rule-relative-links": "catalog:"
   },
   "packageManager": "pnpm@12.29.0"
 }

@@ -1,6 +1,6 @@
 # Contributing
 
-Follow [sentence-per-line Markdown](skills/development/references/markdown.md#sentence-per-line-markdown) for maintained prose.
+Follow [sentence-per-line Markdown](skills/development/references/markdown.md#structure-markdown) for maintained prose.
 Use [AGENTS.md](AGENTS.md) for setup, gate selection, and repository conventions.
 
 ## Documents
@@ -40,7 +40,7 @@ Record any unavailable host validation without claiming model adherence.
 
 ## Pull Requests
 
-Use [continuation rows](skills/development/references/markdown.md#sentence-per-line-markdown) for additional sentences in table cells.
+Use [continuation rows](skills/development/references/markdown.md#structure-markdown) for additional sentences in table cells.
 Explain the problem, resulting changes, verification, and remaining limitations.
 Link an issue when one exists and use a closing reference only when the change satisfies its acceptance criteria.
 Track new requirements separately in the task, PR, or an issue when useful.

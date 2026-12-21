@@ -324,7 +324,7 @@ const exportTsdocRule = {
  * Oxlint JS plugin exporting custom TSDoc rules.
  *
  * Workgraph adapts the Sinon Harness control flow while preserving its diagnostic contract.
- * The upstream Apache-2.0 license is retained in LICENSES/sinon-harness.txt.
+ * The upstream Apache-2.0 license is retained in LICENSE.
  */
 const plugin = {
   meta: { name: "tsdoc" },

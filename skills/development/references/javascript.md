@@ -17,8 +17,8 @@ For null cleanup, early-return inversion, and discarded-call replacement, meet f
 Let functions with no result finish naturally.
 Use `return;` for early exits in those functions.
 Keep `return undefined;` when another path returns a value and the caller expects an absent result, including optional cleanup callbacks.
-Keep required early exits and inferred or declared return types.
-Preserve required exits, labels, `finally` behavior, loop effects, and async contracts.
+Preserve inferred or declared return types.
+Keep required exits, labels, `finally` behavior, loop effects and async contracts.
 
 Do not use the unary `void` operator in statements or expressions.
 Call synchronous functions directly and remove no-op statements such as `void 0;`.
@@ -41,11 +41,22 @@ Remove empty JSDoc blocks and tags added solely to satisfy a lint requirement.
 ## Adopt the Oxlint groups
 
 For a standalone project, copy the [Node sample](../assets/nodejs/) with its dotfiles and lockfile, excluding any local `node_modules/`.
-In the standalone copy, rename `oxlint.config.sample.ts` to `oxlint.config.ts` and `oxfmt.config.sample.ts` to `oxfmt.config.ts`.
+Rename these files in the standalone copy:
+
+| Sample | Standalone project |
+| --- | --- |
+| `oxlint.config.sample.ts` | `oxlint.config.ts` |
+| `oxfmt.config.sample.ts` | `oxfmt.config.ts` |
+
 Keep the sample names in Workgraph so [Oxfmt](https://oxc.rs/docs/guide/usage/formatter/config) and [Oxlint](https://oxc.rs/docs/guide/usage/linter/nested-config) use the repository settings there.
 Keep the [comment plugin](../assets/nodejs/plugins/comments.ts) and example sources at their original relative paths.
 The standalone sample targets Node.js 24.
-For another runtime, align `engines.node`, the TypeScript preset and `@types/node` with the consumer's supported versions.
+For another runtime, align the following with the consumer's supported versions:
+
+- `engines.node`
+- TypeScript preset
+- `@types/node`
+
 Run these commands from the consumer root.
 
 ```sh
@@ -73,13 +84,18 @@ Verify that a missing return still fails for a declared `number` result.
 
 ## Discarded values and Promises
 
-Use the [sample override](../assets/nodejs/oxlint.config.sample.ts) to reject unary `void` even when it starts a statement.
-Check that both `void document.title;` and `const value = void document.title;` report `eslint/no-void`.
-A TypeScript `void` return type remains valid.
+Use the [sample override](../assets/nodejs/oxlint.config.sample.ts) with type-aware linting.
+Keep both checks active even for calls prefixed with `void`.
+For the Promise cases, let `save` return a Promise.
 
-Enable type-aware linting and keep the sample's floating Promise check active even for calls prefixed with `void`.
-With a Promise-returning `save`, verify that both `save();` and `void save();` report `typescript/no-floating-promises`.
-Check that `await save();` passes in an async function.
+| Input | Expected result |
+| --- | --- |
+| `void document.title;` | `eslint/no-void` |
+| `const value = void document.title;` | `eslint/no-void` |
+| TypeScript `void` return type | Pass |
+| `save();` | `typescript/no-floating-promises` |
+| `void save();` | `typescript/no-floating-promises` |
+| `await save();` in an async function | Pass |
 
 ## Playwright tests
 
@@ -91,7 +107,7 @@ Keep type-aware checks on locator calls.
 
 ## JavaScript body comments
 
-Apply the comment override from the [shared Oxlint config](../assets/nodejs/oxlint.config.sample.ts) to the project's `js`, `jsx`, `mjs`, and `cjs` paths when the project adopts it.
+Apply the comment override from the shared Oxlint config to the project's `*.{js,jsx,mjs,cjs}` paths when the project adopts it.
 The rule flags standalone and trailing line comments and block comments in block-bodied functions, methods, and callbacks.
 It preserves declaration JSDoc, standalone [type declarations](https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html#typedef-callback-and-param) such as `@typedef`, recognized tool directives and legal markers.
 Comments outside block-bodied functions remain subject to the consumer's existing checks.

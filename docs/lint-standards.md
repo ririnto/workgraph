@@ -1,7 +1,7 @@
 # Workgraph lint decisions
 
 Start with the [Markdown rules](../.markdownlint-cli2.jsonc), [Oxlint rules](../oxlint.config.ts), [formatter](../oxfmt.config.ts) and [check commands](../package.json).
-To adopt individual Markdown rules, use the [copy guide](copy-markdown-rules.md).
+To adopt individual Markdown rules, use the [copy guide](../skills/development/references/markdown.md#copy-rules-into-an-existing-project).
 
 ## Non-default choices
 
@@ -27,7 +27,7 @@ A frozen install verifies lockfile consistency but cannot rule out advisories.
 ## Differences from upstream Sinon
 
 Workgraph adapts the Sinon Harness checks.
-The upstream Apache-2.0 license is retained in `LICENSES/sinon-harness.txt`.
+The upstream Apache-2.0 license is retained in `LICENSE`.
 
 | Area | Confirmed difference and reason |
 | --- | --- |

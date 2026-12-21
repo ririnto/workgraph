@@ -26,11 +26,11 @@
     }
   },
   "customRules": [
-    "rules/no-box-drawing.ts",
-    "rules/no-em-dash.ts",
+    "skills/development/assets/markdown/rules/no-box-drawing.ts",
+    "skills/development/assets/markdown/rules/no-em-dash.ts",
     "rules/no-relative-skill-links.ts",
-    "rules/prose-format.ts",
-    "rules/table-separators.ts",
+    "skills/development/assets/markdown/rules/prose-format.ts",
+    "skills/development/assets/markdown/rules/table-separators.ts",
     "markdownlint-rule-relative-links"
   ],
   "gitignore": true,

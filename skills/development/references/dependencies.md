@@ -36,10 +36,12 @@ Do not pin checksums or Git hashes by hand because they can drift from the selec
 Keep generated lockfiles and integrity data, revision records, fixture checksums and runtime verification.
 Preserve signatures, authentication and required trust checks.
 
-Omit `distributionSha256Sum` from Gradle and Maven wrapper properties before regeneration.
-Regenerate wrappers at the selected version with the project's native tool.
-Review all outputs and confirm that a second run produces identical files.
-Write the literal `https://` prefix in `distributionUrl` last because Gradle escapes the colon.
+For Gradle and Maven wrappers:
+
+1. Omit `distributionSha256Sum` from the wrapper properties before regeneration.
+2. Regenerate the wrapper at the selected version with the project's native tool.
+3. Review all outputs and confirm that a second run produces identical files.
+4. Write the literal `https://` prefix in `distributionUrl` last because Gradle escapes the colon.
 
 ## Upstream sources
 

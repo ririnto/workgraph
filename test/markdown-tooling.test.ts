@@ -14,12 +14,12 @@ import { applyFixes } from "markdownlint";
 import type { LintError, Rule } from "markdownlint";
 import { lint } from "markdownlint/sync";
 
-import noBoxDrawing from "../rules/no-box-drawing.ts";
-import noEmDash from "../rules/no-em-dash.ts";
 import noRelativeSkillLinks from "../rules/no-relative-skill-links.ts";
-import proseFormat from "../rules/prose-format.ts";
-import tableSeparators from "../rules/table-separators.ts";
 import comments from "../skills/development/assets/markdown/rules/comments.ts";
+import noBoxDrawing from "../skills/development/assets/markdown/rules/no-box-drawing.ts";
+import noEmDash from "../skills/development/assets/markdown/rules/no-em-dash.ts";
+import proseFormat from "../skills/development/assets/markdown/rules/prose-format.ts";
+import tableSeparators from "../skills/development/assets/markdown/rules/table-separators.ts";
 import {
   assertCommand,
   copyRepositoryFiles,
@@ -269,6 +269,7 @@ await test("Markdown comments and unused definitions remain independently config
 });
 
 const config = ".markdownlint-cli2.jsonc";
+const sample = "skills/development/assets/markdown";
 const cliFixture = (cwd: string) => {
   const file = (name: string) => path.join(cwd, name);
   const cli = path.join(
@@ -305,6 +306,7 @@ await test("copied CLI rules preserve exact diagnostics and bytes", async (t) =>
   const { file, write, verify } = cliFixture(cwd);
   copyRepositoryFiles(cwd, [".gitignore"]);
   cpSync(path.join(root, "rules"), file("rules"), { recursive: true });
+  copyRepositoryFiles(cwd, ["rules/prose-format.ts"], sample);
   symlinkSync(path.join(root, "node_modules"), file("node_modules"), "dir");
   write(
     config,
@@ -337,6 +339,9 @@ await test("copied CLI rules preserve exact diagnostics and bytes", async (t) =>
   );
   assert.deepEqual(readFileSync(file("invalid.md")), readFileSync(invalid));
   copyRepositoryFiles(cwd, [config]);
+  cpSync(path.join(root, sample, "rules"), file(`${sample}/rules`), {
+    recursive: true
+  });
   const boxLines = boxInput.split("\n");
   const messageBox =
     "Unicode box drawing characters are not allowed in Markdown";
@@ -351,19 +356,12 @@ await test("copied CLI rules preserve exact diagnostics and bytes", async (t) =>
   assert.deepEqual(readFileSync(file("fixture.md")), Buffer.from(boxInput));
 });
 
-await test("copied comments config preserves discovery and ignored dependencies", (t) => {
+await test("copied Markdown project loads all rules and ignores dependencies", (t) => {
   const cwd = fixtureDirectory(t, "workgraph-comments-");
-  copyRepositoryFiles(
-    cwd,
-    [
-      config,
-      "package.json",
-      "pnpm-lock.yaml",
-      "pnpm-workspace.yaml",
-      "rules/comments.ts"
-    ],
-    "skills/development/assets/markdown"
-  );
+  cpSync(path.join(root, sample), cwd, {
+    filter: (source) => path.basename(source) !== "node_modules",
+    recursive: true
+  });
   consumerCommand("pnpm", { cwd, timeout: 120_000 })([
     "install",
     "--frozen-lockfile"
@@ -397,4 +395,20 @@ await test("copied comments config preserves discovery and ignored dependencies"
   assert.equal(result.stderr, notes + unused);
   assert.equal(readFileSync(passing, "utf-8"), accepted);
   assert.equal(readFileSync(failing, "utf-8"), rejected);
+  const markers =
+    "# Example\n\nStart the service. Check its status.\n\n\u2500 child\n";
+  writeFileSync(failing, markers);
+  const markerResult = check();
+  assert.ifError(markerResult.error);
+  assert.equal(
+    markerResult.status,
+    1,
+    markerResult.stdout + markerResult.stderr
+  );
+  assert.equal(
+    markerResult.stderr,
+    "rejected.md:3 error docs/prose-format Prose sentences must be separated by source lines [Put each sentence on its own source line.]\n" +
+      `rejected.md:5:1 error ${boxRule} Unicode box drawing characters are not allowed in Markdown [${boxDetail}] [Context: "\u2500 child"]\n`
+  );
+  assert.equal(readFileSync(failing, "utf-8"), markers);
 });

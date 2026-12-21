@@ -11,8 +11,19 @@ Keep transaction boundaries and external writes visible to the caller that coord
 
 For UUID identifiers, check the generators the project and framework already provide.
 Reuse the project's chosen generator in production and fixtures.
-Preserve the public representation, UUID version, ordering, randomness, timestamps and host metadata.
-Leave persistence-generated IDs, protocol-specific values, opaque tokens and fixed test inputs to their existing owners.
+
+| Identifier property | What to preserve |
+| --- | --- |
+| Format | Public representation and UUID version |
+| Generation | Ordering and randomness |
+| Embedded data | Timestamps and host metadata |
+
+Leave these values to their existing owners:
+
+- Persistence-generated IDs
+- Protocol-specific values
+- Opaque tokens
+- Fixed test inputs
 
 ## Decide what to share
 
@@ -24,6 +35,15 @@ Name the shared operation after the outcome its callers need.
 Expose only the inputs, results, and failure modes they use.
 Remove forwarding layers that own no policy, translation, or resource lifetime.
 If callers need flags to undo each other's behavior, split the operation at the point where their responsibilities diverge.
+
+## Loop control flow
+
+Prefer iterating over the input or expressing the stopping condition in the loop header.
+Use a conditionless loop when termination depends on work in the body or the task requires continuous operation.
+
+For a mid-loop `continue` or an early `return`, try inverting the condition when it makes the normal path clearer.
+Keep the guard if inversion adds nesting, separates related actions or changes required behavior.
+Check progress, termination, cleanup and async effects on every path.
 
 ## Structure tests
 

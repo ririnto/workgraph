@@ -9,8 +9,13 @@ Make reversible decisions within scope.
 Ask when a choice changes the requested outcome, needs missing authority, or risks user data.
 For changes shared across projects, prove the behavior in one consumer before porting it.
 
-Use the [bug fix](playbooks/bug-fix.md), [refactoring](playbooks/refactoring.md), or [performance](playbooks/performance.md) playbook when it matches the task.
 For new behavior, model states and transitions when they exclude invalid states or simplify branching.
+
+## Choose a playbook
+
+- [Bug fix](playbooks/bug-fix.md)
+- [Refactoring](playbooks/refactoring.md)
+- [Performance](playbooks/performance.md)
 
 ## Implement and verify
 
@@ -19,11 +24,32 @@ Use the project's existing commands and verify the result through an affected co
 Extend existing coverage for a changed requirement, requested test, or credible uncovered regression.
 Keep passing evidence while its inputs, toolchain, and behavior remain valid.
 
-Read only the guidance that applies to the change.
+## Choose a reference
 
-- For dependency behavior, code structure, tooling, or test maintenance, open the relevant section of [Project changes](references/project-changes.md).
-- For [lint rules](references/lint.md), [wrappers](references/dependencies.md#hashes-and-wrappers), or [calendar releases](references/dependencies.md#calendar-releases), follow the procedure for the changed tool.
-- For source changes, use [Java](references/java.md), [Kotlin](references/kotlin.md), [persistence](references/persistence.md), [JavaScript](references/javascript.md), [TypeScript](references/typescript.md), [React and Electron](references/react-electron.md), [Python](references/python.md), [Node.js tooling](references/nodejs.md), [shell](references/shell.md), [Go](references/go.md), or [Rust](references/rust.md) as relevant.
-- For [Markdown](references/markdown.md) or [agent instructions](references/instruction-design.md), check the changed document through its normal reader or host.
-- For new abstractions or a change to branching, see [structure](references/structure.md) or [control flow](references/control-flow.md).
-- For visual flows, interleavings, proofs, or release-triggered checks, use [runtime and formal evidence](references/runtime-formal-evidence.md).
+Open only the sections that apply to the change.
+
+| Task | Guidance |
+| --- | --- |
+| Change code, comments, tests or lint tooling | [Project changes](references/project-changes.md) |
+| Update dependencies, wrappers or release versions | [Dependencies](references/dependencies.md) |
+| Change an abstraction or control flow | [Structure](references/structure.md) |
+| Verify documentation through its normal reader | [Markdown](references/markdown.md) |
+| Verify a skill through its host | [Agent instructions](references/instruction-design.md) |
+| Verify visual flows, interleavings, proofs or releases | [Runtime and formal evidence](references/runtime-formal-evidence.md) |
+
+### Source changes
+
+- [JVM conventions](references/jvm.md)
+  - [Java](references/java.md)
+  - [Kotlin](references/kotlin.md)
+  - [Persistence](references/persistence.md)
+- JavaScript ecosystem
+  - [JavaScript](references/javascript.md)
+  - [TypeScript](references/typescript.md)
+  - [React and Electron](references/react-electron.md)
+  - [Node.js tooling](references/nodejs.md)
+- Scripts and systems
+  - [Python](references/python.md)
+  - [Shell](references/shell.md)
+  - [Go](references/go.md)
+  - [Rust](references/rust.md)

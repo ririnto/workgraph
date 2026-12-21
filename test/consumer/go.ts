@@ -74,12 +74,12 @@ assert.partialDeepStrictEqual(JSON.parse(readFileSync(report, "utf-8")), {
 });
 assertSource(fixture, source);
 const script = path.join(example, "fixture.sh");
-const shell = '#!/bin/sh\nif true; then\n  printf "%s\\n" ok\nfi\n';
+const shell = "#!/bin/sh\nif true; then\n  echo ok\nfi\n";
 writeFileSync(script, shell);
 const format = ["tool", "shfmt", "-i", "2", "-d", "example/fixture.sh"];
 assert.equal(run(format), "");
 assertSource(script, shell);
-const misindented = shell.replace("  printf", "    printf");
+const misindented = shell.replace("  echo", "    echo");
 writeFileSync(script, misindented);
 run(format, 1);
 assertSource(script, misindented);
