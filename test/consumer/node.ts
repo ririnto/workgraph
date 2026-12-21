@@ -114,6 +114,18 @@ writeFileSync(
     .replace('name: "North"', "name: 1")
     .replace('region = "North"', 'region = "West"')
 );
+const typeErrors = checkLint();
+for (const line of [12, 21]) {
+  assert.partialDeepStrictEqual(typeErrors, {
+    diagnostics: [
+      {
+        code: "typescript(TS2322)",
+        filename: "src/labels.js",
+        labels: [{ span: { line } }]
+      }
+    ]
+  });
+}
 assert.equal(
   run(["check:typecheck", "--pretty", "false", "--listEmittedFiles"], 2).trim(),
   [

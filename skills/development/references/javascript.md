@@ -40,63 +40,18 @@ Remove empty JSDoc blocks and tags added solely to satisfy a lint requirement.
 
 ## Adopt the Oxlint groups
 
-For a standalone project, copy the [Node sample](../assets/nodejs/) with its dotfiles and lockfile, excluding any local `node_modules/`.
-Rename these files in the standalone copy:
+1. Copy the [Node sample](../assets/nodejs/) with its dotfiles and lockfile, excluding `node_modules/`.
+2. Rename `oxlint.config.sample.ts` and `oxfmt.config.sample.ts` by removing `.sample`.
+3. Run `pnpm install --frozen-lockfile` and `pnpm check` in the copy.
 
-| Sample | Standalone project |
-| --- | --- |
-| `oxlint.config.sample.ts` | `oxlint.config.ts` |
-| `oxfmt.config.sample.ts` | `oxfmt.config.ts` |
+For an existing project, merge the selected overrides and their plugins into the root config.
+Keep the [comment plugin](../assets/nodejs/plugins/comments.ts) at the relative path used by the config.
+[Oxlint with tsrs](https://oxc.rs/blog/2026-12-18-tsrs-7-1) checks linted source, while `tsc` covers the full project.
 
-Keep the sample names in Workgraph so [Oxfmt](https://oxc.rs/docs/guide/usage/formatter/config) and [Oxlint](https://oxc.rs/docs/guide/usage/linter/nested-config) use the repository settings there.
-Keep the [comment plugin](../assets/nodejs/plugins/comments.ts) and example sources at their original relative paths.
-The standalone sample targets Node.js 24.
-For another runtime, align the following with the consumer's supported versions:
+## Return paths and Promises
 
-- `engines.node`
-- TypeScript preset
-- `@types/node`
-
-Run these commands from the consumer root.
-
-```sh
-pnpm install --frozen-lockfile
-pnpm check
-```
-
-The sample uses [tsrs for type-aware linting](https://oxc.rs/blog/2026-12-18-tsrs-7-1).
-Oxlint 1.92 or later selects `tsrs-lint` automatically when `tsrs` is installed alongside `oxlint` and `typeAware` is enabled.
-The separate `tsc` command checks the full project, including files outside the lint scope.
-For an existing project, merge the selected `jsPlugins` entries and overrides into its root config.
-Keep existing rules and formatter settings.
-Adapt the source globs.
-Merge the sample's JSDoc rule settings if the project adopts its JSDoc policy.
-The comments check needs the local rule.
-The indexed named capture check needs `eslint-plugin-regexp`.
-Let CI select pnpm from `packageManager` and provision Node where the project needs it.
-
-## Return paths
-
-Keep `typescript/consistent-return` enabled for type-aware checks.
-Test an inferred function that returns a number on one path and `undefined` on another.
-If `unicorn/no-useless-undefined` rejects the explicit return and `typescript/consistent-return` rejects a bare return, disable only `unicorn/no-useless-undefined` where these checks overlap.
-The sample applies type-aware checks to both JavaScript and TypeScript across `src`.
-Verify that a missing return still fails for a declared `number` result.
-
-## Discarded values and Promises
-
-Use the [sample override](../assets/nodejs/oxlint.config.sample.ts) with type-aware linting.
-Keep both checks active even for calls prefixed with `void`.
-For the Promise cases, let `save` return a Promise.
-
-| Input | Expected result |
-| --- | --- |
-| `void document.title;` | `eslint/no-void` |
-| `const value = void document.title;` | `eslint/no-void` |
-| TypeScript `void` return type | Pass |
-| `save();` | `typescript/no-floating-promises` |
-| `void save();` | `typescript/no-floating-promises` |
-| `await save();` in an async function | Pass |
+Check that an inferred function can return `undefined` explicitly but a declared `number` result cannot fall through.
+A `void` prefix does not handle a rejected Promise.
 
 ## Playwright tests
 
