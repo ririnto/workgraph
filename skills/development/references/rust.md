@@ -2,8 +2,14 @@
 
 ## Inspect the project
 
-Read the owning `Cargo.toml`, workspace configuration, `rust-toolchain.toml` or `rust-toolchain`, and existing Rust checks before changing source or tooling.
-Check the declared edition, minimum supported Rust version, selected targets, and supported feature combinations.
+Before changing source or tooling, check the following:
+
+| Source | What to check |
+| --- | --- |
+| Owning `Cargo.toml` and workspace configuration | Edition and minimum supported Rust version |
+| `rust-toolchain.toml` or `rust-toolchain` | Selected toolchain and targets |
+| Existing Rust checks | Supported targets and feature combinations |
+
 Use the project's native build integration when it does not use Cargo.
 Apply Chromium and Fuchsia build, concurrency, and library rules only within those codebases.
 
@@ -23,7 +29,13 @@ Borrow values when functions need access without ownership transfer.
 Return owned values from constructors and parsers, and retain ownership where the contract requires it.
 Replace avoidable clones with borrows without changing lifetimes or required ownership.
 Prefer unique ownership to `Rc` or `Arc` unless shared ownership makes the actual contract simpler.
-Accept `&str`, `&[T]`, and `&T` when a borrowed string, sequence, or value suffices.
+
+| When borrowing is enough | Accept |
+| --- | --- |
+| String | `&str` |
+| Sequence | `&[T]` |
+| Value | `&T` |
+
 Use `Cow` only when a measured need justifies it.
 
 ## Handle errors

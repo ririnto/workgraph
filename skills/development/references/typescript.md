@@ -7,14 +7,22 @@ Migrate existing `.js`, `.mjs`, `.cjs` and `.jsx` files with their callers, keep
 If a runtime requires JavaScript, generate it from TypeScript at build or package time and preserve the module format and minimum runtime version.
 Test the native loader and the packaged entry point on the minimum supported runtime.
 
-For Node.js 24 checks, start with `@tsconfig/node-lts` 24.x.
-For a Vite + React browser project, start with `@tsconfig/vite-react`.
+| Target | Starting preset |
+| --- | --- |
+| Node.js 24 checks | `@tsconfig/node-lts` 24.x |
+| Vite + React in the browser | `@tsconfig/vite-react` |
+
 First compare the current config with one that contains only `extends` for the selected preset.
 Keep only the overrides needed to preserve source coverage, emitted output and the strength of existing checks.
 
 For a new Node.js 24 project with TypeScript, copy the [TypeScript config example](../assets/typescript/tsconfig.json) over the `tsconfig.json` in the [shared Node lint project](javascript.md#adopt-the-oxlint-groups).
 The example checks TypeScript without emitting files.
-Run `pnpm check` for both checks or select `pnpm check:typecheck` for type checking and `pnpm check:lint` for type-aware linting of `src`.
+
+| Scope | Command |
+| --- | --- |
+| Both checks | `pnpm check` |
+| Type checking | `pnpm check:typecheck` |
+| Type-aware linting of `src` | `pnpm check:lint` |
 
 Adapt the [sample's `include` patterns](../assets/typescript/tsconfig.json) to each eligible source extension.
 The sample's recursive dotfile pattern also covers root dotfiles.
@@ -25,13 +33,17 @@ The hidden-directory patterns explicitly match one hidden directory segment.
 Check paths with multiple hidden directory segments separately when they are in scope.
 Imports and references can bring files into the program even when the include patterns do not select them as roots.
 
-Capture the compiler's root selection and actual program membership before and after each configuration change.
-Use `tsc --showConfig` and `tsc --listFilesOnly` with the project's config and compiler version.
-You can use equivalent compiler evidence for that compiler version.
-Probe ordinary files and dotfiles at the root, under ordinary directories, and under hidden directories.
-Include ordinary subdirectories of hidden directories and hidden directories below ordinary directories.
-Check for newly selected generated files and metadata.
-Account for every membership difference and preserve prior membership apart from intended new eligible inputs.
+Compare compiler membership before and after each configuration change:
+
+1. Use the project's config and compiler version to capture both views or their equivalents:
+   - Root selection: `tsc --showConfig`
+   - Actual program membership: `tsc --listFilesOnly`
+2. Probe ordinary files and dotfiles in each location:
+   - Project root
+   - Ordinary directories, including those inside hidden directories
+   - Hidden directories, including those inside ordinary directories
+3. Check for newly selected generated files and metadata.
+4. Account for every difference and preserve prior membership apart from intended new eligible inputs.
 
 Set or inherit `"noEmit": true` once in the check config where possible.
 Omit redundant `--noEmit` and `-p tsconfig.json` from the check command.
@@ -50,7 +62,7 @@ Use recursion only when the call bound is stack-safe and the recursive form is c
 
 ## Body comments
 
-When the project adopts body-comment checks, apply the comment override from the [shared Oxlint config](../assets/nodejs/oxlint.config.sample.ts) to its `ts`, `tsx`, `mts`, and `cts` paths.
+When the project adopts body-comment checks, apply the comment override from the [shared Oxlint config](../assets/nodejs/oxlint.config.sample.ts) to its `*.{ts,tsx,mts,cts}` paths.
 Use the [frozen Ultracite example](javascript.md#adopt-the-oxlint-groups) to check both languages with one local installation.
 The [JavaScript placement and exceptions](javascript.md#javascript-body-comments) also apply to TypeScript.
 The rule recognizes TSDoc attached to local TypeScript declarations and existing TypeScript directives.

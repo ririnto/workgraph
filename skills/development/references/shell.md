@@ -50,7 +50,14 @@ Do not redirect stdout or stderr to `/dev/null` with shell operators such as `>`
 Merging streams with `2>&1` preserves both when the destination retains the output.
 Use a native status-only mode when the output is unnecessary and errors remain visible.
 
-For HTTP status checks, curl can discard the response body with `-o /dev/null`, `-o/dev/null`, `--output /dev/null`, `--output=/dev/null` or `--out-null` where supported.
+For HTTP status checks, choose a supported curl option to discard only the response body:
+
+| Option | Equivalent form |
+| --- | --- |
+| `-o /dev/null` | `-o/dev/null` |
+| `--output /dev/null` | `--output=/dev/null` |
+| `--out-null` | No output path needed |
+
 Keep diagnostics visible, preserve the exit status and keep sensitive response data out of logs.
 
 Add output only when it supplies information the command's own diagnostics do not provide.
@@ -61,7 +68,9 @@ Use `if command; then` instead of testing `$?` after intervening work.
 | Output | Command |
 | --- | --- |
 | A simple line | Prefer `echo` when it preserves the output and exit status. |
-| Formatted text, escapes, a NUL delimiter or no trailing newline | Use `printf`. |
+| Formatting or escape sequences | Use `printf` with a fixed format. |
+| A NUL delimiter | Use `printf '%s\0' "$path"`. |
+| No trailing newline | Use `printf '%s' "$text"`. |
 | A literal value that `echo` could parse as an option or escape | Use `printf '%s\n' "$text"` to print values such as `-n` or `a\tb` unchanged. |
 
 ## Use eval safely

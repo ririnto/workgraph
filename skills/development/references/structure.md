@@ -11,8 +11,19 @@ Keep transaction boundaries and external writes visible to the caller that coord
 
 For UUID identifiers, check the generators the project and framework already provide.
 Reuse the project's chosen generator in production and fixtures.
-Preserve the public representation, UUID version, ordering, randomness, timestamps and host metadata.
-Leave persistence-generated IDs, protocol-specific values, opaque tokens and fixed test inputs to their existing owners.
+
+| Identifier property | What to preserve |
+| --- | --- |
+| Format | Public representation and UUID version |
+| Generation | Ordering and randomness |
+| Embedded data | Timestamps and host metadata |
+
+Leave these values to their existing owners:
+
+- Persistence-generated IDs
+- Protocol-specific values
+- Opaque tokens
+- Fixed test inputs
 
 ## Decide what to share
 

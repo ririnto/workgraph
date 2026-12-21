@@ -24,9 +24,11 @@ Preserve observable docstring text, including text used by introspection, docume
 ## Project tasks
 
 For a Python project with repeatable tasks, use Poe the Poet in `pyproject.toml`.
-Run `uv add --dev poethepoet` to record it in the development dependency group.
-Move the existing command into `[tool.poe.tasks]` and call it from the repository's Taskfile or CI.
-For read-only checks, enforce the lockfile once at the `uv run` entry point.
+
+1. Run `uv add --dev poethepoet` to record it in the development dependency group.
+2. Move the existing command into `[tool.poe.tasks]`.
+3. Call the task from the repository's Taskfile or CI.
+4. For read-only checks, enforce the lockfile once at the `uv run` entry point.
 
 For example, run `uv run --locked poe check:test:unit` to select a project's unit tests.
 

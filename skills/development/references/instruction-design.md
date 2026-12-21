@@ -4,7 +4,13 @@
 
 Identify who loads the instructions, what they already know and which decision they need to make.
 When root instructions, nested skills and memory overlap, consolidate duplicates only in sources you may edit.
-Keep project rules in the project, task exceptions with the skill and tool mechanics with the host.
+
+| Instruction | Owner |
+| --- | --- |
+| Project rule | Project |
+| Task-specific exception | Skill |
+| Tool mechanics | Host |
+
 Write user memory only for an authorized update to a preference that applies across projects.
 Flag unresolved conflicts in read-only sources.
 
@@ -30,5 +36,8 @@ Use one fixture and vary only the condition that should trigger the rule.
 Check what the caller sees in both cases, including what should stay unchanged.
 For example, the [Markdown sample](markdown.md#markdown-hidden-notes) should flag a hidden note and accept the same text displayed as inline code.
 
-For prompt comparisons, hold permissions and reasoning effort constant and check the required style and output format.
-For model comparisons, hold inputs and permissions constant, calibrate graders against known outcomes and report failed or ungraded runs separately.
+| Compare | Hold constant | Verify |
+| --- | --- | --- |
+| Prompts | Permissions and reasoning effort | Check the required style and output format. |
+| Models | Inputs and permissions | Calibrate graders against known outcomes. |
+| | | Report failed or ungraded runs separately. |

@@ -42,12 +42,12 @@ Use `go.work` when repository modules need workspace coordination and the declar
 Declare adopted tools and their versions in the Go project that uses them.
 A workspace can make the declared tools available when a check runs from another module in that workspace.
 
-For Go 1.24 or later, use `go get -tool <tool-package>@<version>` to record tool dependencies in the module file.
-Run them with `go tool <tool-package>`.
-For earlier declared versions, retain tool dependencies through blank imports in a build-constrained `tools.go` file.
-Use build constraints supported by the declared Go version.
-Run those tools with `go run <tool-package>` without a version suffix to use the module's dependency requirements.
-See the official [tool dependency guidance](https://go.dev/doc/modules/managing-dependencies#tools) and [workspace reference](https://go.dev/ref/mod#workspaces).
+| Declared Go version | Record a [tool dependency](https://go.dev/doc/modules/managing-dependencies#tools) | Run it |
+| --- | --- | --- |
+| 1.24 or later | `go get -tool <tool-package>@<version>` | `go tool <tool-package>` |
+| Earlier | Use blank imports in `tools.go` with build constraints supported by that version. | Run `go run <tool-package>` without a version suffix to use the module's dependency requirements. |
+
+See the [workspace reference](https://go.dev/ref/mod#workspaces) for multi-module projects.
 
 ### Linting
 
@@ -69,7 +69,15 @@ Go's package loader uses build tags and module roots to select source.
 Run required configurations when build tags change the files being checked.
 
 The `comments` analyzer reports loose line and block comments inside Go functions and closures.
-It preserves parser-attached declaration documentation, SPDX and copyright markers, and recognized directives such as `//go:generate`, `//line`, `/*line ...*/`, `//nolint`, and Staticcheck's `//lint:ignore` and `//lint:file-ignore`.
+It preserves these comments:
+
+- Parser-attached declaration documentation
+- SPDX and copyright markers
+- Recognized directives
+  - Go: `//go:generate`, `//line`, `/*line ...*/`
+  - Lint: `//nolint`
+  - Staticcheck: `//lint:ignore`, `//lint:file-ignore`
+
 Preserve the directives' existing consumers and let the consumer's other lint rules check suppression policy.
 The checks supply diagnostics without editing source.
 
@@ -109,7 +117,12 @@ func Read() int {
 
 #### Adopt Go checks
 
-Copy the directory containing the [lint config](../assets/golang/.golangci.yaml), [Go module](../assets/golang/go.mod), and [checksums](../assets/golang/go.sum).
+Copy the [Go sample](../assets/golang/) with these files:
+
+- [Lint configuration](../assets/golang/.golangci.yaml)
+- [Go module](../assets/golang/go.mod)
+- [Checksums](../assets/golang/go.sum)
+
 The module declares the local golangci-lint command and shfmt.
 The [command's plugin import](../assets/golang/cmd/golangci-lint/plugins.go) registers the bundled analyzer through golangci-lint's [manual module plugin procedure](https://golangci-lint.run/docs/plugins/module-plugins/#the-manual-way).
 Run the commands from the copied module root to check the [example package](../assets/golang/example/status.go).
@@ -121,9 +134,22 @@ GOWORK=off go tool shfmt -i 2 -d example/
 
 In an existing project, merge the selected `linters.enable` entries and settings with the existing config.
 To adopt only the dead-path checks, keep `gocritic` and `unused` and run the project's declared golangci-lint directly.
-For body comments, copy the [analyzer source](../assets/golang/comments.go) into a package in the consumer's module.
-Copy [the command](../assets/golang/cmd/golangci-lint/main.go) and [its plugin import](../assets/golang/cmd/golangci-lint/plugins.go) into `cmd/golangci-lint/` and update the blank import to the analyzer's new package path.
-Keep the versions in the [asset module](../assets/golang/go.mod) if the consumer's graph permits them, then run `go get -tool ./cmd/golangci-lint` and `go mod tidy` from the consumer's module root.
+
+To add the body-comment check:
+
+1. Copy the [analyzer source](../assets/golang/comments.go) into a package in the consumer's module.
+2. Copy both files into `cmd/golangci-lint/`:
+   - [Command](../assets/golang/cmd/golangci-lint/main.go)
+   - [Plugin import](../assets/golang/cmd/golangci-lint/plugins.go)
+3. Update the blank import to the analyzer's new package path.
+4. Keep the versions in the [asset module](../assets/golang/go.mod) if the consumer's graph permits them.
+5. Run these commands from the consumer's module root:
+
+   ```sh
+   go get -tool ./cmd/golangci-lint
+   go mod tidy
+   ```
+
 Keep the consumer's file selection and other checks.
 Use the same lint and read-only shfmt commands locally and in CI.
 Run and verify the registered tool when changing the Go toolchain or lint version.

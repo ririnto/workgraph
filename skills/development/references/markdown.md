@@ -15,7 +15,8 @@ metadata:
 | --- | --- |
 | Short explanation | A paragraph with one sentence per source line |
 | Steps in order | A numbered list |
-| Parallel items | A bulleted list |
+| Parallel items | A bulleted list with one item per entry |
+| Items grouped by category | A parent item per category with a child item for each entry |
 | Options with shared criteria | A table with one row per option |
 
 Use at most one sentence per list item or table cell.
@@ -67,7 +68,10 @@ Use a Node.js runtime that supports type stripping.
 The sample checks fenced code, heading scope, inline HTML, compact tables and relative links.
 It also loads the custom rules below.
 
-1. Copy the [Markdown sample](../assets/markdown/) with its [hidden configuration](../assets/markdown/.markdownlint-cli2.jsonc) and lockfile, excluding any local `node_modules/`.
+1. Copy the [Markdown sample](../assets/markdown/) without any local `node_modules/`.
+   - Include the [hidden configuration](../assets/markdown/.markdownlint-cli2.jsonc).
+   - Keep the [.gitignore](../assets/markdown/.gitignore) that excludes dependencies.
+   - Keep the lockfile.
 2. From the copy, run `pnpm install --frozen-lockfile` and `pnpm check`.
 
 ### Copy rules into an existing project

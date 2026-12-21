@@ -7,8 +7,16 @@ Keep wildcard imports and retain qualified names when collisions or uncertain re
 
 ## Declaration order
 
-Within each kind, order declarations by public, protected, package-private, and private visibility.
-Put overridden members first within each visibility group.
+Within each kind, put overridden members first at each visibility level.
+
+| Priority | Visibility |
+| --- | --- |
+| 1 | `public` |
+| 2 | `protected` |
+| 3 | package-private |
+| 4 | `private` |
+
+Use this order for declaration kinds:
 
 1. Static fields
 2. Instance fields
@@ -36,7 +44,12 @@ Prefer stable syntax over preview features.
 ## Tooling
 
 Preserve existing Java tooling, including Spotless with Palantir Java Format and Checkstyle when selected.
-Check formatter, checker, build-tool, and lint-runtime compatibility separately from the compilation target.
+Check compatibility separately from the compilation target:
+
+- Formatter
+- Checker
+- Build tool
+- Lint runtime
 
 Check existing Javadoc for accuracy and multiline formatting.
 Review method-body spacing beyond the selected tools' proven coverage.

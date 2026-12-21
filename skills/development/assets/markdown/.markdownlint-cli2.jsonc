@@ -37,6 +37,5 @@
     "markdownlint-rule-relative-links"
   ],
   "gitignore": true,
-  "globs": ["**/*.md"],
-  "ignores": ["**/node_modules/**"]
+  "globs": ["**/*.md"]
 }

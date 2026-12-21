@@ -9,9 +9,16 @@ Preserve aliases that resolve name collisions.
 
 ## Declaration order
 
-Within each kind, order declarations by public, protected, internal, and private visibility.
-Put overridden members first within each visibility group.
-Apply this order recursively inside companion objects.
+Within each kind, put overridden members first at each visibility level.
+
+| Priority | Visibility |
+| --- | --- |
+| 1 | `public` |
+| 2 | `protected` |
+| 3 | `internal` |
+| 4 | `private` |
+
+Apply this declaration order recursively inside companion objects:
 
 1. Companion object declaration
 2. Instance properties
@@ -54,22 +61,28 @@ Scope companion object and object members with `with(TypeName)` at the use site.
 
 ## Expressions and control flow
 
-Use expression bodies when return types, `Unit` behavior, nullability, and API semantics stay unchanged.
-Use callable or property references for simple delegation or access lambdas when types, overload selection, and receivers stay unchanged.
-Meet functional requirements for receiver evaluation, captures, nullability, and lambda adaptation.
-Split pure independent predicates into chained `filter` or nullable `takeIf` calls when functional requirements are met.
-Meet functional requirements for smart casts, nullability, effects, exceptions, allocations, and performance.
-Keep negative or mixed-polarity predicates together when splitting would change their logic.
-Use sequences only when lazy evaluation matches the contract.
-Use `?.let` or an equivalent safe call for null-present work when functional requirements are met.
-Meet functional requirements for stable values, getter evaluation, smart casts, nullable-result and Elvis behavior, captures, and non-local returns.
-Use the captured non-null value instead of rereading a nullable property when it meets functional requirements.
+| Change | Conditions |
+| --- | --- |
+| Use an expression body | Preserve the return type, `Unit` behavior, nullability and API semantics. |
+| Replace a simple delegation or access lambda with a callable or property reference | Preserve types, overload selection and receivers. |
+| | Check receiver evaluation, captures, nullability and lambda adaptation. |
+| Split pure independent predicates into chained `filter` or nullable `takeIf` calls | Check smart casts, nullability, effects, exceptions, allocations and performance. |
+| | Keep negative or mixed-polarity predicates together if splitting would change their logic. |
+| Use a sequence | Lazy evaluation must match the contract. |
+| Use `?.let` or an equivalent safe call for null-present work | Check value stability, getter evaluation, smart casts, nullable results, Elvis behavior, captures and non-local returns. |
+| | Use the captured non-null value instead of rereading a nullable property when the contract permits it. |
+
 Keep required validation and failure behavior explicit.
 Rewrite an else-terminated `if` chain as `when` when every branch yields a value.
 Prefer subject-based `when` and map branches to value comparisons where they apply.
 Follow the project's ktlint settings for blank lines between `when` branches.
-With the bundled settings, separate every pair of branches if any branch has a multiline condition, a multiline result or a leading comment.
-Otherwise, omit blank lines between branches.
+With the bundled settings, omit blank lines between branches unless any branch has one of these features:
+
+- A multiline condition
+- A multiline result
+- A leading comment
+
+If any feature applies, separate every pair of branches.
 Treat `when (expression) { true -> … else -> … }` as a valid subject form.
 When a branch would consist only of `return` or `Unit`, the chain is not value-terminated.
 Keep or roll back to `if` without that branch.
@@ -123,7 +136,14 @@ For an existing project, merge only the selected entries into its Kotlin section
 The [ktlint 2.0.0 documentation](https://github.com/ktlint/ktlint/blob/2.0.0/documentation/release-latest/docs/install/cli.md#rule-configuration-editorconfig) describes normal EditorConfig lookup.
 
 For a standalone project, copy the whole Kotlin sample from the directory containing its [root build](../assets/gradle/build.gradle.kts).
-Include the [wrapper](../assets/gradle/gradlew), the [default catalog](../assets/gradle/gradle/libs.versions.toml), the [buildSrc build](../assets/gradle/buildSrc/build.gradle.kts), and its complete sources and [provider registration](../assets/gradle/buildSrc/src/main/resources/META-INF/services/io.github.ktlint.core.cli.ruleset.core.api.RuleSetV2Provider).
+Include the following files:
+
+- [Gradle wrapper](../assets/gradle/gradlew)
+- [Default catalog](../assets/gradle/gradle/libs.versions.toml)
+- [buildSrc build](../assets/gradle/buildSrc/build.gradle.kts)
+  - All `buildSrc` sources
+  - [Provider registration](../assets/gradle/buildSrc/src/main/resources/META-INF/services/io.github.ktlint.core.cli.ruleset.core.api.RuleSetV2Provider)
+
 Use JDK 21 or later.
 The sample retains [Gradle 9.9.4](https://docs.gradle.org/9.9.4/release-notes.html) for its security fixes.
 This is newer than the [maximum fully supported Gradle version for Kotlin 2.5.0](https://kotlinlang.org/docs/gradle-configure-project.html#apply-the-plugin), 9.8.1.
@@ -133,10 +153,14 @@ This is newer than the [maximum fully supported Gradle version for Kotlin 2.5.0]
 ```
 
 Gradle builds `buildSrc` before the sample and the root build adds its managed output to ktlint's worker classpath via `ktlintRuleset`.
-When merging into an existing Gradle project, keep its own catalog and settings, merge only the needed entries from the sample, and attach the ruleset via the existing plugin configuration.
-Use the same ktlint version for the worker and the compile-only API dependencies.
-For [ktlint 2.x](https://ktlint.github.io/ktlint/2.0.0/api/migrate-to-ktlint-2.x/), register `lint.rules.LintRules` as a `RuleSetV2Provider` and remove the old service entry.
-Run the consumer's normal lint command on both a conforming source and a violation.
+
+For an existing Gradle project:
+
+1. Keep the project's catalog and settings and merge only the needed entries.
+2. Attach the ruleset through the existing plugin configuration.
+3. Use the same ktlint version for the worker and the compile-only API dependencies.
+4. For [ktlint 2.x](https://ktlint.github.io/ktlint/2.0.0/api/migrate-to-ktlint-2.x/), register `lint.rules.LintRules` as a `RuleSetV2Provider` and remove the old service entry.
+5. Run the consumer's normal lint command on both a conforming source and a violation.
 
 ## Kotlin body comments
 
@@ -182,8 +206,11 @@ Preserve fixture lifetimes, initialization order and parallel isolation.
 
 ### Assertions
 
-Use `shouldNotBeNull()` and `shouldBeTrue()` for null and Boolean assertions in place of `requireNotNull`, `checkNotNull`, `require`, `check`, or safe-call substitutes.
-Use `shouldBeTypeOf` or `shouldBeInstanceOf` in place of `as` casts.
+| Assertion | Use | Replace |
+| --- | --- | --- |
+| Non-null value | `shouldNotBeNull()` | `requireNotNull`, `checkNotNull` or a safe-call substitute |
+| Boolean condition | `shouldBeTrue()` | `require`, `check` or a safe-call substitute |
+| Type | `shouldBeTypeOf` or `shouldBeInstanceOf` | `as` casts |
 
 Wrap only the smallest expression under test in broad exception assertions such as `shouldThrowAny` and `shouldNotThrowAny`.
 Keep whole test bodies and larger blocks outside these assertions.

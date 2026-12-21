@@ -9,8 +9,15 @@ Make reversible decisions within scope.
 Ask when a choice changes the requested outcome, needs missing authority, or risks user data.
 For changes shared across projects, prove the behavior in one consumer before porting it.
 
-Use the [bug fix](playbooks/bug-fix.md), [refactoring](playbooks/refactoring.md), or [performance](playbooks/performance.md) playbook when it matches the task.
 For new behavior, model states and transitions when they exclude invalid states or simplify branching.
+
+## Choose a playbook
+
+Use the playbook that matches the task:
+
+- [Bug fix](playbooks/bug-fix.md)
+- [Refactoring](playbooks/refactoring.md)
+- [Performance](playbooks/performance.md)
 
 ## Implement and verify
 
@@ -28,11 +35,23 @@ Open only the sections that apply to the change.
 | Change code, comments, tests or lint tooling | [Project changes](references/project-changes.md) |
 | Update dependencies, wrappers or release versions | [Dependencies](references/dependencies.md) |
 | Change an abstraction or control flow | [Structure](references/structure.md) |
-| Edit documentation or skills | Check [Markdown](references/markdown.md) or [agent instructions](references/instruction-design.md) through the normal reader or host. |
+| Verify documentation through its normal reader | [Markdown](references/markdown.md) |
+| Verify a skill through its host | [Agent instructions](references/instruction-design.md) |
 | Verify visual flows, interleavings, proofs or releases | [Runtime and formal evidence](references/runtime-formal-evidence.md) |
 
 ### Source changes
 
-- JVM: [Java](references/java.md), [Kotlin](references/kotlin.md), [persistence](references/persistence.md)
-- JavaScript ecosystem: [JavaScript](references/javascript.md), [TypeScript](references/typescript.md), [React and Electron](references/react-electron.md), [Node.js tooling](references/nodejs.md)
-- Scripts and systems: [Python](references/python.md), [shell](references/shell.md), [Go](references/go.md), [Rust](references/rust.md)
+- JVM
+  - [Java](references/java.md)
+  - [Kotlin](references/kotlin.md)
+  - [Persistence](references/persistence.md)
+- JavaScript ecosystem
+  - [JavaScript](references/javascript.md)
+  - [TypeScript](references/typescript.md)
+  - [React and Electron](references/react-electron.md)
+  - [Node.js tooling](references/nodejs.md)
+- Scripts and systems
+  - [Python](references/python.md)
+  - [Shell](references/shell.md)
+  - [Go](references/go.md)
+  - [Rust](references/rust.md)

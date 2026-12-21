@@ -3,7 +3,12 @@
 ## Runtime verification
 
 Reproduce the user's action on the intended build with the project's driver or CLI.
-When several cases share a feature, record its access path, required state and observable result once.
+When several cases share a feature, record these details once:
+
+- Access path
+- Required state
+- Observable result
+
 For visual changes, compare the rendered result at its intended size with the reference and exercise the affected interactions.
 For animations, inspect intermediate frames for jumps, drift or lost contact that the endpoints can hide.
 Keep screenshots or recordings for visible results and traces for event order, timing or diagnostics.
