@@ -10,7 +10,7 @@ const sections = [
 ] as const;
 
 /**
- * @param value Input value.
+ * @param value - Input value.
  * @returns Whether the value is a mapping.
  */
 const isMapping = (value: unknown): value is Record<string, unknown> =>
@@ -18,8 +18,8 @@ const isMapping = (value: unknown): value is Record<string, unknown> =>
 
 /**
  * Report dependency entries that bypass the pnpm catalog.
- * @param manifest Parsed `package.json`.
- * @param source Repository-relative manifest path.
+ * @param manifest - Parsed `package.json`.
+ * @param source - Repository-relative manifest path.
  * @returns Diagnostics.
  */
 export const validateCatalogVersions = (

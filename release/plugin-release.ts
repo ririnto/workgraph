@@ -15,8 +15,8 @@ const versionPattern =
   /^(?<year>[1-9]\d{3})\.(?<month>[1-9]\d?)\.(?<day>[1-9]\d?)-(?<sequence>[1-9]\d*)$/u;
 
 /**
- * @param version Proposed release version.
- * @param host Label for the diagnostic.
+ * @param version - Proposed release version.
+ * @param host - Label for the diagnostic.
  */
 export const validateReleaseVersion = (version: unknown, host: string) => {
   const match =

@@ -24,14 +24,10 @@ The example checks TypeScript without emitting files.
 | Type checking | `pnpm check:typecheck` |
 | Type-aware linting of `src` | `pnpm check:lint` |
 
-Adapt the sample's `include` patterns to each eligible source extension.
-The sample's recursive dotfile pattern also covers root dotfiles.
-Keep the existing project roots and compiler boundaries.
-Exclude only paths verified to contain non-source material for that project.
-Check TypeScript's wildcard behavior with the project's compiler version.
-The hidden-directory patterns explicitly match one hidden directory segment.
-Check paths with multiple hidden directory segments separately when they are in scope.
-Imports and references can bring files into the program even when the include patterns do not select them as roots.
+The sample uses `"include": ["**/*"]` for the source types enabled by the compiler options.
+TypeScript skips dotfiles and hidden directories during wildcard discovery.
+List required hidden entry points in `files`.
+The compiler also checks imported dependencies even when the glob does not match them.
 
 Compare compiler membership before and after each configuration change:
 

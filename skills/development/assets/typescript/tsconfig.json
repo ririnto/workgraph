@@ -3,5 +3,5 @@
   "compilerOptions": {
     "noEmit": true
   },
-  "include": ["**/*.ts", "**/.*/**/*.ts", "**/.*.ts", "**/.*/**/.*.ts"]
+  "include": ["**/*"]
 }

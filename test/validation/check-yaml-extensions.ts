@@ -14,8 +14,8 @@ const isAllowlist = (value: unknown): value is Record<string, string> =>
 
 /**
  * Report maintained YAML files that use the wrong extension.
- * @param files Repository-relative YAML paths.
- * @param allowed Paths whose consumers require `.yml`.
+ * @param files - Repository-relative YAML paths.
+ * @param allowed - Paths whose consumers require `.yml`.
  * @returns Diagnostics.
  */
 export const validateYamlExtensions = (

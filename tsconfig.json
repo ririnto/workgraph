@@ -17,40 +17,7 @@
     "skipLibCheck": false,
     "moduleResolution": "nodenext"
   },
-  "include": [
-    "**/*.ts",
-    "**/.*/**/*.ts",
-    "**/.*.ts",
-    "**/.*/**/.*.ts",
-    "**/*.tsx",
-    "**/.*/**/*.tsx",
-    "**/.*.tsx",
-    "**/.*/**/.*.tsx",
-    "**/*.mts",
-    "**/.*/**/*.mts",
-    "**/.*.mts",
-    "**/.*/**/.*.mts",
-    "**/*.cts",
-    "**/.*/**/*.cts",
-    "**/.*.cts",
-    "**/.*/**/.*.cts",
-    "**/*.js",
-    "**/.*/**/*.js",
-    "**/.*.js",
-    "**/.*/**/.*.js",
-    "**/*.jsx",
-    "**/.*/**/*.jsx",
-    "**/.*.jsx",
-    "**/.*/**/.*.jsx",
-    "**/*.mjs",
-    "**/.*/**/*.mjs",
-    "**/.*.mjs",
-    "**/.*/**/.*.mjs",
-    "**/*.cjs",
-    "**/.*/**/*.cjs",
-    "**/.*.cjs",
-    "**/.*/**/.*.cjs"
-  ],
+  "include": ["**/*"],
   "exclude": [
     "**/.git",
     "**/.claude/worktrees",
@@ -64,5 +31,9 @@
     "**/*.gen.*",
     "**/*.generated.*",
     "**/*.auto.*"
+  ],
+  "files": [
+    ".github/scripts/check-workflow-inputs.ts",
+    ".github/scripts/issue-forms.ts"
   ]
 }

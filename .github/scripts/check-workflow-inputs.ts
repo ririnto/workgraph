@@ -26,8 +26,8 @@ const evenMidpoint =
   /^(?<coefficient>\d\.\d{13}[02468])50+e(?<exponent>[+-]\d+)$/u;
 
 /**
- * @param magnitude Absolute number.
- * @param midpoint Decimal probe.
+ * @param magnitude - Absolute number.
+ * @param midpoint - Decimal probe.
  * @returns Whether the number is exactly at the midpoint.
  */
 const isExactMidpoint = (
@@ -51,7 +51,7 @@ const isExactMidpoint = (
 
 /**
  * Match the runner's invariant G15 number format, including rounding ties to even.
- * @param value YAML number token.
+ * @param value - YAML number token.
  * @returns Action input text.
  */
 const formatRunnerNumber = (value: number): string => {
@@ -79,7 +79,7 @@ const formatRunnerNumber = (value: number): string => {
 };
 
 /**
- * @param value Parsed workflow input.
+ * @param value - Parsed workflow input.
  * @returns The runner's scalar text, or null for an expression or collection.
  */
 const literalInput = (value: unknown): string | null => {
@@ -96,21 +96,21 @@ const literalInput = (value: unknown): string | null => {
 };
 
 /**
- * @param value Parsed YAML value.
+ * @param value - Parsed YAML value.
  * @returns Whether the value is a mapping.
  */
 const isMapping = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
 /**
- * @param value Parsed YAML value.
+ * @param value - Parsed YAML value.
  * @returns Whether the value is a sequence.
  */
 const isSequence = (value: unknown): value is unknown[] => Array.isArray(value);
 
 /**
- * @param workflow Parsed workflow.
- * @param source Repository-relative workflow path.
+ * @param workflow - Parsed workflow.
+ * @param source - Repository-relative workflow path.
  */
 const checkWorkflow = (workflow: unknown, source: string) => {
   if (isMapping(workflow) && isMapping(workflow.jobs)) {

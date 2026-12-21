@@ -255,16 +255,25 @@ cpSync(
   path.join(assets, "typescript/tsconfig.json"),
   path.join(consumer, "tsconfig.json")
 );
+const tools = path.join(consumer, "tools");
+mkdirSync(tools);
+const entry = path.join(tools, "entry.ts");
 const hidden = path.join(consumer, ".hidden");
 mkdirSync(hidden);
-const outside = path.join(hidden, ".entry.ts");
+const moduleFile = path.join(hidden, ".entry.ts");
 const mistyped = "export const marker: string = 1;\n";
-writeFileSync(outside, mistyped);
+const source = `import "../.hidden/.entry.js";\n${mistyped}`;
+writeFileSync(entry, source);
+writeFileSync(moduleFile, mistyped);
 assert.equal(
   run(["check:typecheck", "--pretty", "false", "--listEmittedFiles"], 2).trim(),
-  ".hidden/.entry.ts(1,14): error TS2322: Type 'number' is not assignable to type 'string'."
+  [
+    ".hidden/.entry.ts(1,14): error TS2322: Type 'number' is not assignable to type 'string'.",
+    "tools/entry.ts(2,14): error TS2322: Type 'number' is not assignable to type 'string'."
+  ].join("\n")
 );
-assertSource(outside, mistyped);
+assertSource(entry, source);
+assertSource(moduleFile, mistyped);
 process.stdout.write(
-  "The copied Node sample checked its project graph and JavaScript types, and the TypeScript preset included hidden source.\n"
+  "The copied Node sample checked its project graph and JavaScript types, and the TypeScript preset checked a nested entry point and its hidden import.\n"
 );

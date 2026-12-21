@@ -8,7 +8,7 @@ import yamlParser from "markdownlint-cli2/parsers/yaml";
 const namePattern = /^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u;
 const enabledValues = new Set<unknown>([true, 1, "true", "yes", "on", "1"]);
 /**
- * @param value Input value.
+ * @param value - Input value.
  * @returns Whether the value is a plain mapping.
  */
 const isMapping = (value: unknown): value is Record<string, unknown> =>
@@ -16,16 +16,16 @@ const isMapping = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" &&
   Object.getPrototypeOf(value) === Object.prototype;
 /**
- * @param value Input value.
+ * @param value - Input value.
  * @returns Whether the value is a non-empty string.
  */
 const nonEmptyString = (value: unknown): value is string =>
   typeof value === "string" && value.trim() !== "";
 
 /**
- * @param value Candidate name.
- * @param directoryName Parent directory name.
- * @param report Diagnostic sink.
+ * @param value - Candidate name.
+ * @param directoryName - Parent directory name.
+ * @param report - Diagnostic sink.
  */
 const validateName = (
   value: unknown,
@@ -58,8 +58,8 @@ const validateName = (
 };
 
 /**
- * @param metadata Parsed metadata.
- * @param report Diagnostic sink.
+ * @param metadata - Parsed metadata.
+ * @param report - Diagnostic sink.
  */
 const validateFields = (
   metadata: Record<string, unknown>,
@@ -96,8 +96,8 @@ const validateFields = (
 };
 
 /**
- * @param metadata Parsed metadata.
- * @param report Diagnostic sink.
+ * @param metadata - Parsed metadata.
+ * @param report - Diagnostic sink.
  */
 const validateInvocation = (
   metadata: Record<string, unknown>,
@@ -124,9 +124,9 @@ const validateInvocation = (
 /**
  * Validate portable skill metadata and Workgraph's host invocation limits.
  * Preserve host extensions outside the checked fields.
- * @param content Complete SKILL.md source.
- * @param directoryName Name of the containing skill directory.
- * @param source Diagnostic source label.
+ * @param content - Complete SKILL.md source.
+ * @param directoryName - Name of the containing skill directory.
+ * @param source - Diagnostic source label.
  * @returns Frontmatter, field, body, and host compatibility diagnostics.
  */
 export const validateSkillContent = (
@@ -135,7 +135,7 @@ export const validateSkillContent = (
   source = "<skill>"
 ): string[] => {
   const errors: string[] = [];
-  /** @param message Diagnostic text. */
+  /** @param message - Diagnostic text. */
   const report = (message: string) => {
     errors.push(`${source}: ${message}`);
   };
@@ -183,8 +183,8 @@ export const validateSkillContent = (
 };
 
 /**
- * @param root Plugin root.
- * @param source Relative source path.
+ * @param root - Plugin root.
+ * @param source - Relative source path.
  * @returns Canonical path inside the plugin root.
  */
 const bundledPath = (root: string, source: string): string => {

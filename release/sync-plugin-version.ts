@@ -9,7 +9,7 @@ import {
 } from "./plugin-release.ts";
 
 /**
- * @param value Parsed JSON value.
+ * @param value - Parsed JSON value.
  * @returns Whether the value is a mapping.
  */
 const isObject = (value: unknown): value is Record<string, unknown> =>
