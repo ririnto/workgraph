@@ -39,7 +39,7 @@ After an upgrade, check the installed version and available skills in a fresh se
 [AGENTS.md](AGENTS.md) lists contributor setup and checks.
 [CONTRIBUTING.md](CONTRIBUTING.md) covers issue, commit, and pull request formats.
 The [verification map](docs/verification-map.md) explains CI timing and native evaluation.
-To reuse a lint check, follow [Copy Markdownlint rules](docs/copy-markdown-rules.md).
+To reuse a lint check, follow [Copy Markdownlint rules](skills/development/references/copy-markdown-rules.md).
 Read [the design](docs/design.md) for instruction ownership and host packaging.
 [Third-party notices](THIRD_PARTY_NOTICES.md) retain attribution and link to supporting research.
 

@@ -58,9 +58,11 @@ Use `if command; then` instead of testing `$?` after intervening work.
 
 ## Print messages
 
-Prefer `echo` for a simple line when it preserves the output and exit status.
-Use `printf` for formatting, escape sequences or exact output such as a NUL delimiter or no trailing newline.
-Use a fixed `printf` format when the text can start with a hyphen or contain backslashes.
+| Output | Command |
+| --- | --- |
+| A simple line | Prefer `echo` when it preserves the output and exit status. |
+| Formatted text, escapes, a NUL delimiter or no trailing newline | Use `printf`. |
+| Text that can start with a hyphen or contain backslashes | Use a fixed `printf` format. |
 
 ## Use eval safely
 

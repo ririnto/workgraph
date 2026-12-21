@@ -13,7 +13,6 @@ Use compatible built-in rules before adding custom rules.
 Keep formatters and linters within their own language.
 Scope a custom rule to the recurring syntax or path it checks and name the violation and its fix in the diagnostic.
 
-When adopting a bundled rule, copy its assets with the [MIT license notice](../../../LICENSE) and any additional license and attribution.
 Register consumer-relative paths and merge settings into the project's existing checks and formatters.
 For a path-specific rule, include a file outside its scope in the allowed case.
 Offer automatic fixes only when they preserve behavior, effects and directives.

@@ -45,7 +45,7 @@ await suite("toolchain policies", { concurrency: 2 }, async () => {
     const control = [
       "#!/usr/bin/env bash",
       'value="$1"',
-      'printf "%s\\n" "literal > /dev/null"',
+      'echo "literal > /dev/null"',
       "cat </dev/null",
       "run >task.log 2>&1",
       "run 2>&1",
@@ -132,7 +132,7 @@ await suite("toolchain policies", { concurrency: 2 }, async () => {
     const args = [path.join(root, "validation/check-go-workspace.ts")];
     writeFileSync(
       path.join(fixture.cwd, "go"),
-      "#!/bin/sh\nprintf 'go invoked\\n' >> go-invocations\nexit 99\n",
+      "#!/bin/sh\necho 'go invoked' >> go-invocations\nexit 99\n",
       { mode: 0o700 }
     );
     const withoutWorkspace = {

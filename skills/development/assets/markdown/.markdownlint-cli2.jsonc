@@ -1,9 +1,15 @@
 {
   "config": {
     "comments/no-hidden-notes": true,
+    "docs/no-box-drawing": true,
+    "docs/prose-format": true,
     "link-image-reference-definitions": { "ignored_definitions": [] }
   },
-  "customRules": ["./rules/comments.ts"],
+  "customRules": [
+    "./rules/comments.ts",
+    "./rules/no-box-drawing.ts",
+    "./rules/prose-format.ts"
+  ],
   "globs": ["**/*.md"],
   "ignores": ["**/node_modules/**"]
 }

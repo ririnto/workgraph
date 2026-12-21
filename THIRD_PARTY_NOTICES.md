@@ -17,7 +17,7 @@ The package credits Théo LUDWIG as its author and copyright holder.
 ## Markdown Box-Drawing Validation
 
 Workgraph copies the `docs/no-box-drawing` rule and adapts its test and copy guide from [Sinon Harness](https://github.com/ririnto/sinon/pull/508).
-The [MIT license](rules/no-box-drawing.LICENSE) credits ririnto, copyright 2026.
+The [MIT license](skills/development/assets/markdown/rules/no-box-drawing.LICENSE) credits ririnto, copyright 2026.
 
 ## Google Research Harness2
 
@@ -183,7 +183,7 @@ Workgraph adapts their decision boundaries without requiring a Sinon installatio
 Its development tooling adapts the Harness TSDoc plugin, function and test spacing checks, and Markdown sentence, skill-link, and table-separator rules.
 These files retain the Harness [Apache-2.0 license](LICENSES/sinon-harness.txt), with attribution to ririnto.
 The repository owns the copied configuration and checks without modifying the upstream Harness.
-Workgraph copies the maintained prose rule and its [MIT notice](rules/prose-format.LICENSE).
+Workgraph copies the maintained prose rule and its [MIT notice](skills/development/assets/markdown/rules/prose-format.LICENSE).
 Workgraph also copies the Harness script suffix check and modifies the TSDoc copy to check only the formatting of existing comments.
 The reusable Kotlin asset adapts the Harness Kotlin EditorConfig section and the Gradle ktlint plugin and engine setup.
 The bundled [Apache-2.0 license](skills/development/assets/gradle/LICENSE-APACHE) covers that material, alongside the [MIT notice](skills/development/assets/gradle/LICENSE) for Workgraph's custom rule.

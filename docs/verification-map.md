@@ -9,7 +9,7 @@ Follow [contributor setup](../AGENTS.md#setup) before running the [package scrip
 | --- | --- | --- |
 | Host manifests, catalogs or shipped skills | `pnpm check:plugin-version origin/main` | The [package check](../test/validation/plugin-version.ts) compares versions, rejects startup hooks and root manifest shadowing, and checks that bundled files stay inside the plugin. |
 | Skill metadata and invocation | `pnpm check:skill-metadata` | The [metadata tests](../test/skill-metadata.test.ts) exercise YAML, Unicode and byte limits, path containment and invocation policy. |
-| Markdown links or prose | `pnpm check:markdownlint-cli2` | Check local files and headings, then verify the [copied rules](copy-markdown-rules.md#run-the-repository-tests) if the loader changes. |
+| Markdown links or prose | `pnpm check:markdownlint-cli2` | Check local files and headings, then verify the [copied rules](../skills/development/references/copy-markdown-rules.md) if the loader changes. |
 | GitHub issue forms | `pnpm check:issue-forms` | Compare required fields and identifiers with the [supported form schema](../.github/scripts/issue-forms.ts). |
 | YAML filenames | `pnpm check:yaml` | Keep exceptions for consumers that require `.yml` in the [allowlist](../test/validation/yaml-extension-allowlist.json). |
 | Dependency declarations | `pnpm check:catalog` | The [catalog check](../test/validation/check-catalog-versions.ts) covers the root and bundled manifests. |
@@ -33,6 +33,16 @@ Both lint reports must come from the current run.
 
 Package checks establish what ships.
 Use a fresh host session to verify discovery, interactive selection and behavior.
+
+## Verify the bundled Markdown rules
+
+Run `node --test test/markdown-tooling.test.ts` from the repository root.
+
+| Case | Evidence |
+| --- | --- |
+| Prose | The [prose fixtures](../rules/fixtures/prose-format/) check sentence boundaries and semicolon joins without rewriting the files. |
+| Box drawing | The diagnostic identifies the first UTF-16 position on each affected line without offering a fix. |
+| Copied project | The installed sample checks prose, tree markers, hidden notes and unused definitions without the repository configuration. |
 
 ## CI timing
 

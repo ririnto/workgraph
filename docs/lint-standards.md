@@ -1,7 +1,7 @@
 # Workgraph lint decisions
 
 Start with the [Markdown rules](../.markdownlint-cli2.jsonc), [Oxlint rules](../oxlint.config.ts), [formatter](../oxfmt.config.ts) and [check commands](../package.json).
-To adopt individual Markdown rules, use the [copy guide](copy-markdown-rules.md).
+To adopt individual Markdown rules, use the [copy guide](../skills/development/references/copy-markdown-rules.md).
 
 ## Non-default choices
 
