@@ -150,29 +150,6 @@
       "problem-matcher": "false"
     }
   },
-  "actions/setup-node@v7": {
-    "commit": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
-    "snapshotDate": "2026-12-21",
-    "inputs": {
-      "node-version": null,
-      "node-version-file": null,
-      "architecture": null,
-      "check-latest": "false",
-      "allow-alpha": "false",
-      "registry-url": null,
-      "scope": null,
-      "token": {
-        "contextDependent": true,
-        "default": "${{ github.server_url == 'https://github.com' && github.token || '' }}",
-        "condition": "GitHub.com supplies the workflow token; other servers default to an empty value."
-      },
-      "cache": null,
-      "package-manager-cache": "true",
-      "cache-dependency-path": null,
-      "mirror": null,
-      "mirror-token": null
-    }
-  },
   "gradle/actions/setup-gradle@v6": {
     "commit": "8da46b539cd8fe6ab27ca75128919a18d757604c",
     "snapshotDate": "2026-11-25",

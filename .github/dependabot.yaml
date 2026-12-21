@@ -8,7 +8,6 @@ updates:
       actions:
         patterns:
           - actions/checkout
-          - actions/setup-node
           - pnpm/setup
   - package-ecosystem: npm
     directory: /
