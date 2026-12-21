@@ -25,10 +25,9 @@ Open only the sections that apply to the change.
 
 | Task | Guidance |
 | --- | --- |
-| Change code or tests | [Project changes](references/project-changes.md), [comments](references/project-changes.md#code-comments), [tests](references/project-changes.md#maintain-tests) |
-| Configure tools | [Project tools](references/project-changes.md#configure-project-tools), [lint checks](references/project-changes.md#select-and-adopt-lint-checks) |
-| Update dependencies or releases | [Versions](references/dependencies.md), [wrappers](references/dependencies.md#hashes-and-wrappers), [calendar releases](references/dependencies.md#calendar-releases) |
-| Change an abstraction or branch | [Structure](references/structure.md), [loop control flow](references/structure.md#loop-control-flow) |
+| Change code, comments, tests or lint tooling | [Project changes](references/project-changes.md) |
+| Update dependencies, wrappers or release versions | [Dependencies](references/dependencies.md) |
+| Change an abstraction or control flow | [Structure](references/structure.md) |
 | Edit documentation or skills | Check [Markdown](references/markdown.md) or [agent instructions](references/instruction-design.md) through the normal reader or host. |
 | Verify visual flows, interleavings, proofs or releases | [Runtime and formal evidence](references/runtime-formal-evidence.md) |
 
