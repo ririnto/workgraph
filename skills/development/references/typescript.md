@@ -24,7 +24,7 @@ The example checks TypeScript without emitting files.
 | Type checking | `pnpm check:typecheck` |
 | Type-aware linting of `src` | `pnpm check:lint` |
 
-Adapt the [sample's `include` patterns](../assets/typescript/tsconfig.json) to each eligible source extension.
+Adapt the sample's `include` patterns to each eligible source extension.
 The sample's recursive dotfile pattern also covers root dotfiles.
 Keep the existing project roots and compiler boundaries.
 Exclude only paths verified to contain non-source material for that project.
@@ -63,7 +63,6 @@ Use recursion only when the call bound is stack-safe and the recursive form is c
 ## Body comments
 
 When the project adopts body-comment checks, apply the comment override from the [shared Oxlint config](../assets/nodejs/oxlint.config.sample.ts) to its `*.{ts,tsx,mts,cts}` paths.
-Use the [frozen Ultracite example](javascript.md#adopt-the-oxlint-groups) to check both languages with one local installation.
 The [JavaScript placement and exceptions](javascript.md#javascript-body-comments) also apply to TypeScript.
 The rule recognizes TSDoc attached to local TypeScript declarations and existing TypeScript directives.
 Keep checks on existing TSDoc and suppression directives.
@@ -91,7 +90,7 @@ Use named fields in parser APIs.
 When the project opts into checking remaining indexed access, install a compatible version of `eslint-plugin-regexp` as a development dependency.
 Oxlint [tests this package for compatibility](https://oxc.rs/docs/guide/usage/linter/js-plugins.html#known-supported-eslint-plugins).
 Verify the selected plugin version with the project's Node and Oxlint versions.
-Merge the regexp plugin and its override from the [shared Oxlint config](../assets/nodejs/oxlint.config.sample.ts) and adapt the override to the intended paths and exceptions.
+Merge the regexp plugin and its override from the shared Oxlint config and adapt the override to the intended paths and exceptions.
 
 Use the consumer's configured read-only lint command on a matching and a passing case in each language.
 The [rule](https://ota-meshi.github.io/eslint-plugin-regexp/rules/prefer-result-array-groups.html) reports `[1]` in this example because it resolves the index to the named capture `id`.

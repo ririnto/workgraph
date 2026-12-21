@@ -67,7 +67,7 @@ Do not disable a rule, relax a threshold or add a suppression to make a run pass
 1. Before changing a rule, trace its shipped definition, executable tests and samples to the installed or copied version each consumer uses.
 2. Distinguish written guidance from checks the consumer enables and assets it still needs to install.
 3. Fix the rule at its source.
-4. Run one representative consumer's read-only check on a violation and a nearby allowed case before porting the change.
+4. Use a violation and a nearby allowed case for the consumer's read-only check.
 5. If a consumer must change first, record the affected upstream rule, tests and sample paths with the reproducing cases for follow-up.
 
 Use compatible built-in rules before adding custom rules.
@@ -76,7 +76,7 @@ Scope a custom rule to the recurring syntax or path it checks and name the viola
 
 Register consumer-relative paths and merge settings into the project's existing checks and formatters.
 For a path-specific rule, include a file outside its scope in the allowed case.
-Offer automatic fixes only when they preserve behavior, effects and directives.
+Offer automatic fixes only when tests show they preserve behavior, effects and directives.
 Verify repeated formatting and fixes converge.
 
 ## Maintain tests

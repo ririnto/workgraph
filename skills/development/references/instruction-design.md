@@ -17,8 +17,8 @@ Flag unresolved conflicts in read-only sources.
 Describe the task in the skill description and distinguish it from neighboring tasks.
 Keep the essential decisions in the entry point.
 Link a procedure or example where its condition first becomes relevant.
-Assume a reader of a nested reference has read its parent.
-For independent callers, link to one owner for shared decisions.
+Keep parent instructions out of child documents.
+Give each shared rule one owner and link to it from independent entry points.
 
 Specify order only when an action depends on prior evidence or authority.
 Keep exceptions beside their conditions and distinguish source material from instructions.

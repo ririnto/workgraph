@@ -1,34 +1,5 @@
 # Java
 
-Declare exactly one top-level type per file.
-Use braces for every control-flow block, including one-line `if` and `else` branches.
-Prefer imports over fully qualified types when name resolution remains unchanged.
-Keep wildcard imports and retain qualified names when collisions or uncertain resolution require them.
-
-## Declaration order
-
-Within each kind, put overridden members first at each visibility level.
-
-| Priority | Visibility |
-| --- | --- |
-| 1 | `public` |
-| 2 | `protected` |
-| 3 | package-private |
-| 4 | `private` |
-
-Use this order for declaration kinds:
-
-1. Static fields
-2. Instance fields
-3. Instance initializers
-4. Constructors
-5. Static methods
-6. Instance methods
-7. Nested interfaces
-8. Records
-9. Nested classes
-10. Nested enums
-
 ## Declarations
 
 Use lower camel case for values and upper camel case for types.
@@ -55,7 +26,4 @@ Check existing Javadoc for accuracy and multiline formatting.
 Review method-body spacing beyond the selected tools' proven coverage.
 Do not treat lexical logging patterns as semantic checks because text blocks and shadowed names can produce false positives.
 
-Restrict syntax-only import rules to type references and leave expression receiver chains unchanged.
-Verify resolution beyond the current file before accepting import fixes from rules without compiler symbol information.
-Review import conversion and control-flow changes for semantic equivalence.
 When translating Kotlin rules, omit Kotlin-only syntax and unsupported trailing commas.

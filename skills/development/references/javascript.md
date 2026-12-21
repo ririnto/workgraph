@@ -17,8 +17,8 @@ For null cleanup, early-return inversion, and discarded-call replacement, meet f
 Let functions with no result finish naturally.
 Use `return;` for early exits in those functions.
 Keep `return undefined;` when another path returns a value and the caller expects an absent result, including optional cleanup callbacks.
-Keep required early exits and inferred or declared return types.
-Preserve required exits, labels, `finally` behavior, loop effects, and async contracts.
+Preserve inferred or declared return types.
+Keep required exits, labels, `finally` behavior, loop effects and async contracts.
 
 Do not use the unary `void` operator in statements or expressions.
 Call synchronous functions directly and remove no-op statements such as `void 0;`.
@@ -107,7 +107,7 @@ Keep type-aware checks on locator calls.
 
 ## JavaScript body comments
 
-Apply the comment override from the [shared Oxlint config](../assets/nodejs/oxlint.config.sample.ts) to the project's `*.{js,jsx,mjs,cjs}` paths when the project adopts it.
+Apply the comment override from the shared Oxlint config to the project's `*.{js,jsx,mjs,cjs}` paths when the project adopts it.
 The rule flags standalone and trailing line comments and block comments in block-bodied functions, methods, and callbacks.
 It preserves declaration JSDoc, standalone [type declarations](https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html#typedef-callback-and-param) such as `@typedef`, recognized tool directives and legal markers.
 Comments outside block-bodied functions remain subject to the consumer's existing checks.

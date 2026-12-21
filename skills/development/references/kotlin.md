@@ -1,43 +1,10 @@
 # Kotlin
 
-Declare exactly one top-level type per file.
-Use braces for every `if` and `else` branch, including one-line branches.
-Prefer imports over fully qualified types when name resolution remains unchanged.
-Keep wildcard imports and retain qualified names when collisions or uncertain resolution require them.
-
-Preserve aliases that resolve name collisions.
-
-## Declaration order
-
-Within each kind, put overridden members first at each visibility level.
-
-| Priority | Visibility |
-| --- | --- |
-| 1 | `public` |
-| 2 | `protected` |
-| 3 | `internal` |
-| 4 | `private` |
-
-Apply this declaration order recursively inside companion objects:
-
-1. Companion object declaration
-2. Instance properties
-3. Init blocks
-4. Constructors
-5. Member functions
-6. Non-companion object declarations
-7. Nested interfaces
-8. Data classes
-9. Nested classes, including value classes
-10. Nested enums
-
-Put all static members, including constants and factory functions, inside the companion object.
-Count the companion object declaration as a whole at slot 1.
-
 ## Declarations and documentation
 
 Account for enclosing `internal` and `private` scopes when determining visibility.
 When writing KDoc, put `/**` and `*/` on separate lines, with meaningful sentences on `*` lines.
+Put all static members, including constants and factory functions, inside the companion object.
 Move top-level `val` and `fun` declarations into a class or object.
 Give class, object, and companion object properties explicit types.
 Use `val` for bindings that do not require reassignment.
@@ -54,6 +21,7 @@ Avoid leading underscores in declaration names while preserving `override`, `ope
 
 ## Imports
 
+Preserve aliases that resolve name collisions.
 Import only type-level names and top-level functions.
 Keep top-level function imports in the import list.
 Do not import members.
@@ -123,10 +91,6 @@ Check Kotlin, Gradle, JVM, ktlint engine, and plugin compatibility together befo
 Stay within Kotlin's officially supported Gradle range even when a newer stable Gradle release exists.
 Attach custom rulesets to the consumer's actual ktlint runtime instead of relying on `buildSrc` visibility.
 Verify native consumer lint reports a disposable violation before accepting a ruleset integration.
-
-Restrict syntax-only import rules to type references and leave expression receiver chains unchanged.
-Verify resolution beyond the current file before accepting import fixes from rules without compiler symbol information.
-Review import conversion and control-flow changes for semantic equivalence.
 
 ### Adopt ktlint checks
 

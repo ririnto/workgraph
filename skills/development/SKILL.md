@@ -13,8 +13,6 @@ For new behavior, model states and transitions when they exclude invalid states 
 
 ## Choose a playbook
 
-Use the playbook that matches the task:
-
 - [Bug fix](playbooks/bug-fix.md)
 - [Refactoring](playbooks/refactoring.md)
 - [Performance](playbooks/performance.md)
@@ -41,7 +39,7 @@ Open only the sections that apply to the change.
 
 ### Source changes
 
-- JVM
+- [JVM conventions](references/jvm.md)
   - [Java](references/java.md)
   - [Kotlin](references/kotlin.md)
   - [Persistence](references/persistence.md)

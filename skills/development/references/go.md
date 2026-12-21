@@ -53,13 +53,11 @@ See the [workspace reference](https://go.dev/ref/mod#workspaces) for multi-modul
 
 When the repository already uses golangci-lint or the user authorizes adopting it, use golangci-lint for Go linting.
 
-Prefer built-in linters before custom extensions.
-Use its module plugin system for custom linters because golangci-lint recommends it over Go plugins.
+For custom extensions, use its module plugin system because golangci-lint recommends it over Go plugins.
 
 Separately from tool dependency management, check whether golangci-lint's build Go version supports the project's Go version.
 Check custom-linter API compatibility with the selected golangci-lint version.
 Cover intended reports and non-reports with meaningful custom-linter tests.
-Offer automatic fixes only when tests verify behavior preservation.
 Preserve independently required security and semantic checks.
 
 #### Go dead paths and comments
