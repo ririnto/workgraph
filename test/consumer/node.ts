@@ -155,6 +155,11 @@ const document = { title: "North" };
 void document.title;
 export const discarded = void document.title;
 void readCount();
+for (const title of [document.title]) {
+  if (title === "West") {
+    continue;
+  }
+}
 `
 );
 const discarded = checkLint();
@@ -162,7 +167,8 @@ for (const [code, line] of [
   ["eslint(no-void)", 4],
   ["eslint(no-void)", 5],
   ["eslint(no-void)", 6],
-  ["typescript(no-floating-promises)", 6]
+  ["typescript(no-floating-promises)", 6],
+  ["eslint(no-continue)", 9]
 ] as const) {
   assert.partialDeepStrictEqual(discarded, {
     diagnostics: [

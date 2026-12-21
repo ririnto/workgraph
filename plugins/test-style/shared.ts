@@ -143,12 +143,12 @@ export const siblingGaps = (
       registration(statement.expression, context) === undefined
     ) {
       previous = undefined;
-      continue;
+    } else {
+      if (previous) {
+        gaps.push({ end: statement.start, start: previous.end });
+      }
+      previous = statement;
     }
-    if (previous) {
-      gaps.push({ end: statement.start, start: previous.end });
-    }
-    previous = statement;
   }
   return gaps;
 };
