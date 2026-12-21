@@ -19,11 +19,21 @@ Use the project's existing commands and verify the result through an affected co
 Extend existing coverage for a changed requirement, requested test, or credible uncovered regression.
 Keep passing evidence while its inputs, toolchain, and behavior remain valid.
 
-Read only the guidance that applies to the change.
+## Choose a reference
 
-- For dependency behavior, code structure, tooling, or test maintenance, open the relevant section of [Project changes](references/project-changes.md).
-- For [lint rules](references/lint.md), [wrappers](references/dependencies.md#hashes-and-wrappers), or [calendar releases](references/dependencies.md#calendar-releases), follow the procedure for the changed tool.
-- For source changes, use [Java](references/java.md), [Kotlin](references/kotlin.md), [persistence](references/persistence.md), [JavaScript](references/javascript.md), [TypeScript](references/typescript.md), [React and Electron](references/react-electron.md), [Python](references/python.md), [Node.js tooling](references/nodejs.md), [shell](references/shell.md), [Go](references/go.md), or [Rust](references/rust.md) as relevant.
-- For [Markdown](references/markdown.md) or [agent instructions](references/instruction-design.md), check the changed document through its normal reader or host.
-- For new abstractions or a change to branching, see [structure](references/structure.md) or [control flow](references/control-flow.md).
-- For visual flows, interleavings, proofs, or release-triggered checks, use [runtime and formal evidence](references/runtime-formal-evidence.md).
+Open only the sections that apply to the change.
+
+| Task | Guidance |
+| --- | --- |
+| Change code or tests | [Project changes](references/project-changes.md), [comments](references/project-changes.md#code-comments), [tests](references/project-changes.md#maintain-tests) |
+| Configure tools | [Project tools](references/project-changes.md#configure-project-tools), [lint checks](references/project-changes.md#select-and-adopt-lint-checks) |
+| Update dependencies or releases | [Versions](references/dependencies.md), [wrappers](references/dependencies.md#hashes-and-wrappers), [calendar releases](references/dependencies.md#calendar-releases) |
+| Change an abstraction or branch | [Structure](references/structure.md), [loop control flow](references/structure.md#loop-control-flow) |
+| Edit documentation or skills | Check [Markdown](references/markdown.md) or [agent instructions](references/instruction-design.md) through the normal reader or host. |
+| Verify visual flows, interleavings, proofs or releases | [Runtime and formal evidence](references/runtime-formal-evidence.md) |
+
+### Source changes
+
+- JVM: [Java](references/java.md), [Kotlin](references/kotlin.md), [persistence](references/persistence.md)
+- JavaScript ecosystem: [JavaScript](references/javascript.md), [TypeScript](references/typescript.md), [React and Electron](references/react-electron.md), [Node.js tooling](references/nodejs.md)
+- Scripts and systems: [Python](references/python.md), [shell](references/shell.md), [Go](references/go.md), [Rust](references/rust.md)

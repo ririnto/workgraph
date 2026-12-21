@@ -27,7 +27,25 @@ Prefer a parser or literal operation when it expresses the intent more clearly.
 
 Check scheduling, cancellation and error propagation when changing async code.
 Preserve required cleanup on every exit and check the cost and exposure of new logging.
-Review [comments and directives](code-comments.md) in changed code.
+
+## Code comments
+
+Explanatory comments are optional, including on packages, public declarations and overrides.
+Leave clear code uncommented.
+Prefer precise names, types, simple control flow and public contracts that callers can use directly.
+Remove restatements, stale notes and commented-out code.
+
+Trace safety assumptions and warnings such as `IMPORTANT` or `do not remove` to the caller, failing case or external specification.
+Fix the cause of a workaround within scope and remove the obsolete explanation.
+If the cause lies outside the change, report the remaining constraint, evidence and owner without widening the task.
+Keep a case-specific fix local.
+Keep a brief explanation only when a verified external constraint would otherwise be easy to violate.
+For example, check the protocol specification before keeping a warning that a peer reserves zero.
+Do not move a rejected body comment into declaration documentation just to pass lint.
+
+Preserve licenses, type metadata, executable examples and directives that tools consume.
+Check what each lint or type suppression hides and fix correctness or safety defects at their source.
+When documentation is present, check its accuracy and put each sentence on a separate source line where syntax permits.
 
 ## Configure project tools
 
@@ -39,7 +57,27 @@ For logic the tools cannot express, prefer the project's primary language, exist
 Put GitHub Actions helpers and GitHub-only checks in `.github/scripts/`.
 Keep shared tools with their owners and verify that type checks, lint and tests still discover moved files under hidden directories.
 Use `compose.yaml` for Docker Compose.
-For [lint rules and failing checks](lint.md), put mechanical rules in the existing configuration and leave judgment to review.
+Put mechanical rules in the existing configuration and leave judgment to review.
+
+## Select and adopt lint checks
+
+When lint or tests fail, diagnose and fix the cause.
+Do not disable a rule, relax a threshold or add a suppression to make a run pass.
+
+1. Before changing a rule, trace its shipped definition, executable tests and samples to the installed or copied version each consumer uses.
+2. Distinguish written guidance from checks the consumer enables and assets it still needs to install.
+3. Fix the rule at its source.
+4. Run one representative consumer's read-only check on a violation and a nearby allowed case before porting the change.
+5. If a consumer must change first, record the affected upstream rule, tests and sample paths with the reproducing cases for follow-up.
+
+Use compatible built-in rules before adding custom rules.
+Keep formatters and linters within their own language.
+Scope a custom rule to the recurring syntax or path it checks and name the violation and its fix in the diagnostic.
+
+Register consumer-relative paths and merge settings into the project's existing checks and formatters.
+For a path-specific rule, include a file outside its scope in the allowed case.
+Offer automatic fixes only when they preserve behavior, effects and directives.
+Verify repeated formatting and fixes converge.
 
 ## Maintain tests
 

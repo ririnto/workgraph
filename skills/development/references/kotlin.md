@@ -124,7 +124,7 @@ The [ktlint 2.0.0 documentation](https://github.com/ktlint/ktlint/blob/2.0.0/doc
 
 For a standalone project, copy the whole Kotlin sample from the directory containing its [root build](../assets/gradle/build.gradle.kts).
 Include the [wrapper](../assets/gradle/gradlew), the [default catalog](../assets/gradle/gradle/libs.versions.toml), the [buildSrc build](../assets/gradle/buildSrc/build.gradle.kts), and its complete sources and [provider registration](../assets/gradle/buildSrc/src/main/resources/META-INF/services/io.github.ktlint.core.cli.ruleset.core.api.RuleSetV2Provider).
-Keep the bundled [MIT notice](../assets/gradle/LICENSE), [Apache-2.0 license](../assets/gradle/LICENSE-APACHE), and [attribution](../assets/gradle/NOTICE).
+When redistributing the example, include the repository’s root `LICENSE` and the [Gradle attribution](../assets/gradle/NOTICE).
 Use JDK 21 or later.
 The sample retains [Gradle 9.9.4](https://docs.gradle.org/9.9.4/release-notes.html) for its security fixes.
 This is newer than the [maximum fully supported Gradle version for Kotlin 2.5.0](https://kotlinlang.org/docs/gradle-configure-project.html#apply-the-plugin), 9.8.1.

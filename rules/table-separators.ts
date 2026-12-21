@@ -4,7 +4,7 @@ import { protectedDocument } from "./no-em-dash.ts";
 
 /**
  * Workgraph adapts the Sinon Harness control flow while preserving its diagnostic contract.
- * The upstream Apache-2.0 license is retained in LICENSES/sinon-harness.txt.
+ * The upstream Apache-2.0 license is retained in LICENSE.
  */
 
 const separatorFiller = "---";

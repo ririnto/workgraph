@@ -1,3 +1,12 @@
+---
+metadata:
+  reference:
+    Markdownlint CLI2 custom rules:
+      url: https://github.com/DavidAnson/markdownlint-cli2#markdownlint-cli2jsonc
+    Markdownlint relative-links plugin:
+      url: https://github.com/theoludwig/markdownlint-rule-relative-links
+---
+
 # Markdown
 
 ## Structure Markdown
@@ -52,34 +61,73 @@ Use `<!-- sample -->` as the marker in examples.
 
 ## Adopt Markdownlint CLI2 checks
 
-Copy the [Markdown sample](../assets/markdown/) with its [hidden configuration file](../assets/markdown/.markdownlint-cli2.jsonc) and lockfile, excluding any local `node_modules/`.
-Use a Node runtime that supports type stripping.
+Use a Node.js runtime that supports type stripping.
+
+### Start a standalone project
+
+1. Copy the [Markdown sample](../assets/markdown/) with its [hidden configuration](../assets/markdown/.markdownlint-cli2.jsonc) and lockfile, excluding any local `node_modules/`.
+2. From the copy, run `pnpm install --frozen-lockfile` and `pnpm check`.
+
+### Copy rules into an existing project
+
+| Check | Rule |
+| --- | --- |
+| Separate sentences in prose | [docs/prose-format](../assets/markdown/rules/prose-format.ts) |
+| Use ASCII tree markers | [docs/no-box-drawing](../assets/markdown/rules/no-box-drawing.ts) |
+| Report hidden notes | [comments/no-hidden-notes](../assets/markdown/rules/comments.ts) |
+| Report unused or duplicate link definitions | Built-in `link-image-reference-definitions` |
+
+1. Copy the selected custom rules into `rules/`.
+2. Merge their `customRules` paths and the selected `config` entries from the [sample configuration](../assets/markdown/.markdownlint-cli2.jsonc).
+3. Preserve existing globs, ignores, directives and unrelated rules.
+4. Run the matching examples separately from the project root and compare the exit status and diagnostic.
+
+### Prose formatting
+
+- A sentence can span lines.
+- The rule checks each table cell separately, skips code and inline links, and reports common semicolon joins.
+- An abbreviation followed by a capitalized word can look like a sentence boundary in English.
+- Review the reported text before editing because the rule leaves the file unchanged even with `--fix`.
+
+The first command should pass and the second should exit with code 1 and report `docs/prose-format` on line 3.
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm check
+echo '# Example
+
+Start the service.
+Check its status.' | pnpm exec markdownlint-cli2 --no-globs -
+echo '# Example
+
+Start the service. Check its status.' | pnpm exec markdownlint-cli2 --no-globs -
 ```
 
-| Check | What to copy into an existing project |
-| --- | --- |
-| Prose and ASCII tree markers | Follow the [copy guide](copy-markdown-rules.md) for the selected rules and their licenses. |
-| Hidden HTML notes | Copy [comments.ts](../assets/markdown/rules/comments.ts) and add its path to `customRules`. |
-| Unused or duplicate link definitions | Merge the `link-image-reference-definitions` configuration. |
+### Box drawing
 
-Preserve existing globs, ignores and directives.
-Check conforming and violating Markdown with the consumer's normal read-only command.
+The rule checks U+2500 through U+257F even in code blocks.
+The first command should pass.
+The second writes U+2500 as UTF-8 and should report `docs/no-box-drawing` on line 3.
+
+```sh
+echo '# Example
+
++-- child' | pnpm exec markdownlint-cli2 --no-globs -
+printf '# Example\n\n\342\224\200 child\n' | pnpm exec markdownlint-cli2 --no-globs -
+```
+
+Remove the old box-drawing entry from `search-replace` once the new check works.
+Remove the registration and dependency only if no other rules use them.
 
 ## Reuse a Markdownlint rule
 
-When the project adopts an external rule, use [Markdownlint CLI2 custom rules](https://github.com/DavidAnson/markdownlint-cli2#markdownlint-cli2jsonc) to load it from the project's development dependencies.
+Use [Markdownlint CLI2 custom rules](https://github.com/DavidAnson/markdownlint-cli2#markdownlint-cli2jsonc) to load a rule from the project's development dependencies.
 For example, [markdownlint-rule-relative-links](https://github.com/theoludwig/markdownlint-rule-relative-links) checks local paths and Markdown heading links.
-Install it with the project's package manager.
-Add `markdownlint-rule-relative-links` to `customRules` and configure `relative-links`.
-Set `root_path` relative to the lint working directory only if you want to check links that start with `/`.
 
-Run the project's normal read-only Markdownlint CLI2 command against Markdown that links to a present file and Markdown that links to a missing file.
-Keep the rest of the project's enabled rules and file selection.
-Check compatibility with the project's Node runtime and Markdownlint CLI2.
+1. Check compatibility with the project's Node runtime and Markdownlint CLI2.
+2. Install the package with the project's package manager.
+3. Add `markdownlint-rule-relative-links` to `customRules` and configure `relative-links` without changing other rules or file selection.
+4. Set `root_path` relative to the lint working directory only if you want to check links that start with `/`.
+5. Run the project's normal read-only check on a valid link and a link to a missing file.
+
 The package checks Markdown links and images, not equivalent raw HTML.
 An existing path is not proof that a skill link points inside the distributed plugin.
 

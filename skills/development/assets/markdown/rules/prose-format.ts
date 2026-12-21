@@ -42,7 +42,6 @@ const maskLiteral = (
 
 /**
  * Check sentence joins in Markdown prose without editing the source.
- * Adapted from Workgraph. See prose-format.LICENSE for its license.
  */
 export default {
   description: "Prose sentences must be separated by source lines",

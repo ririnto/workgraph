@@ -9,7 +9,7 @@ Follow [contributor setup](../AGENTS.md#setup) before running the [package scrip
 | --- | --- | --- |
 | Host manifests, catalogs or shipped skills | `pnpm check:plugin-version origin/main` | The [package check](../test/validation/plugin-version.ts) compares versions, rejects startup hooks and root manifest shadowing, and checks that bundled files stay inside the plugin. |
 | Skill metadata and invocation | `pnpm check:skill-metadata` | The [metadata tests](../test/skill-metadata.test.ts) exercise YAML, Unicode and byte limits, path containment and invocation policy. |
-| Markdown links or prose | `pnpm check:markdownlint-cli2` | Check local files and headings, then verify the [copied rules](../skills/development/references/copy-markdown-rules.md) if the loader changes. |
+| Markdown links or prose | `pnpm check:markdownlint-cli2` | Check local files and headings, then verify the [copied rules](../skills/development/references/markdown.md#copy-rules-into-an-existing-project) if the loader changes. |
 | GitHub issue forms | `pnpm check:issue-forms` | Compare required fields and identifiers with the [supported form schema](../.github/scripts/issue-forms.ts). |
 | YAML filenames | `pnpm check:yaml` | Keep exceptions for consumers that require `.yml` in the [allowlist](../test/validation/yaml-extension-allowlist.json). |
 | Dependency declarations | `pnpm check:catalog` | The [catalog check](../test/validation/check-catalog-versions.ts) covers the root and bundled manifests. |

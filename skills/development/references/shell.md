@@ -62,7 +62,7 @@ Use `if command; then` instead of testing `$?` after intervening work.
 | --- | --- |
 | A simple line | Prefer `echo` when it preserves the output and exit status. |
 | Formatted text, escapes, a NUL delimiter or no trailing newline | Use `printf`. |
-| Text that can start with a hyphen or contain backslashes | Use a fixed `printf` format. |
+| A literal value that `echo` could parse as an option or escape | Use `printf '%s\n' "$text"` to print values such as `-n` or `a\tb` unchanged. |
 
 ## Use eval safely
 
