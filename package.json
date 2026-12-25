@@ -53,6 +53,7 @@
     "markdownlint": "catalog:",
     "markdownlint-cli2": "catalog:",
     "markdownlint-rule-relative-links": "catalog:",
+    "micromark-util-decode-string": "catalog:",
     "npm-run-all2": "catalog:",
     "oxc-resolver": "catalog:",
     "oxfmt": "catalog:",
