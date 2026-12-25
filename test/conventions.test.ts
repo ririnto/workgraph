@@ -13,6 +13,7 @@ import {
 } from "./fixtures/cli.ts";
 import { validateCatalogVersions } from "./validation/check-catalog-versions.ts";
 import { validateYamlExtensions } from "./validation/check-yaml-extensions.ts";
+import { oxlintPlugins } from "./validation/lint-config.ts";
 
 await test("maintained YAML uses .yaml except allowlisted .yml consumers", () => {
   assert.deepEqual(validateYamlExtensions(["config.yaml"], {}), []);
@@ -87,6 +88,41 @@ await suite("lint rule ownership", { concurrency: 2 }, async () => {
   const script = fileURLToPath(
     new URL("validation/check-lint-rule-ownership.ts", import.meta.url)
   );
+  await test("every four-config graph exposes direct and override plugins once per reachable config", () => {
+    const vertices = [0, 1, 2, 3];
+    const edgeCount = vertices.length ** 2;
+    const plugins = vertices.map((id) => ({
+      direct: `./direct-${id}.ts`,
+      override: { specifier: `./override-${id}.ts` }
+    }));
+    for (let graph = 0; graph < 2 ** edgeCount; graph += 1) {
+      const bits = graph.toString(2).padStart(edgeCount, "0");
+      const edges = vertices.map((from) =>
+        vertices.filter((to) => bits[from * vertices.length + to] === "1")
+      );
+      const configs = plugins.map(({ direct, override }) => ({
+        extends: [] as unknown[],
+        jsPlugins: [direct],
+        overrides: [{ jsPlugins: [override] }]
+      }));
+      for (const [id, targets] of edges.entries()) {
+        configs[id].extends = targets.map((target) => configs[target]);
+      }
+      const [oneHop] = edges;
+      const twoHops = oneHop.flatMap((id) => edges[id]);
+      const threeHops = twoHops.flatMap((id) => edges[id]);
+      const reachable = new Set([0, ...oneHop, ...twoHops, ...threeHops]);
+      const expected = [...reachable].flatMap((id) => [
+        plugins[id].direct,
+        plugins[id].override
+      ]);
+      const actual = oxlintPlugins(configs[0]);
+      const trace = JSON.stringify(edges);
+      assert.equal(actual.length, expected.length, trace);
+      assert.deepEqual(new Set(actual), new Set(expected), trace);
+    }
+  });
+
   await test("local lint modules provide one rule per configured file", async (t) => {
     const cwd = fixtureDirectory(t, "workgraph lint ownership ");
     const markdownConfig = `{
