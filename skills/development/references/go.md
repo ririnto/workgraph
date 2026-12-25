@@ -123,7 +123,7 @@ Copy the [Go sample](../assets/golang/) with these files:
 - [Checksums](../assets/golang/go.sum)
 
 The module declares the local golangci-lint command and shfmt.
-The [command's plugin import](../assets/golang/cmd/golangci-lint/plugins.go) registers the bundled analyzers through golangci-lint's [manual module plugin procedure](https://golangci-lint.run/docs/plugins/module-plugins/#the-manual-way).
+The [command's plugin import](../assets/golang/cmd/golangci-lint/plugins.go) registers the bundled analyzers and NilAway through golangci-lint's [manual module plugin procedure](https://golangci-lint.run/docs/plugins/module-plugins/#the-manual-way).
 Run the commands from the copied module root to check the [example package](../assets/golang/example/status.go).
 
 ```sh

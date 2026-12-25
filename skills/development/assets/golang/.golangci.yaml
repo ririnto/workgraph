@@ -3,10 +3,15 @@ linters:
   enable:
     - comments
     - gocritic
+    - nilaway
     - rangevalues
     - unused
   settings:
     custom:
+      nilaway:
+        type: module
+        settings:
+          exclude-test-files: "false"
       comments:
         type: module
         description: Report loose comments in function bodies
@@ -22,3 +27,8 @@ linters:
         ruleguard:
           rules: "${base-path}/rules/no-continue.go"
           failOn: all
+  exclusions:
+    rules:
+      - path: ^\.\./
+        linters:
+          - nilaway
