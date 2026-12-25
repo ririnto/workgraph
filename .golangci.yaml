@@ -39,6 +39,7 @@ linters:
     - mirror
     - misspell
     - musttag
+    - nilaway
     - nilerr
     - noctx
     - nolintlint
@@ -68,6 +69,11 @@ linters:
     - whitespace
   settings:
     custom:
+      nilaway:
+        type: module
+        settings:
+          exclude-test-files: "false"
+          include-pkgs: example.com/local/lint/comments
       rangevalues:
         type: module
         description: Require slices.Values or maps.Values for value-only loops

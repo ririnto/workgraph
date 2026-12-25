@@ -29,7 +29,6 @@
     "check:go": "run-p check:go:*",
     "check:go:workspace": "node test/validation/check-go-workspace.ts",
     "check:go:golangci-lint": "CGO_ENABLED=0 GOWORK=\"$PWD/go.work\" go -C skills/development/assets/golang tool example.com/local/lint/comments/cmd/golangci-lint run --allow-parallel-runners --config ../../../../.golangci.yaml ./...",
-    "check:go:nilaway": "CGO_ENABLED=0 GOWORK=\"$PWD/go.work\" go -C skills/development/assets/golang tool nilaway .",
     "check:go:consumer": "node test/consumer/go.ts",
     "check:kotlin": "node test/consumer/kotlin.ts",
     "check:shell": "node test/validation/check-shell-policy.ts",

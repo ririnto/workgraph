@@ -3,10 +3,16 @@ linters:
   enable:
     - comments
     - gocritic
+    - nilaway
     - rangevalues
     - unused
   settings:
     custom:
+      nilaway:
+        type: module
+        settings:
+          exclude-test-files: "false"
+          include-pkgs: example.com/local/lint/comments
       comments:
         type: module
         description: Report loose comments in function bodies

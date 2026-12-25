@@ -123,7 +123,7 @@ Copy the [Go sample](../assets/golang/) with these files:
 - [Checksums](../assets/golang/go.sum)
 
 The module declares the local golangci-lint command and shfmt.
-The [command's plugin import](../assets/golang/cmd/golangci-lint/plugins.go) registers the bundled analyzers through golangci-lint's [manual module plugin procedure](https://golangci-lint.run/docs/plugins/module-plugins/#the-manual-way).
+The [command's plugin import](../assets/golang/cmd/golangci-lint/plugins.go) registers the bundled analyzers and NilAway through golangci-lint's [manual module plugin procedure](https://golangci-lint.run/docs/plugins/module-plugins/#the-manual-way).
 Run the commands from the copied module root to check the [example package](../assets/golang/example/status.go).
 
 ```sh
@@ -132,6 +132,7 @@ GOWORK=off go tool shfmt -i 2 -d example/
 ```
 
 In an existing project, merge the selected `linters.enable` entries and settings with the existing config.
+Set NilAway's `include-pkgs` to the consumer's Go module prefixes.
 For `continue` and `continue label`, keep the `gocritic` ruleguard settings and copy `rules/no-continue.go` relative to the configured base path.
 For dead paths alone, use `commentedOutCode`, `commentedOutImport` and `unused` without the ruleguard configuration.
 
