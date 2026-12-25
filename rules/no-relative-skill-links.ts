@@ -1,6 +1,7 @@
 import path from "node:path";
 
 import type { Rule } from "markdownlint";
+import { decodeString } from "micromark-util-decode-string";
 
 import {
   protectedDocument,
@@ -35,12 +36,9 @@ export default {
                 start <= token.startColumn - 1 && token.startColumn - 1 < end
             )
           ) {
-            const destination = token.text
-              .replaceAll(/^<|>$/gu, "")
-              .replaceAll(
-                /\\(?<punctuation>[!-/:-@[-`{-~])/gu,
-                "$<punctuation>"
-              );
+            const destination = decodeString(
+              token.text.replaceAll(/^<|>$/gu, "")
+            );
             if (!/^(?:[a-z][a-z\d+.-]*:|\/|#)/iu.test(destination)) {
               const relative = destination
                 .replace(/[?#][\s\S]*$/u, "")
