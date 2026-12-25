@@ -17,6 +17,10 @@ Follow [contributor setup](../AGENTS.md#setup) before running the [package scrip
 Use `pnpm check:test:core` for the repository fixtures, including [conventions](../test/conventions.test.ts), [package validation](../test/validation.test.ts), [TSDoc and lint diagnostics](../test/tooling.test.ts) and [Markdown parsing and fixes](../test/markdown-tooling.test.ts).
 Run `pnpm check:test` to include the toolchain tests, Node consumer and ast-grep cases.
 
+The conventions suite checks [Oxlint plugin discovery](../test/validation/lint-config.ts) on all 65,536 directed graphs of four configurations.
+Every reachable configuration has a path of at most three edges, so the suite uses those paths to predict which direct and override plugins must appear exactly once.
+The CLI fixtures check module resolution separately.
+
 ## Consumer checks
 
 | Sample | Run | Evidence |
