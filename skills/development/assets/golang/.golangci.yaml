@@ -12,6 +12,7 @@ linters:
         type: module
         settings:
           exclude-test-files: "false"
+          include-pkgs: example.com/local/lint/comments
       comments:
         type: module
         description: Report loose comments in function bodies
@@ -27,8 +28,3 @@ linters:
         ruleguard:
           rules: "${base-path}/rules/no-continue.go"
           failOn: all
-  exclusions:
-    rules:
-      - path: ^\.\./
-        linters:
-          - nilaway

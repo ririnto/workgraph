@@ -73,6 +73,7 @@ linters:
         type: module
         settings:
           exclude-test-files: "false"
+          include-pkgs: example.com/local/lint/comments
       rangevalues:
         type: module
         description: Require slices.Values or maps.Values for value-only loops
@@ -141,12 +142,6 @@ linters:
         - "-ST1020"
         - "-ST1021"
         - "-ST1022"
-
-  exclusions:
-    rules:
-      - path: ^\.\./
-        linters:
-          - nilaway
 
 formatters:
   enable:

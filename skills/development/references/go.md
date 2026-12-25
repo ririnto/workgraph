@@ -132,6 +132,7 @@ GOWORK=off go tool shfmt -i 2 -d example/
 ```
 
 In an existing project, merge the selected `linters.enable` entries and settings with the existing config.
+Set NilAway's `include-pkgs` to the consumer's Go module prefixes.
 For `continue` and `continue label`, keep the `gocritic` ruleguard settings and copy `rules/no-continue.go` relative to the configured base path.
 For dead paths alone, use `commentedOutCode`, `commentedOutImport` and `unused` without the ruleguard configuration.
 
