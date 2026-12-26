@@ -51,12 +51,43 @@ func checkRange(pass *analysis.Pass, loop *ast.RangeStmt) {
 	if collection == nil {
 		return
 	}
-	switch collection.Underlying().(type) {
+	underlying := collection.Underlying()
+	if parameter, ok := types.Unalias(collection).(*types.TypeParam); ok {
+		underlying = constrainedCollection(parameter)
+	}
+	switch underlying.(type) {
 	case *types.Slice:
 		pass.Reportf(loop.Key.Pos(), "Use slices.Values when the index is unused")
 	case *types.Map:
 		pass.Reportf(loop.Key.Pos(), "Use maps.Values when the key is unused")
 	}
+}
+
+func constrainedCollection(parameter *types.TypeParam) types.Type {
+	pending := []types.Type{parameter.Constraint()}
+	seen := make(map[types.Type]bool)
+	for len(pending) > 0 {
+		constraint := pending[len(pending)-1].Underlying()
+		pending = pending[:len(pending)-1]
+		if !seen[constraint] {
+			seen[constraint] = true
+			switch constraint := constraint.(type) {
+			case *types.Slice, *types.Map:
+				if types.AssignableTo(parameter, constraint) {
+					return constraint
+				}
+			case *types.Interface:
+				for index := range constraint.NumEmbeddeds() {
+					pending = append(pending, constraint.EmbeddedType(index))
+				}
+			case *types.Union:
+				for index := range constraint.Len() {
+					pending = append(pending, constraint.Term(index).Type())
+				}
+			}
+		}
+	}
+	return nil
 }
 
 func isBlank(expr ast.Expr) bool {

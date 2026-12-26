@@ -65,6 +65,19 @@ func Probe() int {
 	}
 	return 1
 }
+
+func GenericValues[S ~[]E, E any, M ~map[K]V, K comparable, V any, A ~[2]E](items S, lookup M, fixed A) {
+	for item := range slices.Values(items) {
+		println(any(item))
+	}
+	var value any
+	for value = range maps.Values(lookup) {
+		println(value)
+	}
+	for _, item := range fixed {
+		println(any(item))
+	}
+}
 `;
 const exampleTest = path.join(example, "status_test.go");
 const examples = `package status
@@ -152,6 +165,25 @@ func Probe(names Names, scores Scores, list []int, lookup map[int]string) {
 		println(s)
 	}
 }
+
+
+type NameSequence interface {
+	Names | []string
+}
+
+type Entries[K comparable, V any] interface {
+	~map[K]V
+}
+
+func GenericProbe[S NameSequence, M Entries[K, V], K comparable, V any](items S, lookup M) {
+	for _, item := range items {
+		println(item)
+	}
+	var value any
+	for _, value = range lookup {
+		println(value)
+	}
+}
 `;
 writeFileSync(fixture, values);
 run(args, 1);
@@ -162,7 +194,9 @@ assert.partialDeepStrictEqual(JSON.parse(readFileSync(report, "utf-8")), {
     { FromLinter: "rangevalues", Pos: { Line: 7 }, Text: sliceMessage },
     { FromLinter: "rangevalues", Pos: { Line: 10 }, Text: mapMessage },
     { FromLinter: "rangevalues", Pos: { Line: 14 }, Text: sliceMessage },
-    { FromLinter: "rangevalues", Pos: { Line: 18 }, Text: mapMessage }
+    { FromLinter: "rangevalues", Pos: { Line: 18 }, Text: mapMessage },
+    { FromLinter: "rangevalues", Pos: { Line: 33 }, Text: sliceMessage },
+    { FromLinter: "rangevalues", Pos: { Line: 37 }, Text: mapMessage }
   ]
 });
 assertSource(fixture, values);
