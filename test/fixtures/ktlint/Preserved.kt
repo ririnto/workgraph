@@ -7,3 +7,9 @@ fun preserved() {
     val json = """{"hello":"world"}"""
     println(commentText + json)
 }
+
+/** Contract for the JSON example. */
+@Deprecated("Use a project-specific example.")
+fun preservedExpression(): String =
+    // language=JSON
+    """{"hello":"world"}"""
