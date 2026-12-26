@@ -167,6 +167,18 @@ try {
         column: 9,
         message,
         rule: "comments:no-body-comments"
+      },
+      {
+        line: 13,
+        column: 5,
+        message,
+        rule: "comments:no-body-comments"
+      },
+      {
+        line: 18,
+        column: 9,
+        message,
+        rule: "comments:no-body-comments"
       }
     ]
   });

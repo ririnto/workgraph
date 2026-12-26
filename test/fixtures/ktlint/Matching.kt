@@ -8,3 +8,14 @@ fun matching() {
         println(it)
     }
 }
+
+fun expressionBody(): Int =
+    // Return a fixed value.
+    1
+
+val expressionProperty: Int
+    get() =
+        /*
+         * Return a fixed property value.
+         */
+        2

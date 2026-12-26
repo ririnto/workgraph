@@ -45,9 +45,25 @@ internal class NoBodyComments : RuleV2(RuleId("comments:no-body-comments"), Abou
         }
         if (
             generateSequence(node) { it.treeParent }.zipWithNext().any { (child, parent) ->
-                val owner = parent.psi
-                owner is KtFunctionLiteral ||
-                    (owner is KtDeclarationWithBody && owner.bodyExpression?.node == child)
+                when (val owner = parent.psi) {
+                    is KtFunctionLiteral -> {
+                        true
+                    }
+
+                    is KtDeclarationWithBody -> {
+                        val body = owner.bodyExpression?.node
+                        val equals = owner.equalsToken
+                        body == child ||
+                            (
+                                child == node && body != null && equals != null &&
+                                    node.startOffset in equals.textRange.endOffset until body.startOffset
+                            )
+                    }
+
+                    else -> {
+                        false
+                    }
+                }
             }
         ) {
             emit(
