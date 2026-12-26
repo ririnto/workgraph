@@ -13,6 +13,7 @@ interface Syntax {
   Pos?: Position;
   End?: Position;
   OpPos?: Position;
+  N?: Syntax;
   Word?: Syntax;
   Parts?: Syntax[];
   Value?: string;
@@ -107,9 +108,11 @@ for (const file of files.filter(Boolean)) {
     } else if (entry !== null && typeof entry === "object") {
       const node: Syntax = entry;
       for (const redirect of node.Redirs ?? []) {
+        const descriptor = Number(redirect.N?.Value ?? 1);
         if (
           redirect.OpPos &&
-          /^(?:>|&>)/u.test(
+          (descriptor === 1 || descriptor === 2) &&
+          (redirect.N ? /^(?:>|<>)/u : /^(?:>|&>)/u).test(
             source.toString(
               "utf-8",
               redirect.OpPos.Offset,
