@@ -293,6 +293,18 @@ await test("release sync preserves other fields and checks calendar and sequence
   writeFileSync(path.join(root, "README.md"), "# Documentation only\n");
   execFileSync("git", ["add", "README.md"], fixture);
   assertCommand(await checkRelease(), pluginPackageSuccess);
+  const references = path.join(root, "skills/development/references");
+  mkdirSync(references);
+  copyRepositoryFiles(root, [".gitignore"]);
+  writeFileSync(path.join(references, "generated.log"), "Generated output\n");
+  assertCommand(await checkRelease(), pluginPackageSuccess);
+  writeFileSync(path.join(references, "new.md"), "# New bundled reference\n");
+  assertCommand(
+    await checkRelease(),
+    "",
+    "Plugin version validation failed: Plugin source changes require a newer release version than the base.\n"
+  );
+  rmSync(path.join(references, "new.md"));
   writeFileSync(
     path.join(root, "skills/development/SKILL.md"),
     "# Changed skill\n"
