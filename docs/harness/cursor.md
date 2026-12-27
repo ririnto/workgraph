@@ -48,4 +48,4 @@ git -C ~/.cursor/plugins/local/workgraph pull --ff-only
 If the branches have diverged, preserve local changes and resolve the divergence before updating.
 After a successful update, reload the Cursor window.
 For a team marketplace, refresh its repository source in the dashboard and use the installed plugin's update controls.
-See the [verification map](../verification-map.md) for the package checks maintained by this repository.
+See the [check map](../check-map.md) for the package checks maintained by this repository.

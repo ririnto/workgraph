@@ -12,13 +12,13 @@ Use JDK 21 or later for the Kotlin checks.
 
 ## Build and checks
 
-Choose the narrowest [check for the affected behavior](docs/verification-map.md) or run `pnpm check` for the full suite.
+Choose the narrowest [check for the affected behavior](docs/check-map.md) or run `pnpm check` for the full suite.
 Run `pnpm claude:check` separately for Claude plugin validation.
 Keep `check:plugin-version` runnable without development dependencies on macOS.
 
 See [the audit scope](docs/lint-standards.md#dependency-audit) before interpreting the audit result.
 Toolchains may write external caches, and consumer checks write only to temporary sample copies.
-See [CI timing](docs/verification-map.md#ci-timing) for the prepared budget and measurement procedure.
+See [CI timing](docs/check-map.md#ci-timing) for the prepared budget and measurement procedure.
 
 ## Conventions
 

@@ -31,7 +31,7 @@ Select a [skill](../../README.md#skill-invocation) with its plugin-qualified sla
 
 ## Evaluate discovery and outcomes
 
-Choose the [native evaluation case](../verification-map.md#native-evaluation-cases) that exercises the changed decision.
+Choose the [native evaluation case](../check-map.md#native-evaluation-cases) that exercises the changed decision.
 The [evaluation guide](https://code.claude.com/docs/en/plugin-evals) describes grader settings and report files.
 
 ## Updates
