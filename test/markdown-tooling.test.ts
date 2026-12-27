@@ -285,7 +285,7 @@ const cliFixture = (cwd: string) => {
     write: (name: string, source: string) => {
       writeFileSync(file(name), source);
     },
-    verify: async (
+    check: async (
       args: string[],
       finding: string,
       files: number,
@@ -307,7 +307,7 @@ const cliFixture = (cwd: string) => {
 
 await test("copied CLI rules preserve exact diagnostics and bytes", async (t) => {
   const cwd = fixtureDirectory(t, "workgraph-markdown-");
-  const { file, write, verify } = cliFixture(cwd);
+  const { file, write, check } = cliFixture(cwd);
   copyRepositoryFiles(cwd, [".gitignore"]);
   cpSync(path.join(root, "rules"), file("rules"), { recursive: true });
   copyRepositoryFiles(cwd, ["rules/prose-format.ts"], sample);
@@ -335,7 +335,7 @@ await test("copied CLI rules preserve exact diagnostics and bytes", async (t) =>
     (n) =>
       `invalid.md:${n} ${message} [${n === 7 || n === 16 ? clause : sentence}]\n`
   );
-  await verify(
+  await check(
     ["--fix", "valid.md", "suppressed.md", "invalid.md"],
     "valid.md suppressed.md invalid.md",
     3,
@@ -356,7 +356,7 @@ await test("copied CLI rules preserve exact diagnostics and bytes", async (t) =>
     )
     .join("");
   write("fixture.md", boxInput);
-  await verify(["--no-globs", "fixture.md", "--fix"], "fixture.md", 1, errors);
+  await check(["--no-globs", "fixture.md", "--fix"], "fixture.md", 1, errors);
   assert.deepEqual(readFileSync(file("fixture.md")), Buffer.from(boxInput));
 });
 

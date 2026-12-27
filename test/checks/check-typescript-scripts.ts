@@ -5,7 +5,7 @@ const scriptPath = (file: string) =>
   file.endsWith(".cjs") ||
   file.endsWith(".mjs") ||
   (file.endsWith(".js") &&
-    /^(?:scripts|release|test\/(?:consumer|validation)|skills\/[^/]+\/scripts)\//u.test(
+    /^(?:scripts|release|test\/(?:consumer|checks)|skills\/[^/]+\/scripts)\//u.test(
       file
     ));
 
@@ -47,7 +47,7 @@ const files = execFileSync(
 for (const file of new Set(files.split("\0"))) {
   if (scriptPath(file) && !Object.hasOwn(allowlist, file)) {
     process.stderr.write(
-      `${JSON.stringify(file)}: use a TypeScript script or record the reason in test/validation/typescript-script-allowlist.json.\n`
+      `${JSON.stringify(file)}: use a TypeScript script or record the reason in test/checks/typescript-script-allowlist.json.\n`
     );
     process.exitCode = 1;
   }

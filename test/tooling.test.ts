@@ -48,7 +48,7 @@ await test("the script suffix check reports indexed and untracked JavaScript in 
     "release/nested/indexed.js",
     "scripts/indexed.js",
     "skills/example/scripts/indexed.js",
-    "test/validation/nested/indexed.js"
+    "test/checks/nested/indexed.js"
   ];
   const invalid = [
     ...indexed,
@@ -56,18 +56,18 @@ await test("the script suffix check reports indexed and untracked JavaScript in 
     "release/untracked.js",
     "skills/example/scripts/nested/untracked.js",
     "test/consumer/untracked.js",
-    "test/validation/untracked.js"
+    "test/checks/untracked.js"
   ];
   writeFixtureFiles(fixture.cwd, {
-    ".gitignore": "/test/validation/ignored.js\n",
+    ".gitignore": "/test/checks/ignored.js\n",
     ...Object.fromEntries(
       [
         ...invalid,
         "example.js",
         "skills/development/assets/nodejs/src/labels.js",
         "skills/development/assets/example/scripts/tool.js",
-        "test/validation/ignored.js",
-        "test/validation/valid.ts"
+        "test/checks/ignored.js",
+        "test/checks/valid.ts"
       ].map((filename) => [filename, "export {};\n"])
     )
   });
@@ -76,7 +76,7 @@ await test("the script suffix check reports indexed and untracked JavaScript in 
     [
       path.resolve(
         import.meta.dirname,
-        "../test/validation/check-typescript-scripts.ts"
+        "../test/checks/check-typescript-scripts.ts"
       )
     ],
     fixture
@@ -88,7 +88,7 @@ await test("the script suffix check reports indexed and untracked JavaScript in 
       .toSorted()
       .map(
         (filename) =>
-          `${JSON.stringify(filename)}: use a TypeScript script or record the reason in test/validation/typescript-script-allowlist.json.`
+          `${JSON.stringify(filename)}: use a TypeScript script or record the reason in test/checks/typescript-script-allowlist.json.`
       )
   );
 });

@@ -180,7 +180,7 @@ const exportTsdocRule = {
      * @param node - Exposed class declaration node to validate.
      * @returns Nothing.
      */
-    const validateClassMembers = (node: ESTree.Class): void => {
+    const checkClassMembers = (node: ESTree.Class): void => {
       if (!checkedClasses.has(node)) {
         checkedClasses.add(node);
         reportClassMembers(node);
@@ -192,13 +192,13 @@ const exportTsdocRule = {
      * @param node - Exported declaration node from an export wrapper.
      * @returns Nothing.
      */
-    const validateExportedDeclaration = (
+    const checkExportedDeclaration = (
       node: ESTree.Node | null | undefined
     ): void => {
       const kind = node ? declarationKinds[node.type] : undefined;
       if (node && isClassDeclaration(node)) {
         report(node, "class", nodeName(node));
-        validateClassMembers(node);
+        checkClassMembers(node);
       } else if (node && kind !== undefined) {
         report(
           node,
@@ -213,7 +213,7 @@ const exportTsdocRule = {
               declarator.id.type === "Identifier" &&
               declarator.init?.type === "ClassExpression"
             ) {
-              validateClassMembers(declarator.init);
+              checkClassMembers(declarator.init);
             }
           }
         }
@@ -226,7 +226,7 @@ const exportTsdocRule = {
      * @param name - Local identifier to resolve.
      * @returns Nothing.
      */
-    const validateLocalClass = (
+    const checkLocalClass = (
       node: ESTree.Node,
       name: string | undefined
     ): void => {
@@ -247,14 +247,14 @@ const exportTsdocRule = {
             isClassDeclaration(declaration) &&
             declaration.id?.name === name
           ) {
-            validateClassMembers(declaration);
+            checkClassMembers(declaration);
           } else if (declaration?.type === "VariableDeclaration") {
             for (const declarator of declaration.declarations) {
               if (
                 nameOf(declarator.id) === name &&
                 declarator.init?.type === "ClassExpression"
               ) {
-                validateClassMembers(declarator.init);
+                checkClassMembers(declarator.init);
               }
             }
           }
@@ -270,19 +270,19 @@ const exportTsdocRule = {
           },
           ExportDefaultDeclaration(node: ESTree.ExportDefaultDeclaration) {
             if (node.declaration.type in declarationKinds) {
-              validateExportedDeclaration(node.declaration);
+              checkExportedDeclaration(node.declaration);
             } else {
               report(node, "default export", "default");
               if (node.declaration.type === "Identifier") {
-                validateLocalClass(node, node.declaration.name);
+                checkLocalClass(node, node.declaration.name);
               } else if (node.declaration.type === "ClassExpression") {
-                validateClassMembers(node.declaration);
+                checkClassMembers(node.declaration);
               }
             }
           },
           ExportNamedDeclaration(node: ESTree.ExportNamedDeclaration) {
             if (node.declaration) {
-              validateExportedDeclaration(node.declaration);
+              checkExportedDeclaration(node.declaration);
             } else if (node.source || node.specifiers.length > 0) {
               report(
                 node,
@@ -291,7 +291,7 @@ const exportTsdocRule = {
               );
               if (!node.source) {
                 for (const specifier of node.specifiers) {
-                  validateLocalClass(node, nameOf(specifier.local));
+                  checkLocalClass(node, nameOf(specifier.local));
                 }
               }
             }
@@ -299,9 +299,9 @@ const exportTsdocRule = {
           TSExportAssignment(node: ESTree.TSExportAssignment) {
             report(node, "export assignment", "=");
             if (node.expression.type === "Identifier") {
-              validateLocalClass(node, node.expression.name);
+              checkLocalClass(node, node.expression.name);
             } else if (node.expression.type === "ClassExpression") {
-              validateClassMembers(node.expression);
+              checkClassMembers(node.expression);
             }
           }
         }

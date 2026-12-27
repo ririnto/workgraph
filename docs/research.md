@@ -1055,7 +1055,7 @@ The follow-up review checked the Agent Skills specification, its skill-creation 
 | [Agent Skills best practices](https://agentskills.io/skill-creation/best-practices) | Keep skills lean, use progressive disclosure, and bundle repeated work into `scripts/`. | Skill bodies keep required procedures, references hold conditional detail, and repository validation stays outside skill folders. |
 | [Agent Skills using scripts](https://agentskills.io/skill-creation/using-scripts) | Reference bundled scripts by relative path, pin tool versions, and state prerequisites. | Skill-local `scripts/` is reserved for that skill's procedure. |
 | [Markdownlint custom rules](https://github.com/DavidAnson/markdownlint/blob/main/doc/custom-rules.md) | Report `lineNumber`, `detail`, `context`, and optional `fixInfo`. | The [table separator rule](../skills/development/assets/markdown/rules/table-separators.ts) supplies diagnostics and optional fixes. |
-| [pnpm catalog](https://pnpm.io/workspaces#catalog) | Keep dependency versions in the workspace catalog and use `catalog:` in manifests. | `test/validation/check-catalog-versions.ts` rejects inline dependency versions. |
+| [pnpm catalog](https://pnpm.io/workspaces#catalog) | Keep dependency versions in the workspace catalog and use `catalog:` in manifests. | `test/checks/check-catalog-versions.ts` rejects inline dependency versions. |
 | [Claude Code hooks](https://code.claude.com/docs/en/hooks) and [Codex hooks](https://learn.chatgpt.com/docs/hooks.md) | Hosts own event delivery, permissions, and tool mechanics. | Workgraph omits native model, wait, and tool behavior. |
 | Installed native prompts | Claude Code 2.1.340 covers concise communication and peer-message authority, while Codex CLI 0.175.0 covers reversible assumptions, model controls, and collaboration tools. | Workgraph defers host behavior to the active instructions and tool descriptions. |
 
@@ -1065,5 +1065,5 @@ Check scripts read files and Git metadata without writing, and fixes stay in sep
 The [verification map](verification-map.md) records those limits.
 
 The shared `skills/` root remains host-neutral for the multi-host package.
-GitHub metadata checks live in `.github/scripts/` and general repository checks in `test/validation/`.
+GitHub metadata checks live in `.github/scripts/` and general repository checks in `test/checks/`.
 A root `scripts/` directory would mix repository tooling with skill procedures.
