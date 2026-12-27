@@ -18,7 +18,7 @@ const isAllowlist = (value: unknown): value is Record<string, string> =>
  * @param allowed - Paths whose consumers require `.yml`.
  * @returns Diagnostics.
  */
-export const validateYamlExtensions = (
+export const checkYamlExtensions = (
   files: readonly string[],
   allowed: Record<string, string>
 ): string[] => {
@@ -26,7 +26,7 @@ export const validateYamlExtensions = (
   for (const file of files) {
     if (file.endsWith(".yml") && !Object.hasOwn(allowed, file)) {
       errors.push(
-        `${file}: use .yaml for maintained YAML, or record the consumer's required filename in test/validation/yaml-extension-allowlist.json.`
+        `${file}: use .yaml for maintained YAML, or record the consumer's required filename in test/checks/yaml-extension-allowlist.json.`
       );
     }
   }
@@ -59,7 +59,7 @@ if (import.meta.main) {
     ],
     { encoding: "utf-8" }
   );
-  const errors = validateYamlExtensions(
+  const errors = checkYamlExtensions(
     [...new Set(files.split("\0").filter(Boolean))].toSorted(),
     allowlist
   );

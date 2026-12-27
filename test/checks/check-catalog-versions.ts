@@ -22,7 +22,7 @@ const isMapping = (value: unknown): value is Record<string, unknown> =>
  * @param source - Repository-relative manifest path.
  * @returns Diagnostics.
  */
-export const validateCatalogVersions = (
+export const checkCatalogVersions = (
   manifest: unknown,
   source: string
 ): string[] => {
@@ -53,7 +53,7 @@ if (import.meta.main) {
     "package.json",
     ...globSync("skills/*/assets/*/package.json", { cwd: root }).toSorted()
   ].flatMap((source) =>
-    validateCatalogVersions(
+    checkCatalogVersions(
       JSON.parse(readFileSync(path.join(root, source), "utf-8")),
       source
     )

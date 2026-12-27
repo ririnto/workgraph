@@ -27,7 +27,7 @@ const nonEmptyString = (value: unknown): value is string =>
  * @param directoryName - Parent directory name.
  * @param report - Diagnostic sink.
  */
-const validateName = (
+const checkName = (
   value: unknown,
   directoryName: string,
   report: (message: string) => void
@@ -61,7 +61,7 @@ const validateName = (
  * @param metadata - Parsed metadata.
  * @param report - Diagnostic sink.
  */
-const validateFields = (
+const checkFields = (
   metadata: Record<string, unknown>,
   report: (message: string) => void
 ) => {
@@ -99,7 +99,7 @@ const validateFields = (
  * @param metadata - Parsed metadata.
  * @param report - Diagnostic sink.
  */
-const validateInvocation = (
+const checkInvocation = (
   metadata: Record<string, unknown>,
   report: (message: string) => void
 ) => {
@@ -129,7 +129,7 @@ const validateInvocation = (
  * @param source - Diagnostic source label.
  * @returns Frontmatter, field, body, and host compatibility diagnostics.
  */
-export const validateSkillContent = (
+export const checkSkillContent = (
   content: string,
   directoryName: string,
   source = "<skill>"
@@ -158,9 +158,9 @@ export const validateSkillContent = (
   try {
     const metadata = yamlParser(lines.slice(1, closing).join("\n"));
     if (isMapping(metadata)) {
-      validateName(metadata.name, directoryName, report);
-      validateFields(metadata, report);
-      validateInvocation(metadata, report);
+      checkName(metadata.name, directoryName, report);
+      checkFields(metadata, report);
+      checkInvocation(metadata, report);
     } else {
       report("frontmatter must be a YAML mapping.");
     }
@@ -227,7 +227,7 @@ const run = () => {
         throw new Error(`${source}: skill file must be readable.`);
       }
       errors.push(
-        ...validateSkillContent(
+        ...checkSkillContent(
           readFileSync(filename, "utf-8"),
           directoryName,
           source

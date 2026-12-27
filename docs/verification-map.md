@@ -7,17 +7,17 @@ Follow [contributor setup](../AGENTS.md#setup) before running the [package scrip
 
 | Change | Run | What to inspect |
 | --- | --- | --- |
-| Host manifests, catalogs or shipped skills | `pnpm check:plugin-version origin/main` | The [package check](../test/validation/plugin-version.ts) compares versions, rejects startup hooks and root manifest shadowing, and checks that bundled files stay inside the plugin. |
+| Host manifests, catalogs or shipped skills | `pnpm check:plugin-version origin/main` | The [package check](../test/checks/plugin-version.ts) compares versions, rejects startup hooks and root manifest shadowing, and checks that bundled files stay inside the plugin. |
 | Skill metadata and invocation | `pnpm check:skill-metadata` | The [metadata tests](../test/skill-metadata.test.ts) exercise YAML, Unicode and byte limits, path containment and invocation policy. |
 | Markdown links or prose | `pnpm check:markdownlint-cli2` | Check local files and headings, then verify the [copied rules](../skills/development/references/markdown.md#copy-rules-into-an-existing-project) if the loader changes. |
 | GitHub issue forms | `pnpm check:issue-forms` | Compare required fields and identifiers with the [supported form schema](../.github/scripts/issue-forms.ts). |
-| YAML filenames | `pnpm check:yaml` | Keep exceptions for consumers that require `.yml` in the [allowlist](../test/validation/yaml-extension-allowlist.json). |
-| Dependency declarations | `pnpm check:catalog` | The [catalog check](../test/validation/check-catalog-versions.ts) covers the root and bundled manifests. |
+| YAML filenames | `pnpm check:yaml` | Keep exceptions for consumers that require `.yml` in the [allowlist](../test/checks/yaml-extension-allowlist.json). |
+| Dependency declarations | `pnpm check:catalog` | The [catalog check](../test/checks/check-catalog-versions.ts) covers the root and bundled manifests. |
 
-Use `pnpm check:test:core` for the repository fixtures, including [conventions](../test/conventions.test.ts), [package validation](../test/validation.test.ts), [TSDoc and lint diagnostics](../test/tooling.test.ts) and [Markdown parsing and fixes](../test/markdown-tooling.test.ts).
+Use `pnpm check:test:core` for the repository fixtures, including [conventions](../test/conventions.test.ts), [package checks](../test/checks.test.ts), [TSDoc and lint diagnostics](../test/tooling.test.ts) and [Markdown parsing and fixes](../test/markdown-tooling.test.ts).
 Run `pnpm check:test` to include the toolchain tests, Node consumer and ast-grep cases.
 
-The conventions suite checks [Oxlint plugin discovery](../test/validation/lint-config.ts) on all 65,536 directed graphs of four configurations.
+The conventions suite checks [Oxlint plugin discovery](../test/checks/lint-config.ts) on all 65,536 directed graphs of four configurations.
 Every reachable configuration has a path of at most three edges, so the suite uses those paths to predict which direct and override plugins must appear exactly once.
 The CLI fixtures check module resolution separately.
 
@@ -52,7 +52,7 @@ Run `node --test test/markdown-tooling.test.ts` from the repository root.
 ## CI timing
 
 Use the [Check workflow](../.github/workflows/check.yaml) to find the Linux suite responsible for a failed command.
-For the combined validation window, compare the earliest validation-step start with the latest validation-step finish in the same run.
+Measure the combined check window from the start of the first check step to the end of the last check step in the same run.
 Exclude setup, dependency installation and the separate `pnpm claude:check` step.
 Report end-to-end job times separately.
 The first-run goal is 30 seconds per parallel gate.

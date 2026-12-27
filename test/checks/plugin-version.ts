@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import {
   marketplacePaths,
   nativeManifestPaths,
-  validateReleaseVersion
+  checkReleaseVersion
 } from "../../release/plugin-release.ts";
 
 const namePattern = /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/u;
@@ -48,7 +48,7 @@ const isArray = (value: unknown): value is unknown[] => Array.isArray(value);
  * @param cursorVersion - Cursor version.
  * @param copilotVersion - Copilot version.
  */
-export const validatePluginVersions = (
+export const checkPluginVersions = (
   codexVersion: unknown,
   claudeVersion: unknown,
   cursorVersion: unknown,
@@ -61,7 +61,7 @@ export const validatePluginVersions = (
     ["Copilot", copilotVersion]
   ];
   for (const [host, version] of versions) {
-    validateReleaseVersion(version, host);
+    checkReleaseVersion(version, host);
   }
   if (new Set(versions.map(([, version]) => version)).size !== 1) {
     throw new Error("Native plugin versions must match across all hosts.");
@@ -72,7 +72,7 @@ export const validatePluginVersions = (
  * @param marketplaces - Catalog manifests.
  * @param packageManifest - Private package manifest.
  */
-const validateVersionPlacement = (
+const checkVersionPlacement = (
   marketplaces: [string, Record<string, unknown>][],
   packageManifest: Record<string, unknown>
 ) => {
@@ -160,7 +160,7 @@ const readManifest = (
  * @param manifest - Manifest data.
  * @param host - Host name.
  */
-const validateNativeManifest = (
+const checkNativeManifest = (
   manifest: Record<string, unknown>,
   host: string
 ) => {
@@ -212,7 +212,7 @@ const validateNativeManifest = (
  * @param marketplace - Catalog data.
  * @param codex - Native manifest.
  */
-const validateMarketplace = (
+const checkMarketplace = (
   root: string,
   name: string,
   marketplace: Record<string, unknown>,
@@ -272,7 +272,7 @@ const validateMarketplace = (
   }
 };
 
-const validateBundledSkills = (root: string) => {
+const checkBundledSkills = (root: string) => {
   const skillsRoot = bundledPath(
     root,
     "./skills",
@@ -327,14 +327,14 @@ const run = () => {
     ["OpenAI marketplace", readManifest(root, marketplacePaths.openai)],
     ["Cursor marketplace", readManifest(root, marketplacePaths.cursor)]
   ];
-  validatePluginVersions(
+  checkPluginVersions(
     codex.version,
     claude.version,
     cursor.version,
     copilot.version
   );
   for (const [host, manifest] of manifests) {
-    validateNativeManifest(manifest, host);
+    checkNativeManifest(manifest, host);
     if (codex.name !== manifest.name) {
       throw new Error(`Codex and ${host} name metadata must match.`);
     }
@@ -354,10 +354,10 @@ const run = () => {
   if (packageManifest.name !== codex.name) {
     throw new Error("Private package name must match the native plugin.");
   }
-  validateBundledSkills(root);
-  validateVersionPlacement(marketplaces, packageManifest);
+  checkBundledSkills(root);
+  checkVersionPlacement(marketplaces, packageManifest);
   for (const [name, marketplace] of marketplaces) {
-    validateMarketplace(root, name, marketplace, codex);
+    checkMarketplace(root, name, marketplace, codex);
   }
   const [base] = process.argv.slice(2);
   if (base) {
@@ -385,11 +385,11 @@ const run = () => {
           options
         )
       );
-      const previous = validateReleaseVersion(
+      const previous = checkReleaseVersion(
         isObject(manifest) ? manifest.version : undefined,
         "Base"
       );
-      const current = validateReleaseVersion(codex.version, "Codex");
+      const current = checkReleaseVersion(codex.version, "Codex");
       if (
         current.day < previous.day ||
         (current.day === previous.day && current.sequence <= previous.sequence)

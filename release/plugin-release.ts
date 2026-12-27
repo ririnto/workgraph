@@ -18,7 +18,7 @@ const versionPattern =
  * @param version - Proposed release version.
  * @param host - Label for the diagnostic.
  */
-export const validateReleaseVersion = (version: unknown, host: string) => {
+export const checkReleaseVersion = (version: unknown, host: string) => {
   const match =
     typeof version === "string" ? versionPattern.exec(version) : null;
   if (!match?.groups) {

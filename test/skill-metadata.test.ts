@@ -4,7 +4,7 @@ import path from "node:path";
 import { suite, test } from "node:test";
 import type { TestContext } from "node:test";
 
-import { validateSkillContent } from "../test/validation/skill-metadata.ts";
+import { checkSkillContent } from "./checks/skill-metadata.ts";
 import {
   assertCommand,
   copyRepositoryFiles,
@@ -21,7 +21,7 @@ const namedSkill = (name: string) =>
   skill(`name: ${JSON.stringify(name)}\ndescription: Task.`);
 const check = (content: string, diagnostic = "", directory = sample) => {
   assert.deepEqual(
-    validateSkillContent(content, directory),
+    checkSkillContent(content, directory),
     diagnostic ? [`<skill>: ${diagnostic}`] : []
   );
 };
@@ -196,7 +196,7 @@ await test("skill metadata rejects malformed frontmatter and empty bodies", () =
   ];
   for (const [yaml, line] of cases) {
     assert.deepEqual(
-      validateSkillContent(skill(yaml), sample, "fixture/SKILL.md"),
+      checkSkillContent(skill(yaml), sample, "fixture/SKILL.md"),
       [`fixture/SKILL.md:${line}: ${invalidYaml}`]
     );
   }
@@ -214,7 +214,7 @@ const packageSkill = `skills/${sample}`;
 const skillFile = `${packageSkill}/SKILL.md`;
 const policyFile = `${packageSkill}/${policy}`;
 const missing = "skill file must be readable.";
-const entry = "test/validation/skill-metadata.ts";
+const entry = "test/checks/skill-metadata.ts";
 
 const fixture = (t: TestContext) => {
   const root = path.join(
@@ -246,7 +246,7 @@ const fixture = (t: TestContext) => {
 await suite("skill metadata CLI", { concurrency: 2 }, async () => {
   await test("skill metadata CLI reports exact name and policy diagnostics and resolves its own checkout", async (t) => {
     const { root, source, run } = fixture(t);
-    const alias = path.join(root, "validate.ts");
+    const alias = path.join(root, "check.ts");
     symlinkSync(source, alias);
     writeFixtureFiles(root, {
       [policyFile]: policyBody.trimEnd(),

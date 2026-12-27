@@ -59,7 +59,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         if: matrix.suite == 'kotlin' || matrix.suite == 'all'
       - run: pnpm install --frozen-lockfile
-      - name: Run validation
+      - name: Run checks
         env:
           SUITE: ${{ matrix.suite }}
         run: |
@@ -89,7 +89,7 @@ jobs:
       - name: Check Claude plugin package and manifest
         if: matrix.suite == 'core' || matrix.suite == 'all'
         run: pnpm claude:check
-      - name: Measure prepared validation
+      - name: Measure prepared checks
         if: inputs.measure
         run: |
           samples=()

@@ -30,7 +30,7 @@ const nonEmptyString = (value: unknown): value is string =>
  * @param form - Parsed form.
  * @param report - Diagnostic sink.
  */
-const validateTopLevel = (
+const checkTopLevel = (
   form: Record<string, unknown>,
   report: (message: string) => void
 ) => {
@@ -54,7 +54,7 @@ const validateTopLevel = (
  * @param ids - Seen IDs.
  * @param report - Diagnostic sink.
  */
-const validateFieldId = (
+const checkFieldId = (
   id: unknown,
   fieldName: string,
   ids: Set<string>,
@@ -82,7 +82,7 @@ const validateFieldId = (
  * @param labels - Seen labels.
  * @param report - Diagnostic sink.
  */
-const validateFieldLabel = (
+const checkFieldLabel = (
   label: unknown,
   fieldName: string,
   labels: Set<string>,
@@ -105,14 +105,14 @@ const validateFieldLabel = (
  * @param labels - Seen labels.
  * @param report - Diagnostic sink.
  */
-const validateAttributes = (
+const checkAttributes = (
   attributes: unknown,
   fieldName: string,
   labels: Set<string>,
   report: (message: string) => void
 ) => {
   if (isMapping(attributes)) {
-    validateFieldLabel(attributes.label, fieldName, labels, report);
+    checkFieldLabel(attributes.label, fieldName, labels, report);
   } else {
     report(`${fieldName} must have an attributes mapping.`);
   }
@@ -122,7 +122,7 @@ const validateAttributes = (
  * @param body - Form fields.
  * @param report - Diagnostic sink.
  */
-const validateFields = (body: unknown[], report: (message: string) => void) => {
+const checkFields = (body: unknown[], report: (message: string) => void) => {
   const ids = new Set<string>();
   const labels = new Set<string>();
   for (const [index, field] of body.entries()) {
@@ -140,8 +140,8 @@ const validateFields = (body: unknown[], report: (message: string) => void) => {
       if (typeof field.type !== "string" || !fieldTypes.includes(field.type)) {
         report(`${fieldName} type must be one of ${fieldTypes.join(", ")}.`);
       }
-      validateFieldId(field.id, fieldName, ids, report);
-      validateAttributes(field.attributes, fieldName, labels, report);
+      checkFieldId(field.id, fieldName, ids, report);
+      checkAttributes(field.attributes, fieldName, labels, report);
     }
   }
 };
@@ -150,9 +150,9 @@ const validateFields = (body: unknown[], report: (message: string) => void) => {
  * @param body - Candidate fields.
  * @param report - Diagnostic sink.
  */
-const validateBody = (body: unknown, report: (message: string) => void) => {
+const checkBody = (body: unknown, report: (message: string) => void) => {
   if (Array.isArray(body) && body.length > 0) {
-    validateFields(body, report);
+    checkFields(body, report);
   }
 };
 
@@ -160,13 +160,13 @@ const validateBody = (body: unknown, report: (message: string) => void) => {
  * @param form - Parsed form.
  * @param report - Diagnostic sink.
  */
-const validateMappedForm = (
+const checkMappedForm = (
   form: Record<string, unknown>,
   report: (message: string) => void
 ) => {
   const { body } = form;
-  validateTopLevel(form, report);
-  validateBody(body, report);
+  checkTopLevel(form, report);
+  checkBody(body, report);
 };
 
 /**
@@ -175,17 +175,14 @@ const validateMappedForm = (
  * @param source - Diagnostic source label.
  * @returns Schema diagnostics.
  */
-export const validateIssueForm = (
-  form: unknown,
-  source = "<form>"
-): string[] => {
+export const checkIssueForm = (form: unknown, source = "<form>"): string[] => {
   const errors: string[] = [];
   /** @param message - Diagnostic text. */
   const report = (message: string) => {
     errors.push(`${source}: ${message}`);
   };
   if (isMapping(form)) {
-    validateMappedForm(form, report);
+    checkMappedForm(form, report);
   } else {
     report("issue form must be a YAML mapping.");
   }
@@ -203,7 +200,7 @@ const parseIssueFormContent = (
 ): { errors: string[]; form: unknown; source: string } => {
   try {
     const form = yamlParser(content);
-    return { errors: validateIssueForm(form, source), form, source };
+    return { errors: checkIssueForm(form, source), form, source };
   } catch (error) {
     const mark = isMapping(error) && isMapping(error.mark) ? error.mark : null;
     const line =
@@ -226,7 +223,7 @@ const parseIssueFormContent = (
  * @param forms - Labeled YAML sources.
  * @returns Parse, schema, and duplicate-name diagnostics.
  */
-const validateIssueForms = (
+const checkIssueForms = (
   forms: { content: string; source: string }[]
 ): string[] => {
   const parsedForms = forms.map(({ content, source }) =>
@@ -262,7 +259,7 @@ if (import.meta.main) {
   const errors =
     files.length === 0
       ? [".github/ISSUE_TEMPLATE: no .yaml or .yml issue forms were found."]
-      : validateIssueForms(
+      : checkIssueForms(
           files.map((file) => ({
             content: readFileSync(file, "utf-8"),
             source: path.relative(root, file)

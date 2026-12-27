@@ -110,7 +110,7 @@ await suite("toolchain policies", { concurrency: 2 }, async () => {
       [filename]: `${control.join("\n")}\n`,
       "test/fixtures/excluded.sh": "#!/bin/sh\necho fixture > /dev/null\n"
     });
-    const args = [path.join(root, "validation/check-shell-policy.ts")];
+    const args = [path.join(root, "checks/check-shell-policy.ts")];
     execFileSync("go", ["tool", "shfmt", "--version"], {
       cwd: path.dirname(root),
       env: { ...process.env, GOWORK: "off" }
@@ -144,7 +144,7 @@ await suite("toolchain policies", { concurrency: 2 }, async () => {
       "test/fixtures/excluded/go.mod":
         "module example.invalid/excluded\n\ngo 1.24\n"
     });
-    const args = [path.join(root, "validation/check-go-workspace.ts")];
+    const args = [path.join(root, "checks/check-go-workspace.ts")];
     writeFileSync(
       path.join(fixture.cwd, "go"),
       "#!/bin/sh\necho 'go invoked' >> go-invocations\nexit 99\n",

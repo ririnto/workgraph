@@ -12,6 +12,7 @@ import { suite, test } from "node:test";
 import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { checkPluginVersions } from "./checks/plugin-version.ts";
 import {
   assertCommand,
   copyRepositoryFiles,
@@ -19,7 +20,6 @@ import {
   fixtureDirectory,
   runNode
 } from "./fixtures/cli.ts";
-import { validatePluginVersions } from "./validation/plugin-version.ts";
 
 const issueFields = {
   Problem: "Describe the defect and its effect.",
@@ -37,8 +37,8 @@ const validIssueForm = `name: Bug report\ndescription: Report a reproducible def
   )
   .join("")}`;
 
-const copyValidation = (t: TestContext, script: string) => {
-  const root = fixtureDirectory(t, "workgraph-validation-");
+const copyCheck = (t: TestContext, script: string) => {
+  const root = fixtureDirectory(t, "workgraph-check-");
   copyRepositoryFiles(root, [script]);
   symlinkSync(
     fileURLToPath(new URL("../node_modules", import.meta.url)),
@@ -49,13 +49,13 @@ const copyValidation = (t: TestContext, script: string) => {
 
 const workflowInputScript = ".github/scripts/check-workflow-inputs.ts";
 const issueFormScript = ".github/scripts/issue-forms.ts";
-const pluginVersionScript = "test/validation/plugin-version.ts";
+const pluginVersionScript = "test/checks/plugin-version.ts";
 
-const runValidation = async (root: string, script: string) =>
+const runCheck = async (root: string, script: string) =>
   await runNode([path.join(root, script)]);
 
 await test("workflow input defaults require registered remote actions and reject repeated literals", async (t) => {
-  const root = copyValidation(t, workflowInputScript);
+  const root = copyCheck(t, workflowInputScript);
   const workflow = ".github/workflows/check.yaml";
   mkdirSync(path.dirname(path.join(root, workflow)), { recursive: true });
   copyRepositoryFiles(root, [".github/action-inputs.json"]);
@@ -115,7 +115,7 @@ await test("workflow input defaults require registered remote actions and reject
       `name: Check inputs\non: push\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n${steps.join("")}`
     );
     assertCommand(
-      await runValidation(root, workflowInputScript),
+      await runCheck(root, workflowInputScript),
       "",
       failures
         .flatMap(([action, , inputs], index) =>
@@ -134,7 +134,7 @@ await test("workflow input defaults require registered remote actions and reject
     "name: Missing action snapshot\non: push\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: pnpm/setup@v2\n"
   );
   assertCommand(
-    await runValidation(root, workflowInputScript),
+    await runCheck(root, workflowInputScript),
     "",
     `${workflow}: job check, step 1 [R35] Record the action inputs for pnpm/setup@v2.\n`
   );
@@ -148,7 +148,7 @@ const markdown = (name: string, attributes: string, guidance = false) =>
   `${validIssueForm.replace("Bug report", name)}  - type: markdown\n${guidance ? "    id: guidance\n" : ""}    attributes:\n${attributes}`;
 
 await test("issue form CLI discovers YAML forms and reports exact schema and duplicate-name diagnostics", async (t) => {
-  const root = copyValidation(t, issueFormScript);
+  const root = copyCheck(t, issueFormScript);
   const directory = path.join(root, issueTemplates);
   mkdirSync(directory, { recursive: true });
   writeFileSync(path.join(directory, "a.yaml"), validIssueForm);
@@ -157,7 +157,7 @@ await test("issue form CLI discovers YAML forms and reports exact schema and dup
     markdown("Valid markdown", "      value: '## Before you begin'\n")
   );
   assertCommand(
-    await runValidation(root, issueFormScript),
+    await runCheck(root, issueFormScript),
     "Validated 2 GitHub issue forms.\n"
   );
   const fieldType =
@@ -242,7 +242,7 @@ await test("issue form CLI discovers YAML forms and reports exact schema and dup
     writeFileSync(path.join(directory, filename), content);
   }
   assertCommand(
-    await runValidation(root, issueFormScript),
+    await runCheck(root, issueFormScript),
     "",
     [
       ...invalid.flatMap(([filename, , diagnostics]) =>
@@ -257,7 +257,7 @@ await test("issue form CLI discovers YAML forms and reports exact schema and dup
 
 const copyPluginPackage = (
   t: TestContext,
-  root = fixtureDirectory(t, "workgraph-validation-")
+  root = fixtureDirectory(t, "workgraph-check-")
 ): string => {
   copyRepositoryFiles(root, [
     ".codex-plugin/plugin.json",
@@ -349,8 +349,8 @@ await test("release sync preserves other fields and checks calendar and sequence
   assertCommand(await checkRelease(), pluginPackageSuccess);
 });
 
-const validateAcrossHosts = (version: unknown, claude = version) => {
-  validatePluginVersions(version, claude, version, version);
+const checkAcrossHosts = (version: unknown, claude = version) => {
+  checkPluginVersions(version, claude, version, version);
 };
 
 await test("release versions require real dates and positive sequences without leading zeros", () => {
@@ -363,7 +363,7 @@ await test("release versions require real dates and positive sequences without l
     "2027.1.1-1"
   ]) {
     assert.doesNotThrow(() => {
-      validateAcrossHosts(version);
+      checkAcrossHosts(version);
     });
   }
   for (const { versions, message } of [
@@ -405,7 +405,7 @@ await test("release versions require real dates and positive sequences without l
     for (const version of versions) {
       assert.throws(
         () => {
-          validateAcrossHosts(version);
+          checkAcrossHosts(version);
         },
         { message }
       );
@@ -414,13 +414,13 @@ await test("release versions require real dates and positive sequences without l
   const valid = "2026.10.30-6";
   assert.throws(
     () => {
-      validateAcrossHosts(valid, "2026.10.30-7");
+      checkAcrossHosts(valid, "2026.10.30-7");
     },
     { message: "Native plugin versions must match across all hosts." }
   );
   assert.throws(
     () => {
-      validateAcrossHosts(valid, "2026.1030-5");
+      checkAcrossHosts(valid, "2026.1030-5");
     },
     {
       message:
@@ -584,7 +584,7 @@ await suite(
               writeFileSync(target, JSON.stringify({ ...manifest, ...fields }));
             }
             assertCommand(
-              await runValidation(root, pluginVersionScript),
+              await runCheck(root, pluginVersionScript),
               diagnostic ? "" : pluginPackageSuccess,
               diagnostic
                 ? `Plugin version validation failed: ${diagnostic}\n`
@@ -614,7 +614,7 @@ await test(
           mkdirSync(path.dirname(file), { recursive: true });
           writeFileSync(file, "{}");
           assertCommand(
-            await runValidation(root, pluginVersionScript),
+            await runCheck(root, pluginVersionScript),
             "",
             `Plugin version validation failed: Remove ${filename}. Workgraph ships native skills only.\n`
           );
@@ -628,7 +628,7 @@ await test("plugin command rejects a missing skill directory", async (t) => {
   const root = copyPluginPackage(t);
   rmSync(path.join(root, "skills/development"), { recursive: true });
   assertCommand(
-    await runValidation(root, pluginVersionScript),
+    await runCheck(root, pluginVersionScript),
     "",
     "Plugin version validation failed: Missing bundled skill: development.\n"
   );
@@ -643,14 +643,14 @@ await test("plugin command rejects an escaping skill symlink", async (t) => {
   rmSync(path.join(root, reference));
   symlinkSync(target, path.join(root, reference));
   assertCommand(
-    await runValidation(root, pluginVersionScript),
+    await runCheck(root, pluginVersionScript),
     "",
     `Plugin version validation failed: ${reference} must resolve inside the plugin root.\n`
   );
 });
 
 await test(
-  "validation entrypoints execute from unrelated directories through real and symlinked paths",
+  "check entrypoints execute from unrelated directories through real and symlinked paths",
   { concurrency: 2 },
   async (t) => {
     const root = fixtureDirectory(t, "workgraph-entrypoints-");

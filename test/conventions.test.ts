@@ -5,51 +5,48 @@ import path from "node:path";
 import { suite, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { checkCatalogVersions } from "./checks/check-catalog-versions.ts";
+import { checkYamlExtensions } from "./checks/check-yaml-extensions.ts";
+import { oxlintPlugins } from "./checks/lint-config.ts";
 import {
   assertCommand,
   fixtureDirectory,
   runNode,
   writeFixtureFiles
 } from "./fixtures/cli.ts";
-import { validateCatalogVersions } from "./validation/check-catalog-versions.ts";
-import { validateYamlExtensions } from "./validation/check-yaml-extensions.ts";
-import { oxlintPlugins } from "./validation/lint-config.ts";
 
 await test("maintained YAML uses .yaml except allowlisted .yml consumers", () => {
-  assert.deepEqual(validateYamlExtensions(["config.yaml"], {}), []);
+  assert.deepEqual(checkYamlExtensions(["config.yaml"], {}), []);
   assert.deepEqual(
-    validateYamlExtensions([".github/ISSUE_TEMPLATE/bug_report.yml"], {
+    checkYamlExtensions([".github/ISSUE_TEMPLATE/bug_report.yml"], {
       ".github/ISSUE_TEMPLATE/bug_report.yml":
         "GitHub issue forms require the .yml filename."
     }),
     []
   );
-  assert.deepEqual(validateYamlExtensions(["config.yml"], {}), [
-    "config.yml: use .yaml for maintained YAML, or record the consumer's required filename in test/validation/yaml-extension-allowlist.json."
+  assert.deepEqual(checkYamlExtensions(["config.yml"], {}), [
+    "config.yml: use .yaml for maintained YAML, or record the consumer's required filename in test/checks/yaml-extension-allowlist.json."
   ]);
 });
 
 await test("dependency entries stay in the pnpm catalog", () => {
   const source = "skills/development/assets/nodejs/package.json";
   assert.deepEqual(
-    validateCatalogVersions({ devDependencies: { pnpm: "catalog:" } }, source),
+    checkCatalogVersions({ devDependencies: { pnpm: "catalog:" } }, source),
     []
   );
+  assert.deepEqual(checkCatalogVersions({ devDependencies: {} }, source), []);
+  assert.deepEqual(checkCatalogVersions({}, source), []);
   assert.deepEqual(
-    validateCatalogVersions({ devDependencies: {} }, source),
-    []
-  );
-  assert.deepEqual(validateCatalogVersions({}, source), []);
-  assert.deepEqual(
-    validateCatalogVersions({ devDependencies: { pnpm: "^12.0.0" } }, source),
+    checkCatalogVersions({ devDependencies: { pnpm: "^12.0.0" } }, source),
     [
       `${source} devDependencies.pnpm must use "catalog:" so versions stay in pnpm-workspace.yaml.`
     ]
   );
-  assert.deepEqual(validateCatalogVersions({ dependencies: [] }, source), [
+  assert.deepEqual(checkCatalogVersions({ dependencies: [] }, source), [
     `${source} dependencies must contain an object.`
   ]);
-  assert.deepEqual(validateCatalogVersions(null, source), [
+  assert.deepEqual(checkCatalogVersions(null, source), [
     `${source} must contain an object.`
   ]);
 });
@@ -73,9 +70,9 @@ await test("convention CLIs accept the checkout without changing it", async () =
   const before = status();
   await Promise.all(
     [
-      "test/validation/check-yaml-extensions.ts",
-      "test/validation/check-catalog-versions.ts",
-      "test/validation/check-lint-rule-ownership.ts"
+      "test/checks/check-yaml-extensions.ts",
+      "test/checks/check-catalog-versions.ts",
+      "test/checks/check-lint-rule-ownership.ts"
     ].map(async (script) => {
       const result = await runNode([script], { cwd: root });
       assert.equal(result.status, 0, result.stderr);
@@ -86,7 +83,7 @@ await test("convention CLIs accept the checkout without changing it", async () =
 
 await suite("lint rule ownership", { concurrency: 2 }, async () => {
   const script = fileURLToPath(
-    new URL("validation/check-lint-rule-ownership.ts", import.meta.url)
+    new URL("checks/check-lint-rule-ownership.ts", import.meta.url)
   );
   await test("every four-config graph exposes direct and override plugins once per reachable config", () => {
     const vertices = [0, 1, 2, 3];

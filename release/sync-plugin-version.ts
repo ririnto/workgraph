@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import {
   marketplacePaths,
   nativeManifestPaths,
-  validateReleaseVersion
+  checkReleaseVersion
 } from "./plugin-release.ts";
 
 /**
@@ -20,7 +20,7 @@ try {
   if (process.argv.length !== 3) {
     throw new Error("Expected one plugin version: yyyy.M.d-seq.");
   }
-  validateReleaseVersion(version, "Workgraph");
+  checkReleaseVersion(version, "Workgraph");
   const root = realpathSync(fileURLToPath(new URL("../", import.meta.url)));
   const manifests = new Set<string>(Object.values(nativeManifestPaths));
   const updates = [...manifests, ...Object.values(marketplacePaths)].map(
