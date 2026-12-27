@@ -5,7 +5,7 @@ const scriptPath = (file: string) =>
   file.endsWith(".cjs") ||
   file.endsWith(".mjs") ||
   (file.endsWith(".js") &&
-    /^(?:scripts|release|test\/(?:consumer|checks)|skills\/[^/]+\/scripts)\//u.test(
+    /^(?:\.github\/scripts|scripts|release|test\/(?:consumer|checks)|skills\/[^/]+\/scripts)\//u.test(
       file
     ));
 
