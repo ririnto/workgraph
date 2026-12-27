@@ -362,18 +362,26 @@ const run = () => {
   const [base] = process.argv.slice(2);
   if (base) {
     const options = { cwd: root, encoding: "utf-8" } as const;
+    const releasePaths = [
+      "skills",
+      ...Object.values(nativeManifestPaths),
+      ...Object.values(marketplacePaths)
+    ];
     if (
       execFileSync(
         "git",
+        ["diff", "--name-only", "--no-renames", base, "--", ...releasePaths],
+        options
+      ) ||
+      execFileSync(
+        "git",
         [
-          "diff",
-          "--name-only",
-          "--no-renames",
-          base,
+          "ls-files",
+          "--others",
+          "--exclude-standard",
+          "-z",
           "--",
-          "skills",
-          ...Object.values(nativeManifestPaths),
-          ...Object.values(marketplacePaths)
+          ...releasePaths
         ],
         options
       )
