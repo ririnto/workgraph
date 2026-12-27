@@ -34,4 +34,4 @@ Codex and ChatGPT share the OpenAI marketplace entry.
 Each catalog selects the repository root and each native loader uses the same `skills/` tree.
 A root `plugin.json` could [shadow native descriptors](research.md#codex-native-hook-discovery-and-trust).
 The [release procedure](../README.md#version-updates) keeps versions aligned.
-The [verification map](verification-map.md) distinguishes package contents, installed discovery, explicit invocation and observed behavior.
+The [check map](check-map.md) distinguishes package contents, installed discovery, explicit invocation and observed behavior.

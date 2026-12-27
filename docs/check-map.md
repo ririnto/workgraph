@@ -1,4 +1,4 @@
-# Verification map
+# Check map
 
 Choose the check for the behavior you changed.
 Follow [contributor setup](../AGENTS.md#setup) before running the [package scripts](../package.json).

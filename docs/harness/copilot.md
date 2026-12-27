@@ -52,4 +52,4 @@ copilot plugin list
 ```
 
 Start a new session and confirm the installed version.
-See the [verification map](../verification-map.md) for the package checks maintained by this repository.
+See the [check map](../check-map.md) for the package checks maintained by this repository.

@@ -92,7 +92,7 @@ The [Copilot CLI reference](https://docs.github.com/en/copilot/reference/copilot
 VS Code, as of 2026-10-31 on its main branch, [checks OpenPlugin before Claude](https://github.com/microsoft/vscode/blob/main/src/vs/platform/agentPlugins/common/pluginParsers.ts) and [includes default hook paths before explicit paths](https://github.com/microsoft/vscode/blob/main/src/vs/platform/agentPlugins/common/pluginParsers.ts).
 Its [hook reader](https://github.com/microsoft/vscode/blob/main/src/vs/platform/agentPlugins/common/pluginParsers.ts) accepts the first readable JSON configuration.
 The current package omits both explicit and default hook configurations across all four hosts.
-The [package gate](verification-map.md) checks these boundaries independently of installation.
+The [package gate](check-map.md) checks these boundaries independently of installation.
 Actual installed activation and model adherence still require target-host evidence.
 
 ## Dated plugin comparisons
@@ -608,7 +608,7 @@ At 26:43–30:38, Dune slides show execution boundaries, state ownership, discov
 At 32:35–35:16, external reports and alerts trigger work using existing bot and cloud-agent tooling.
 
 These examples motivate Development's verification and correction procedure.
-Workgraph reuses existing commands and adds a focused [maintainer verification map](verification-map.md).
+Workgraph reuses existing commands and adds a focused [maintainer check map](check-map.md).
 Consumer feature maps remain optional, local to the relevant project, and updated with affected behavior.
 The host already owns connectors, event delivery, and task execution.
 We retain those boundaries instead of adding a scheduler or copying Dune's framework.
@@ -1062,7 +1062,7 @@ The follow-up review checked the Agent Skills specification, its skill-creation 
 Read-only validation follows the repository's existing `check:*` pattern.
 Check scripts read files and Git metadata without writing, and fixes stay in separate `fix:*` scripts.
 `pnpm check` still writes Go and Kotlin build caches and contacts the registry for the production audit.
-The [verification map](verification-map.md) records those limits.
+The [check map](check-map.md) records those limits.
 
 The shared `skills/` root remains host-neutral for the multi-host package.
 GitHub metadata checks live in `.github/scripts/` and general repository checks in `test/checks/`.
