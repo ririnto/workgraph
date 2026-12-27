@@ -146,7 +146,7 @@ export const checkSkillContent = (
   }
   const lines = content.replace(/^\uFEFF/u, "").split("\n");
   const closing = lines.findIndex(
-    (line, index) => index > 0 && line.trim() === "---"
+    (line, index) => index > 0 && line.trimEnd() === "---"
   );
   if (lines[0].trim() !== "---" || closing < 1) {
     report("skill must start with closed YAML frontmatter.");

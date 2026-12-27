@@ -278,6 +278,26 @@ await suite("skill metadata CLI", { concurrency: 2 }, async () => {
     ]);
   });
 
+  await test("skill metadata CLI keeps indented separators inside YAML block scalars", async (t) => {
+    const { root, run } = fixture(t);
+    const yaml = `name: ${sample}
+description: |-
+  Sample task.
+  ---
+  More details.`;
+    writeFixtureFiles(root, {
+      [policyFile]: policyBody,
+      [skillFile]: skill(yaml)
+    });
+    await run([]);
+    writeFixtureFiles(root, {
+      [skillFile]: skill(`${yaml}\ncompatibility: false`)
+    });
+    await run([`${skillFile}: compatibility must be a non-empty string.`]);
+    writeFixtureFiles(root, { [skillFile]: `---\n${yaml}\n` });
+    await run([`${skillFile}: skill must start with closed YAML frontmatter.`]);
+  });
+
   await test("skill metadata command validates internal links by their alias", async (t) => {
     const { root, run } = fixture(t);
     const bundled = "bundled/reference";
