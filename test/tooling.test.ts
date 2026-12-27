@@ -45,6 +45,7 @@ await test("pre-commit rejects staged whitespace but ignores unstaged edits", (t
 await test("the script suffix check reports indexed and untracked JavaScript in scripts", async (t) => {
   const fixture = createGitFixture(t, "workgraph-script-suffix-");
   const indexed = [
+    ".github/scripts/nested/indexed.js",
     "release/nested/indexed.js",
     "scripts/indexed.js",
     "skills/example/scripts/indexed.js",
@@ -52,6 +53,7 @@ await test("the script suffix check reports indexed and untracked JavaScript in 
   ];
   const invalid = [
     ...indexed,
+    ".github/scripts/untracked.js",
     "legacy.mjs",
     "release/untracked.js",
     "skills/example/scripts/nested/untracked.js",
@@ -63,6 +65,8 @@ await test("the script suffix check reports indexed and untracked JavaScript in 
     ...Object.fromEntries(
       [
         ...invalid,
+        ".github/actions/example/index.js",
+        ".github/scripts/valid.ts",
         "example.js",
         "skills/development/assets/nodejs/src/labels.js",
         "skills/development/assets/example/scripts/tool.js",
