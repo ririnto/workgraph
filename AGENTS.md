@@ -18,7 +18,6 @@ Keep `check:plugin-version` runnable without development dependencies on macOS.
 
 See [the audit scope](docs/lint-standards.md#dependency-audit) before interpreting the audit result.
 Toolchains may write external caches, and consumer checks write only to temporary sample copies.
-See [CI timing](docs/check-map.md#ci-timing) for the prepared budget and measurement procedure.
 
 ## Conventions
 
@@ -26,7 +25,7 @@ Keep one rule in one owner.
 Keep each skill usable on its own and link conditional procedures where the caller needs them.
 Do not restate behavior that the active host's instructions or tool descriptions already cover.
 Name independent checks `check:*` and keep the checkout unchanged.
-Keep separate commands outside that match and assign each new check to one Linux suite in the [Check workflow](.github/workflows/check.yaml).
+Keep separate commands outside that match.
 Keep fixes in `fix:*` scripts outside the check path.
 Keep allowlists beside the checks that use them and record the reason for each entry.
 Keep each skill folder compliant with the Agent Skills specification, with `SKILL.md`, `references/`, `scripts/`, and `assets/` as needed.

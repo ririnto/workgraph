@@ -49,19 +49,6 @@ Run `node --test test/markdown-tooling.test.ts` from the repository root.
 | Box drawing | The diagnostic identifies the first UTF-16 position on each affected line without offering a fix. |
 | Copied project | The installed sample checks prose, tree markers, hidden notes and unused definitions without the repository configuration. |
 
-## CI timing
-
-Use the [Check workflow](../.github/workflows/check.yaml) to find the Linux suite responsible for a failed command.
-Measure the combined check window from the start of the first check step to the end of the last check step in the same run.
-Exclude setup, dependency installation and the separate `pnpm claude:check` step.
-Report end-to-end job times separately.
-The first-run goal is 30 seconds per parallel gate.
-
-Use the workflow's `measure` input to assess the prepared budget on one Linux runner.
-Compare the median and slowest full run with the limits in the workflow after the initial warmup.
-Record the runner image, cache state, sample range and failures before claiming an improvement.
-The [Kotlin runner](../test/consumer/kotlin.ts) can reuse a Gradle daemon even though each run uses a fresh sample.
-
 ## Native evaluation cases
 
 Run the following case in a trusted checkout.
