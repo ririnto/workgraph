@@ -1,32 +1,43 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync, symlinkSync } from "node:fs";
+import { readFileSync, renameSync, symlinkSync } from "node:fs";
 import path from "node:path";
 import { suite, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { checkCatalogVersions } from "./checks/check-catalog-versions.ts";
-import { checkYamlExtensions } from "./checks/check-yaml-extensions.ts";
 import { oxlintPlugins } from "./checks/lint-config.ts";
 import {
   assertCommand,
+  createGitFixture,
   fixtureDirectory,
   runNode,
   writeFixtureFiles
 } from "./fixtures/cli.ts";
 
-await test("maintained YAML uses .yaml except allowlisted .yml consumers", () => {
-  assert.deepEqual(checkYamlExtensions(["config.yaml"], {}), []);
-  assert.deepEqual(
-    checkYamlExtensions([".github/ISSUE_TEMPLATE/bug_report.yml"], {
-      ".github/ISSUE_TEMPLATE/bug_report.yml":
-        "GitHub issue forms require the .yml filename."
-    }),
-    []
+await test("YAML extension check follows working-tree renames and ignores only allowed paths", async (t) => {
+  const fixture = createGitFixture(t, "workgraph-yaml-");
+  const script = fileURLToPath(
+    new URL("checks/check-yaml-extensions.ts", import.meta.url)
   );
-  assert.deepEqual(checkYamlExtensions(["config.yml"], {}), [
-    "config.yml: use .yaml for maintained YAML, or record the consumer's required filename in test/checks/yaml-extension-allowlist.json."
-  ]);
+  writeFixtureFiles(fixture.cwd, {
+    ".gitignore": "ignored.yml\n",
+    ".github/ISSUE_TEMPLATE/bug_report.yml": "name: Bug report\n",
+    "config.yml": "enabled: true\n",
+    "ignored.yml": "enabled: true\n"
+  });
+  execFileSync("git", ["add", "."], fixture);
+  const rejected = await runNode([script], fixture);
+  assert.equal(rejected.status, 1, rejected.stderr);
+  renameSync(
+    path.join(fixture.cwd, "config.yml"),
+    path.join(fixture.cwd, "config.yaml")
+  );
+  const renamed = await runNode([script], fixture);
+  assert.equal(renamed.status, 0, renamed.stderr);
+  writeFixtureFiles(fixture.cwd, { "new.yml": "enabled: true\n" });
+  const untracked = await runNode([script], fixture);
+  assert.equal(untracked.status, 1, untracked.stderr);
 });
 
 await test("dependency entries stay in the pnpm catalog", () => {
