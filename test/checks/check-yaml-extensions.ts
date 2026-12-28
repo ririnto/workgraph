@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { lstatSync, readFileSync } from "node:fs";
 
 const isAllowlist = (value: unknown): value is Record<string, string> =>
   typeof value === "object" &&
@@ -60,7 +60,11 @@ if (import.meta.main) {
     { encoding: "utf-8" }
   );
   const errors = checkYamlExtensions(
-    [...new Set(files.split("\0").filter(Boolean))].toSorted(),
+    [...new Set(files.split("\0").filter(Boolean))]
+      .filter(
+        (file) => lstatSync(file, { throwIfNoEntry: false }) !== undefined
+      )
+      .toSorted(),
     allowlist
   );
   if (errors.length > 0) {
