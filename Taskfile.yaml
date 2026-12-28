@@ -18,7 +18,13 @@ tasks:
 
   shfmt:
     internal: true
-    set: [pipefail]
+    env:
+      GOWORK: "off"
+    vars:
+      TRACKED_FILES:
+        sh: git ls-files -z -- .husky/pre-commit "*.sh"
+      FILES:
+        ref: 'splitList "\x00" .TRACKED_FILES | compact'
     cmds:
-      - >-
-        git ls-files -z -- .husky/pre-commit "*.sh" | xargs -0 env GOWORK=off go tool shfmt -i 2 {{.MODE}} --
+      - for: { var: FILES }
+        cmd: go tool shfmt -i 2 {{.MODE}} -- {{.ITEM | shellQuote}}
