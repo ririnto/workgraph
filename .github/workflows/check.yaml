@@ -81,11 +81,12 @@ jobs:
           elapsed=$(($(date +%s%3N) - started))
           printf 'Initial `pnpm %s`: **%s ms**, exit **%s**.\n\n' "$*" "$elapsed" "$status" | tee -a "$GITHUB_STEP_SUMMARY"
           exit "$status"
-      - name: Check pull request changes against the base
+      - name: Check pull request diff against the base
         if: github.event_name == 'pull_request' && matrix.suite == 'core'
-        run: |
-          git diff --check HEAD^1 HEAD
-          pnpm check:plugin-version HEAD^1
+        run: git diff --check HEAD^1 HEAD
+      - name: Check pull request plugin version against the base
+        if: github.event_name == 'pull_request' && matrix.suite == 'core'
+        run: pnpm check:plugin-version HEAD^1
       - name: Check Claude plugin package and manifest
         if: matrix.suite == 'core' || matrix.suite == 'all'
         run: pnpm claude:check
