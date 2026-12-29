@@ -32,8 +32,5 @@
     "**/*.generated.*",
     "**/*.auto.*"
   ],
-  "files": [
-    ".github/scripts/check-workflow-inputs.ts",
-    ".github/scripts/issue-forms.ts"
-  ]
+  "files": [".github/scripts/issue-forms.ts"]
 }
