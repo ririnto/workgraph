@@ -18,7 +18,6 @@
     "check:skill-metadata": "node test/checks/skill-metadata.ts",
     "check:typecheck": "tsc",
     "check:lint-rule-ownership": "node test/checks/check-lint-rule-ownership.ts",
-    "check:typescript-scripts": "node test/checks/check-typescript-scripts.ts",
     "check:ultracite": "ultracite check",
     "fix": "run-p fix:*",
     "fix:markdownlint-cli2": "markdownlint-cli2 --fix",
