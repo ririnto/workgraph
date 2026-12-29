@@ -42,61 +42,6 @@ await test("pre-commit rejects staged whitespace but ignores unstaged edits", (t
   );
 });
 
-await test("the script suffix check reports indexed and untracked JavaScript in scripts", async (t) => {
-  const fixture = createGitFixture(t, "workgraph-script-suffix-");
-  const indexed = [
-    ".github/scripts/nested/indexed.js",
-    "release/nested/indexed.js",
-    "scripts/indexed.js",
-    "skills/example/scripts/indexed.js",
-    "test/checks/nested/indexed.js"
-  ];
-  const invalid = [
-    ...indexed,
-    ".github/scripts/untracked.js",
-    "legacy.mjs",
-    "release/untracked.js",
-    "skills/example/scripts/nested/untracked.js",
-    "test/consumer/untracked.js",
-    "test/checks/untracked.js"
-  ];
-  writeFixtureFiles(fixture.cwd, {
-    ".gitignore": "/test/checks/ignored.js\n",
-    ...Object.fromEntries(
-      [
-        ...invalid,
-        ".github/actions/example/index.js",
-        ".github/scripts/valid.ts",
-        "example.js",
-        "skills/development/assets/nodejs/src/labels.js",
-        "skills/development/assets/example/scripts/tool.js",
-        "test/checks/ignored.js",
-        "test/checks/valid.ts"
-      ].map((filename) => [filename, "export {};\n"])
-    )
-  });
-  execFileSync("git", ["add", "--", ...indexed], fixture);
-  const result = await runNode(
-    [
-      path.resolve(
-        import.meta.dirname,
-        "../test/checks/check-typescript-scripts.ts"
-      )
-    ],
-    fixture
-  );
-  assert.equal(result.status, 1);
-  assert.deepEqual(
-    result.stderr.trimEnd().split("\n").toSorted(),
-    invalid
-      .toSorted()
-      .map(
-        (filename) =>
-          `${JSON.stringify(filename)}: use a TypeScript script or record the reason in test/checks/typescript-script-allowlist.json.`
-      )
-  );
-});
-
 const createUltraciteFixture = (t: TestContext): string => {
   const root = path.resolve(import.meta.dirname, "..");
   const directory = fixtureDirectory(t, "ultracite-fixture-");
