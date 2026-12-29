@@ -101,7 +101,6 @@ const createUltraciteFixture = (t: TestContext): string => {
   const root = path.resolve(import.meta.dirname, "..");
   const directory = fixtureDirectory(t, "ultracite-fixture-");
   copyRepositoryFiles(directory, [
-    ".github/action-inputs.json",
     "oxlint.config.ts",
     "oxfmt.config.ts",
     "package.json",

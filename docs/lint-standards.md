@@ -38,13 +38,3 @@ The upstream Apache-2.0 license is retained in `LICENSE`.
 | Spacing | Workgraph checks direct and awaited registrations from named, default and namespace `node:test` imports, while Sinon supports Vitest, Jest and Bun with their own modifiers. |
 | Effective scope | Workgraph applies the common Markdown profile across its tracked Markdown and keeps the bundled skill and link checks. |
 | | Sinon limits two rules in its root and uses both without that path limit in its materialized pnpm profile. |
-
-## Action input registry
-
-The [action input registry](../.github/action-inputs.json) records declared inputs, the UTC snapshot date, and the resolved commit for each approved `uses` reference.
-When approving a reference, read its action metadata through the GitHub API at that exact ref and verify it against the resolved commit.
-Record literal defaults as runner-coerced strings, including the empty string for an explicit YAML null default.
-Record a default as context-dependent only when the action metadata ties it to another input, the repository, or the runner.
-Use an object with `contextDependent: true` and the documented condition for those defaults.
-Use `null` for other inputs without a declared default.
-The offline check requires a snapshot for every remote action step, so refresh a moving tag's metadata when reviewing changes to its defaults.

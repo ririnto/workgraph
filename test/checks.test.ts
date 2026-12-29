@@ -47,98 +47,11 @@ const copyCheck = (t: TestContext, script: string) => {
   return root;
 };
 
-const workflowInputScript = ".github/scripts/check-workflow-inputs.ts";
 const issueFormScript = ".github/scripts/issue-forms.ts";
 const pluginVersionScript = "test/checks/plugin-version.ts";
 
 const runCheck = async (root: string, script: string) =>
   await runNode([path.join(root, script)]);
-
-await test("workflow input defaults require registered remote actions and reject repeated literals", async (t) => {
-  const root = copyCheck(t, workflowInputScript);
-  const workflow = ".github/workflows/check.yaml";
-  mkdirSync(path.dirname(path.join(root, workflow)), { recursive: true });
-  copyRepositoryFiles(root, [".github/action-inputs.json"]);
-  const pnpmSetup = "pnpm/setup@v3";
-  const checkout = "actions/checkout@v7";
-  const java = "actions/setup-java@v6";
-  const javaInputs = 'distribution: temurin, java-version: "21"';
-  const expression = `\${{ true }}`;
-  const accepted = [
-    [
-      pnpmSetup,
-      `\n          install: false\n          save-cache: ${expression}\n          dest: ./custom-pnpm\n          cache-dependency-path: pnpm-lock.yaml\n          unrecorded-input: false`
-    ],
-    [
-      pnpmSetup,
-      `install: false, save-cache: "${expression}", dest: ./custom-pnpm, cache-dependency-path: pnpm-lock.yaml, unrecorded-input: false`
-    ],
-    ["./.github/actions/example", "cache: false"],
-    ["docker://image:latest", "cache: false"],
-    [
-      checkout,
-      '\n          fetch-depth: 2\n          sparse-checkout: "null"\n          github-server-url: https://github.com\n          path: ""'
-    ],
-    [
-      checkout,
-      'fetch-depth: 2, sparse-checkout: "null", github-server-url: https://github.com, path: ""'
-    ],
-    [checkout, 'fetch-depth: "1.0000000000000002"'],
-    ["gradle/actions/setup-gradle@v6", "artifact-retention-days: 90"],
-    [java, `${javaInputs}, gpg-private-key: nondefault`]
-  ];
-  const rejected = [
-    [pnpmSetup, "CACHE: false, dest: ~/setup-pnpm", ["CACHE", "dest"]],
-    [pnpmSetup, "cache: false", ["cache"]],
-    [checkout, "FETCH-DEPTH: 1", ["FETCH-DEPTH"]],
-    [
-      checkout,
-      'fetch-depth: 1.0000000000000002, sparse-checkout: , filter: ""',
-      ["fetch-depth", "sparse-checkout", "filter"]
-    ],
-    ...["", "null", '""'].map(
-      (value) =>
-        [
-          java,
-          `${javaInputs}, gpg-private-key: ${value}`,
-          ["gpg-private-key"]
-        ] as const
-    )
-  ] as const;
-  const checkInputs = async (failures: typeof rejected | readonly []) => {
-    const steps = [...accepted, ...failures].map(
-      ([action, inputs]) =>
-        `      - uses: ${action}\n        with:${inputs.startsWith("\n") ? inputs : ` {${inputs}}`}\n`
-    );
-    writeFileSync(
-      path.join(root, workflow),
-      `name: Check inputs\non: push\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n${steps.join("")}`
-    );
-    assertCommand(
-      await runCheck(root, workflowInputScript),
-      "",
-      failures
-        .flatMap(([action, , inputs], index) =>
-          inputs.map(
-            (input) =>
-              `${workflow}: job check, step ${accepted.length + index + 1} [R35] Omit input "${input}" equal to the documented default for ${action}.\n`
-          )
-        )
-        .join("")
-    );
-  };
-  await checkInputs([]);
-  await checkInputs(rejected);
-  writeFileSync(
-    path.join(root, workflow),
-    "name: Missing action snapshot\non: push\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: pnpm/setup@v2\n"
-  );
-  assertCommand(
-    await runCheck(root, workflowInputScript),
-    "",
-    `${workflow}: job check, step 1 [R35] Record the action inputs for pnpm/setup@v2.\n`
-  );
-});
 
 const issueTemplates = ".github/ISSUE_TEMPLATE";
 const pluginPackageSuccess =
@@ -668,7 +581,6 @@ await test(
     const root = fixtureDirectory(t, "workgraph-entrypoints-");
     await Promise.all(
       [
-        [workflowInputScript, ""],
         [issueFormScript, "Validated 2 GitHub issue forms.\n"],
         [pluginVersionScript, pluginPackageSuccess]
       ].flatMap(([script, expected]) => {
