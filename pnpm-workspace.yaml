@@ -1,3 +1,6 @@
+packages:
+  - .claude/skills/formal-verification
+
 allowBuilds:
   "@ast-grep/cli@0.51.4": true
 
