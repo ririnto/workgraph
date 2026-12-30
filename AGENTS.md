@@ -31,7 +31,11 @@ Keep allowlists beside the checks that use them and record the reason for each e
 Keep each skill folder compliant with the Agent Skills specification, with `SKILL.md`, `references/`, `scripts/`, and `assets/` as needed.
 Use a skill's `scripts/` only for that skill's procedure.
 Do not add tests for document or prompt prose.
-Assert strings by exact equality.
+Test observable behavior through actual consumers, commands, or rendered interfaces.
+Remove tests that merely compare fixed source or configuration strings or restate declared inputs.
+Document workflows, reasons, and non-obvious contracts instead of duplicating values discoverable in code, configuration, or CLI help.
+Keep code self-explanatory and omit redundant comments.
+Preserve mandatory notices, non-obvious safety constraints, and actual security or output contracts.
 Keep skills available for explicit and automatic selection without startup hooks.
 Keep any bundled Node runtime code on built-ins and resolve files from their owning skill or executing module.
 For a change to shipped skills, manifests, or catalogs, use the [release procedure](README.md#version-updates).
