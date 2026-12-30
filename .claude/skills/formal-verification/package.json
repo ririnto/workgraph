@@ -1,0 +1,14 @@
+{
+  "name": "@workgraph/formal-verification",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "pnpm run check:models && pnpm run check:implementation",
+    "check:models": "node ../../../test/checks/release-sync-formal.ts",
+    "check:implementation": "node --test ../../../test/release-sync.test.ts"
+  },
+  "devDependencies": {
+    "@lean-plugin/cli": "^4.38.0-2026.12.21.1",
+    "@tlaplus-plugin/cli": "^1.8.0-2026.12.21.1"
+  }
+}

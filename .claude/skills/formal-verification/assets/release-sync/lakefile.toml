@@ -1,0 +1,5 @@
+name = "WorkgraphReleaseSync"
+defaultTargets = ["ReleaseSync"]
+
+[[lean_lib]]
+name = "ReleaseSync"
