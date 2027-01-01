@@ -4,10 +4,15 @@
   },
   "description": "Choose a skill for software development, memory maintenance, or Codex cleanup.",
   "homepage": "https://github.com/ririnto/workgraph",
-  "keywords": ["engineering", "instructions", "development", "skills"],
+  "keywords": [
+    "engineering",
+    "instructions",
+    "development",
+    "skills"
+  ],
   "license": "MIT",
   "name": "workgraph",
   "repository": "https://github.com/ririnto/workgraph",
   "skills": "./skills/",
-  "version": "2026.12.30-1"
+  "version": "2027.1.1-1"
 }
