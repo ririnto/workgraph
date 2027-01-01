@@ -1,3 +1,5 @@
+export const portableManifestPath = "plugin.json";
+
 export const nativeManifestPaths = {
   claude: ".claude-plugin/plugin.json",
   codex: ".codex-plugin/plugin.json",

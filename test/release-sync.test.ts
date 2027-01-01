@@ -5,7 +5,8 @@ import { test } from "node:test";
 
 import {
   marketplacePaths,
-  nativeManifestPaths
+  nativeManifestPaths,
+  portableManifestPath
 } from "../release/plugin-release.ts";
 import {
   copyRepositoryFiles,
@@ -14,9 +15,12 @@ import {
 } from "./fixtures/cli.ts";
 
 const command = "release/sync-plugin-version.ts";
-const nativeManifests = Object.values(nativeManifestPaths);
+const pluginManifests = [
+  portableManifestPath,
+  ...Object.values(nativeManifestPaths)
+];
 const marketplaces = Object.values(marketplacePaths);
-const manifests = [...nativeManifests, ...marketplaces];
+const manifests = [...pluginManifests, ...marketplaces];
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -75,7 +79,7 @@ await test("release sync updates only Workgraph target versions in every host ca
   const result = await runNode([path.join(root, command), version]);
   assert.equal(result.status, 0, result.stderr);
   const expected = original.map((manifest, index) => {
-    if (index < nativeManifests.length) {
+    if (index < pluginManifests.length) {
       return { ...manifest, version };
     }
     return {

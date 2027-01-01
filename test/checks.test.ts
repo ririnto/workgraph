@@ -55,7 +55,7 @@ const runCheck = async (root: string, script: string) =>
 
 const issueTemplates = ".github/ISSUE_TEMPLATE";
 const pluginPackageSuccess =
-  "Validated four native manifests, release versions, bundled paths, and three marketplace catalogs.\n";
+  "Validated portable and native manifests, release versions, bundled paths, and three marketplace catalogs.\n";
 
 const markdown = (name: string, attributes: string, guidance = false) =>
   `${validIssueForm.replace("Bug report", name)}  - type: markdown\n${guidance ? "    id: guidance\n" : ""}    attributes:\n${attributes}`;
@@ -173,6 +173,7 @@ const copyPluginPackage = (
   root = fixtureDirectory(t, "workgraph-check-")
 ): string => {
   copyRepositoryFiles(root, [
+    "plugin.json",
     ".codex-plugin/plugin.json",
     ".claude-plugin/plugin.json",
     ".cursor-plugin/plugin.json",
@@ -197,7 +198,7 @@ await test("release sync preserves other fields and checks calendar and sequence
   copyRepositoryFiles(root, [command]);
   assertCommand(
     await runNode([path.join(root, command), "2026.9.9-9"]),
-    "Synchronized 7 Workgraph versions.\n"
+    "Synchronized 8 Workgraph versions.\n"
   );
   execFileSync("git", ["add", "."], fixture);
   const base = execFileSync("git", ["write-tree"], fixture).trim();
@@ -228,6 +229,7 @@ await test("release sync preserves other fields and checks calendar and sequence
     "Plugin version validation failed: Plugin source changes require a newer release version than the base.\n"
   );
   const files = [
+    "plugin.json",
     ".codex-plugin/plugin.json",
     ".claude-plugin/plugin.json",
     ".cursor-plugin/plugin.json",
@@ -255,7 +257,7 @@ await test("release sync preserves other fields and checks calendar and sequence
   const version = "2026.9.9-10";
   assertCommand(
     await runNode([path.join(root, command), version]),
-    "Synchronized 7 Workgraph versions.\n"
+    "Synchronized 8 Workgraph versions.\n"
   );
   assert.deepEqual(
     files.map((file) => readFileSync(file, "utf-8")),
@@ -269,7 +271,7 @@ await test("release sync preserves other fields and checks calendar and sequence
   assertCommand(await checkRelease(), pluginPackageSuccess);
   assertCommand(
     await runNode([path.join(root, command), "2026.10.1-1"]),
-    "Synchronized 7 Workgraph versions.\n"
+    "Synchronized 8 Workgraph versions.\n"
   );
   assertCommand(await checkRelease(), pluginPackageSuccess);
 });
@@ -375,6 +377,26 @@ const withManifest = (
 
 const packageCases: [string, Record<string, unknown>, string, string?][] = [
   [codex, {}, ""],
+  [
+    "plugin.json",
+    { name: "different-plugin" },
+    "Portable plugin identity and version must match the native manifests."
+  ],
+  [
+    "plugin.json",
+    { version: "2027.1.1-99" },
+    "Portable plugin identity and version must match the native manifests."
+  ],
+  [
+    "plugin.json",
+    { $schema: "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json" },
+    "Portable manifest must use Agent Plugins 1.0.0 metadata without host components."
+  ],
+  [
+    "plugin.json",
+    { extensions: { "com.openai": { hooks: "./hooks.json" } } },
+    "Portable manifest must use Agent Plugins 1.0.0 metadata without host components."
+  ],
   ...withManifest(codex, "Codex", [
     [
       { $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json" },
@@ -523,28 +545,25 @@ await suite(
 );
 
 await test(
-  "plugin command rejects shadowing manifests and conventional hook discovery",
+  "plugin command rejects conventional hook discovery",
   { concurrency: 2 },
   async (t) => {
     await Promise.all(
-      [
-        "plugin.json",
-        "hooks.json",
-        "hooks/hooks.json",
-        ".cursor/hooks.json"
-      ].map(async (filename) => {
-        await t.test(filename, async (subtest) => {
-          const root = copyPluginPackage(subtest);
-          const file = path.join(root, filename);
-          mkdirSync(path.dirname(file), { recursive: true });
-          writeFileSync(file, "{}");
-          assertCommand(
-            await runCheck(root, pluginVersionScript),
-            "",
-            `Plugin version validation failed: Remove ${filename}. Workgraph ships native skills only.\n`
-          );
-        });
-      })
+      ["hooks.json", "hooks/hooks.json", ".cursor/hooks.json"].map(
+        async (filename) => {
+          await t.test(filename, async (subtest) => {
+            const root = copyPluginPackage(subtest);
+            const file = path.join(root, filename);
+            mkdirSync(path.dirname(file), { recursive: true });
+            writeFileSync(file, "{}");
+            assertCommand(
+              await runCheck(root, pluginVersionScript),
+              "",
+              `Plugin version validation failed: Remove ${filename}. Workgraph ships skills without plugin hooks.\n`
+            );
+          });
+        }
+      )
     );
   }
 );
