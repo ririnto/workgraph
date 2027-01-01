@@ -25,6 +25,13 @@ Keep exceptions beside their conditions and distinguish source material from ins
 Use portable examples and resolve bundled files relative to the installed skill.
 Keep temporary assignments, local paths and model defaults out of reusable instructions.
 
+## Maintain the route
+
+When an interface, command, or behavior changes, locate the agent-facing instructions that depend on it and update the affected reference with the code.
+Leave unrelated and generated instructions intact.
+Measure always-loaded guidance by its distinct decisions, not the number of files or a target word count.
+Use the supported host to verify that the revised entry point reaches the correct conditional procedure.
+
 ## Verify the route
 
 Select the installed skill in a fresh session and follow the changed links and fragments.

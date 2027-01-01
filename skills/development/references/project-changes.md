@@ -87,6 +87,9 @@ Move misplaced files with the change and verify discovery.
 Remove duplicate cases and tests that only repeat configuration or source text, preserving checks of real structural contracts and failure paths.
 
 Give independent cases separate data and run them in parallel.
+For a changed invariant, exercise a reachable failure that the test must detect.
+Temporarily introduce a representative fault in isolated code, confirm its test fails for the intended reason, then restore the code and check that it passes.
+Keep the project's test runner and checks as the evidence source rather than adding a permanent mutation harness without a demonstrated need.
 Wait for the event or use the framework's test clock instead of blocking sleeps.
 Use a container only when the behavior depends on a service or isolation the existing test environment cannot supply.
 Measure slow checks under comparable conditions before optimizing.
