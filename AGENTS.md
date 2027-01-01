@@ -40,6 +40,7 @@ Preserve mandatory notices, non-obvious safety constraints, and actual security 
 Keep skills available for explicit and automatic selection without startup hooks.
 Keep any bundled Node runtime code on built-ins and resolve files from their owning skill or executing module.
 For a change to shipped skills, manifests, or catalogs, use the [release procedure](README.md#version-updates).
-Keep portable and native manifests on the same release version and shared skills directory.
+Use the portable root manifest for compatible clients.
+Keep host-specific configuration only when required and synchronize its release version.
 Follow the [review policy](docs/reviews.md) for contributor pull requests.
 Use repository-relative paths and keep private environment details out of committed content.

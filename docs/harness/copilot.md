@@ -14,7 +14,7 @@ If you want to enable a disabled installation, run `copilot plugin enable workgr
 Start a new session after installation.
 
 These commands follow GitHub's [installation guide](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-finding-installing).
-When troubleshooting discovery, check the [marketplace entry](../../.claude-plugin/marketplace.json) and [OpenPlugin manifest](../../.plugin/plugin.json).
+When troubleshooting discovery, check the [marketplace entry](../../.claude-plugin/marketplace.json) and [portable manifest](../../plugin.json).
 The [CLI plugin reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference) and [VS Code authoring reference](https://code.visualstudio.com/docs/agents/reference/agent-plugin-reference) document that format.
 
 ## Use the shared skills

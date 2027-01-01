@@ -39,7 +39,7 @@
     "claude:version:path": "command -v claude",
     "claude:version:cli": "claude --version",
     "claude:package": "claude plugin validate --strict ./",
-    "claude:manifest": "claude plugin validate --strict .claude-plugin/plugin.json"
+    "claude:manifest": "claude plugin validate --strict plugin.json"
   },
   "devDependencies": {
     "@ast-grep/cli": "catalog:",
