@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import {
   marketplacePaths,
   nativeManifestPaths,
+  portableManifestPath,
   checkReleaseVersion
 } from "./plugin-release.ts";
 
@@ -22,7 +23,10 @@ try {
   }
   checkReleaseVersion(version, "Workgraph");
   const root = realpathSync(fileURLToPath(new URL("../", import.meta.url)));
-  const manifests = new Set<string>(Object.values(nativeManifestPaths));
+  const manifests = new Set<string>([
+    portableManifestPath,
+    ...Object.values(nativeManifestPaths)
+  ]);
   const updates = [...manifests, ...Object.values(marketplacePaths)].map(
     (filename) => {
       const file = path.join(root, filename);

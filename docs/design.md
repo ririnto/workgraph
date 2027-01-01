@@ -31,7 +31,9 @@ Use the [release paths](../release/plugin-release.ts) to locate each host manife
 Copilot uses the Claude Code catalog for discovery and its own OpenPlugin manifest for loading.
 Codex and ChatGPT share the OpenAI marketplace entry.
 
-Each catalog selects the repository root and each native loader uses the same `skills/` tree.
-A root `plugin.json` could [shadow native descriptors](research.md#codex-native-hook-discovery-and-trust).
+Each catalog selects the repository root, and portable and native loaders use the same `skills/` tree.
+The portable manifest uses Agent Plugins 1.0.0.
+Native descriptors retain compatibility with their hosts.
+No hook or MCP configuration requires a native-only loading path.
 The [release procedure](../README.md#version-updates) keeps versions aligned.
 The [check map](check-map.md) distinguishes package contents, installed discovery, explicit invocation and observed behavior.

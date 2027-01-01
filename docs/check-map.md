@@ -7,7 +7,7 @@ Follow [contributor setup](../AGENTS.md#setup) before running the [package scrip
 
 | Change | Run | What to inspect |
 | --- | --- | --- |
-| Host manifests, catalogs or shipped skills | `pnpm check:plugin-version origin/main` | The [package check](../test/checks/plugin-version.ts) compares versions, rejects startup hooks and root manifest shadowing, and checks that bundled files stay inside the plugin. |
+| Host manifests, catalogs or shipped skills | `pnpm check:plugin-version origin/main` | The [package check](../test/checks/plugin-version.ts) compares versions, checks portable metadata and rejects startup hooks, and checks that bundled files stay inside the plugin. |
 | Skill metadata and invocation | `pnpm check:skill-metadata` | The [metadata tests](../test/skill-metadata.test.ts) exercise YAML, Unicode and byte limits, path containment and invocation policy. |
 | Markdown links or prose | `pnpm check:markdownlint-cli2` | Check local files and headings, then verify the [copied rules](../skills/development/references/markdown.md#copy-rules-into-an-existing-project) if the loader changes. |
 | GitHub Actions workflows | `pnpm check:workflows` | Run actionlint on workflow syntax, expressions, and supported action inputs. |

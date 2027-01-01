@@ -80,7 +80,9 @@ The guard agrees between the 2026-10-31 main branch and the reviewed release tag
 The [packaging guide](https://developers.openai.com/plugins/build/plugins) advertises the OpenAI hook extension, but that declaration does not make this caller reach it.
 This explains how the former package could expose skills while omitting every hook.
 Adding a native manifest beside that root would leave the precedence problem intact.
-Workgraph still omits the root manifest so `.codex-plugin/plugin.json` controls skill discovery.
+Workgraph now has no hooks and supports portable discovery through the root manifest.
+Codex CLI 0.180.0 installed the portable-only package and returned all three enabled skills with no hooks or MCP servers through `plugin/read`.
+Claude Code 2.1.358 independently loaded the native package and reported the same skill inventory.
 
 The [bundle fingerprint](https://github.com/openai/codex/blob/main/codex-rs/hooks/src/engine/plugin_fingerprint.rs) includes ordinary file paths and contents.
 The [execution-time trust check](https://github.com/openai/codex/blob/main/codex-rs/hooks/src/engine/plugin_trust.rs) compares that fingerprint as well as the declaration hash.
@@ -145,8 +147,8 @@ Workgraph now relies on the host's native invocation rather than reproducing tho
 
 The reviewed Codex main branch sets [an 8,000-byte main-prompt limit](https://github.com/openai/codex/blob/main/codex-rs/ext/skills/src/render.rs) for selected skill contents.
 Its [host loader](https://github.com/openai/codex/blob/main/codex-rs/ext/skills/src/host_prompt.rs) applies that limit to portable Agent Plugin skills, including their YAML, and warns while injecting the UTF-8-safe prefix.
-That path applied to Workgraph's former recognized root `plugin.json`.
-The restored native Codex manifest selects a different loading path, while the existing complete-file budget remains a portability check.
+That path applied to Workgraph's former recognized root `plugin.json` and may apply to the new portable manifest.
+The existing complete-file budget remains a portability check.
 Explicit selection does not exempt the skill, and the separate catalog metadata budget does not increase its body limit.
 This dated branch review does not establish the user's installed or deployed Codex version.
 

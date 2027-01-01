@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import {
   marketplacePaths,
   nativeManifestPaths,
+  portableManifestPath,
   checkReleaseVersion
 } from "../../release/plugin-release.ts";
 
@@ -28,6 +29,7 @@ const metadataFields = [
   "keywords"
 ];
 const nativeFields = new Set(["$schema", ...metadataFields, "skills"]);
+const portableFields = new Set(["$schema", ...metadataFields]);
 
 /**
  * @param value - Input value.
@@ -156,14 +158,22 @@ const readManifest = (
   return manifest;
 };
 
-/**
- * @param manifest - Manifest data.
- * @param host - Host name.
- */
-const checkNativeManifest = (
+const checkManifestFormat = (
   manifest: Record<string, unknown>,
   host: string
 ) => {
+  if (host === "Portable") {
+    if (
+      manifest.$schema !==
+        "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json" ||
+      Object.keys(manifest).some((key) => !portableFields.has(key))
+    ) {
+      throw new Error(
+        "Portable manifest must use Agent Plugins 1.0.0 metadata without host components."
+      );
+    }
+    return;
+  }
   if (host !== "Claude" && Object.hasOwn(manifest, "$schema")) {
     throw new Error(`${host} native manifest must omit the schema field.`);
   }
@@ -172,6 +182,13 @@ const checkNativeManifest = (
       `${host} manifest must contain only supported native fields.`
     );
   }
+};
+
+const checkManifestMetadata = (
+  manifest: Record<string, unknown>,
+  host: string
+) => {
+  checkManifestFormat(manifest, host);
   if (
     typeof manifest.name !== "string" ||
     !namePattern.test(manifest.name) ||
@@ -300,17 +317,17 @@ const checkBundledSkills = (root: string) => {
 const run = () => {
   const root = realpathSync(fileURLToPath(new URL("../../", import.meta.url)));
   for (const filename of [
-    "plugin.json",
     "hooks.json",
     "hooks/hooks.json",
     ".cursor/hooks.json"
   ]) {
     if (lstatSync(path.join(root, filename), { throwIfNoEntry: false })) {
       throw new Error(
-        `Remove ${filename}. Workgraph ships native skills only.`
+        `Remove ${filename}. Workgraph ships skills without plugin hooks.`
       );
     }
   }
+  const portable = readManifest(root, portableManifestPath);
   const codex = readManifest(root, nativeManifestPaths.codex);
   const claude = readManifest(root, nativeManifestPaths.claude);
   const cursor = readManifest(root, nativeManifestPaths.cursor);
@@ -334,7 +351,7 @@ const run = () => {
     copilot.version
   );
   for (const [host, manifest] of manifests) {
-    checkNativeManifest(manifest, host);
+    checkManifestMetadata(manifest, host);
     if (codex.name !== manifest.name) {
       throw new Error(`Codex and ${host} name metadata must match.`);
     }
@@ -351,6 +368,12 @@ const run = () => {
       );
     }
   }
+  checkManifestMetadata(portable, "Portable");
+  if (portable.name !== codex.name || portable.version !== codex.version) {
+    throw new Error(
+      "Portable plugin identity and version must match the native manifests."
+    );
+  }
   if (packageManifest.name !== codex.name) {
     throw new Error("Private package name must match the native plugin.");
   }
@@ -364,6 +387,7 @@ const run = () => {
     const options = { cwd: root, encoding: "utf-8" } as const;
     const releasePaths = [
       "skills",
+      portableManifestPath,
       ...Object.values(nativeManifestPaths),
       ...Object.values(marketplacePaths)
     ];
@@ -409,7 +433,7 @@ const run = () => {
     }
   }
   process.stdout.write(
-    "Validated four native manifests, release versions, bundled paths, and three marketplace catalogs.\n"
+    "Validated portable and native manifests, release versions, bundled paths, and three marketplace catalogs.\n"
   );
 };
 
