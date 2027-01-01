@@ -8,8 +8,6 @@ For service changes, start the real service against local fixtures or emulated d
 Distinguish evidence from clean replay, host-only evidence, and blocked or unrun checks.
 Do not assign a readiness score from static inspection.
 
-See [Cursor Cookbook agent readiness](https://github.com/cursor/cookbook/tree/main/software-factory/agent-readiness) for optional audit procedures when explicitly requested.
-
 ## Runtime verification
 
 Reproduce the user's action on the intended build with the project's driver or CLI.
