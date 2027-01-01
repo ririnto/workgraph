@@ -1,16 +1,12 @@
 export const portableManifestPath = "plugin.json";
 
 export const nativeManifestPaths = {
-  claude: ".claude-plugin/plugin.json",
-  codex: ".codex-plugin/plugin.json",
-  copilot: ".plugin/plugin.json",
   cursor: ".cursor-plugin/plugin.json"
 };
 
 export const marketplacePaths = {
   claude: ".claude-plugin/marketplace.json",
-  cursor: ".cursor-plugin/marketplace.json",
-  openai: ".agents/plugins/marketplace.json"
+  cursor: ".cursor-plugin/marketplace.json"
 };
 
 const versionPattern =

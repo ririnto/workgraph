@@ -44,29 +44,14 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
  */
 const isArray = (value: unknown): value is unknown[] => Array.isArray(value);
 
-/**
- * @param codexVersion - Codex version.
- * @param claudeVersion - Claude version.
- * @param cursorVersion - Cursor version.
- * @param copilotVersion - Copilot version.
- */
 export const checkPluginVersions = (
-  codexVersion: unknown,
-  claudeVersion: unknown,
-  cursorVersion: unknown,
-  copilotVersion: unknown
+  portableVersion: unknown,
+  cursorVersion: unknown
 ) => {
-  const versions: [string, unknown][] = [
-    ["Codex", codexVersion],
-    ["Claude", claudeVersion],
-    ["Cursor", cursorVersion],
-    ["Copilot", copilotVersion]
-  ];
-  for (const [host, version] of versions) {
-    checkReleaseVersion(version, host);
-  }
-  if (new Set(versions.map(([, version]) => version)).size !== 1) {
-    throw new Error("Native plugin versions must match across all hosts.");
+  checkReleaseVersion(portableVersion, "Portable");
+  checkReleaseVersion(cursorVersion, "Cursor");
+  if (portableVersion !== cursorVersion) {
+    throw new Error("Portable and Cursor plugin versions must match.");
   }
 };
 
@@ -174,7 +159,7 @@ const checkManifestFormat = (
     }
     return;
   }
-  if (host !== "Claude" && Object.hasOwn(manifest, "$schema")) {
+  if (Object.hasOwn(manifest, "$schema")) {
     throw new Error(`${host} native manifest must omit the schema field.`);
   }
   if (Object.keys(manifest).some((key) => !nativeFields.has(key))) {
@@ -223,20 +208,14 @@ const checkManifestMetadata = (
   }
 };
 
-/**
- * @param root - Plugin root.
- * @param name - Catalog label.
- * @param marketplace - Catalog data.
- * @param codex - Native manifest.
- */
 const checkMarketplace = (
   root: string,
   name: string,
   marketplace: Record<string, unknown>,
-  codex: Record<string, unknown>
+  portable: Record<string, unknown>
 ) => {
   if (
-    marketplace.name !== codex.name ||
+    marketplace.name !== portable.name ||
     !isArray(marketplace.plugins) ||
     marketplace.plugins.length !== 1
   ) {
@@ -245,7 +224,7 @@ const checkMarketplace = (
     );
   }
   const [plugin] = marketplace.plugins;
-  if (!isObject(plugin) || plugin.name !== codex.name) {
+  if (!isObject(plugin) || plugin.name !== portable.name) {
     throw new Error(
       `${name} must list Workgraph once under the matching marketplace name.`
     );
@@ -253,38 +232,21 @@ const checkMarketplace = (
   if (Object.hasOwn(plugin, "hooks")) {
     throw new Error(`${name} must not register plugin hooks.`);
   }
-  const isOpenAI = name === "OpenAI marketplace";
-  let { source } = plugin;
-  if (isOpenAI) {
-    if (!isObject(source) || source.source !== "local") {
-      throw new Error("OpenAI marketplace must use a local plugin source.");
-    }
-    ({ path: source } = source);
-  }
-  if (bundledPath(root, source, `${name} source`, "directory") !== root) {
+  if (
+    bundledPath(root, plugin.source, `${name} source`, "directory") !== root
+  ) {
     throw new Error(`${name} source must select the canonical plugin root.`);
   }
   if (
-    !isOpenAI &&
-    (!isObject(marketplace.owner) ||
-      !isObject(codex.author) ||
-      marketplace.owner.name !== codex.author.name)
+    !isObject(marketplace.owner) ||
+    !isObject(portable.author) ||
+    marketplace.owner.name !== portable.author.name
   ) {
     throw new Error(`${name} owner must match the plugin author.`);
   }
-  if (
-    isOpenAI &&
-    (!isObject(plugin.policy) ||
-      plugin.policy.installation !== "AVAILABLE" ||
-      plugin.policy.authentication !== "ON_INSTALL")
-  ) {
+  if (plugin.version !== portable.version) {
     throw new Error(
-      "OpenAI marketplace must preserve user-controlled installation policy."
-    );
-  }
-  if (plugin.version !== codex.version) {
-    throw new Error(
-      `${name} plugin version must match the native manifest version.`
+      `${name} plugin version must match the portable manifest version.`
     );
   }
 };
@@ -328,59 +290,31 @@ const run = () => {
     }
   }
   const portable = readManifest(root, portableManifestPath);
-  const codex = readManifest(root, nativeManifestPaths.codex);
-  const claude = readManifest(root, nativeManifestPaths.claude);
   const cursor = readManifest(root, nativeManifestPaths.cursor);
-  const copilot = readManifest(root, nativeManifestPaths.copilot);
-  const manifests: [string, Record<string, unknown>][] = [
-    ["Codex", codex],
-    ["Claude", claude],
-    ["Cursor", cursor],
-    ["Copilot", copilot]
-  ];
   const packageManifest = readManifest(root, "package.json");
   const marketplaces: [string, Record<string, unknown>][] = [
     ["Claude marketplace", readManifest(root, marketplacePaths.claude)],
-    ["OpenAI marketplace", readManifest(root, marketplacePaths.openai)],
     ["Cursor marketplace", readManifest(root, marketplacePaths.cursor)]
   ];
-  checkPluginVersions(
-    codex.version,
-    claude.version,
-    cursor.version,
-    copilot.version
-  );
-  for (const [host, manifest] of manifests) {
-    checkManifestMetadata(manifest, host);
-    if (codex.name !== manifest.name) {
-      throw new Error(`Codex and ${host} name metadata must match.`);
-    }
-    if (
-      bundledPath(
-        root,
-        host === "Claude" ? (manifest.skills ?? "./skills/") : manifest.skills,
-        `${host} skills`,
-        "directory"
-      ) !== path.join(root, "skills")
-    ) {
-      throw new Error(
-        `${host} skills must select the shared skills directory.`
-      );
-    }
-  }
   checkManifestMetadata(portable, "Portable");
-  if (portable.name !== codex.name || portable.version !== codex.version) {
-    throw new Error(
-      "Portable plugin identity and version must match the native manifests."
-    );
+  checkManifestMetadata(cursor, "Cursor");
+  checkPluginVersions(portable.version, cursor.version);
+  if (portable.name !== cursor.name) {
+    throw new Error("Portable and Cursor name metadata must match.");
   }
-  if (packageManifest.name !== codex.name) {
-    throw new Error("Private package name must match the native plugin.");
+  if (
+    bundledPath(root, cursor.skills, "Cursor skills", "directory") !==
+    path.join(root, "skills")
+  ) {
+    throw new Error("Cursor skills must select the shared skills directory.");
+  }
+  if (packageManifest.name !== portable.name) {
+    throw new Error("Private package name must match the portable plugin.");
   }
   checkBundledSkills(root);
   checkVersionPlacement(marketplaces, packageManifest);
   for (const [name, marketplace] of marketplaces) {
-    checkMarketplace(root, name, marketplace, codex);
+    checkMarketplace(root, name, marketplace, portable);
   }
   const [base] = process.argv.slice(2);
   if (base) {
@@ -413,7 +347,7 @@ const run = () => {
       const manifest: unknown = JSON.parse(
         execFileSync(
           "git",
-          ["show", `${base}:${nativeManifestPaths.codex}`],
+          ["show", `${base}:${portableManifestPath}`],
           options
         )
       );
@@ -421,7 +355,7 @@ const run = () => {
         isObject(manifest) ? manifest.version : undefined,
         "Base"
       );
-      const current = checkReleaseVersion(codex.version, "Codex");
+      const current = checkReleaseVersion(portable.version, "Portable");
       if (
         current.day < previous.day ||
         (current.day === previous.day && current.sequence <= previous.sequence)
@@ -433,7 +367,7 @@ const run = () => {
     }
   }
   process.stdout.write(
-    "Validated portable and native manifests, release versions, bundled paths, and three marketplace catalogs.\n"
+    "Validated portable and Cursor manifests, release versions, bundled paths, and two marketplace catalogs.\n"
   );
 };
 

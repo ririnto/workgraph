@@ -55,7 +55,7 @@ const runCheck = async (root: string, script: string) =>
 
 const issueTemplates = ".github/ISSUE_TEMPLATE";
 const pluginPackageSuccess =
-  "Validated portable and native manifests, release versions, bundled paths, and three marketplace catalogs.\n";
+  "Validated portable and Cursor manifests, release versions, bundled paths, and two marketplace catalogs.\n";
 
 const markdown = (name: string, attributes: string, guidance = false) =>
   `${validIssueForm.replace("Bug report", name)}  - type: markdown\n${guidance ? "    id: guidance\n" : ""}    attributes:\n${attributes}`;
@@ -174,12 +174,8 @@ const copyPluginPackage = (
 ): string => {
   copyRepositoryFiles(root, [
     "plugin.json",
-    ".codex-plugin/plugin.json",
-    ".claude-plugin/plugin.json",
     ".cursor-plugin/plugin.json",
-    ".plugin/plugin.json",
     ".claude-plugin/marketplace.json",
-    ".agents/plugins/marketplace.json",
     ".cursor-plugin/marketplace.json",
     "package.json",
     "skills/codex-scoped-cleanup/SKILL.md",
@@ -198,7 +194,7 @@ await test("release sync preserves other fields and checks calendar and sequence
   copyRepositoryFiles(root, [command]);
   assertCommand(
     await runNode([path.join(root, command), "2026.9.9-9"]),
-    "Synchronized 8 Workgraph versions.\n"
+    "Synchronized 4 Workgraph versions.\n"
   );
   execFileSync("git", ["add", "."], fixture);
   const base = execFileSync("git", ["write-tree"], fixture).trim();
@@ -230,12 +226,8 @@ await test("release sync preserves other fields and checks calendar and sequence
   );
   const files = [
     "plugin.json",
-    ".codex-plugin/plugin.json",
-    ".claude-plugin/plugin.json",
     ".cursor-plugin/plugin.json",
-    ".plugin/plugin.json",
     ".claude-plugin/marketplace.json",
-    ".agents/plugins/marketplace.json",
     ".cursor-plugin/marketplace.json",
     "package.json"
   ].map((file) => path.join(root, file));
@@ -257,7 +249,7 @@ await test("release sync preserves other fields and checks calendar and sequence
   const version = "2026.9.9-10";
   assertCommand(
     await runNode([path.join(root, command), version]),
-    "Synchronized 8 Workgraph versions.\n"
+    "Synchronized 4 Workgraph versions.\n"
   );
   assert.deepEqual(
     files.map((file) => readFileSync(file, "utf-8")),
@@ -271,13 +263,13 @@ await test("release sync preserves other fields and checks calendar and sequence
   assertCommand(await checkRelease(), pluginPackageSuccess);
   assertCommand(
     await runNode([path.join(root, command), "2026.10.1-1"]),
-    "Synchronized 8 Workgraph versions.\n"
+    "Synchronized 4 Workgraph versions.\n"
   );
   assertCommand(await checkRelease(), pluginPackageSuccess);
 });
 
-const checkAcrossHosts = (version: unknown, claude = version) => {
-  checkPluginVersions(version, claude, version, version);
+const checkAcrossHosts = (version: unknown, cursor = version) => {
+  checkPluginVersions(version, cursor);
 };
 
 await test("release versions require real dates and positive sequences without leading zeros", () => {
@@ -316,7 +308,7 @@ await test("release versions require real dates and positive sequences without l
         null
       ],
       message:
-        "Codex plugin version must use yyyy.M.d-seq with a positive daily sequence and no leading zeros."
+        "Portable plugin version must use yyyy.M.d-seq with a positive daily sequence and no leading zeros."
     },
     {
       versions: [
@@ -326,7 +318,7 @@ await test("release versions require real dates and positive sequences without l
         "2026.13.1-1",
         "2026.12.32-1"
       ],
-      message: "Codex plugin version must contain a valid date."
+      message: "Portable plugin version must contain a valid date."
     }
   ]) {
     for (const version of versions) {
@@ -343,7 +335,7 @@ await test("release versions require real dates and positive sequences without l
     () => {
       checkAcrossHosts(valid, "2026.10.30-7");
     },
-    { message: "Native plugin versions must match across all hosts." }
+    { message: "Portable and Cursor plugin versions must match." }
   );
   assert.throws(
     () => {
@@ -351,20 +343,15 @@ await test("release versions require real dates and positive sequences without l
     },
     {
       message:
-        "Claude plugin version must use yyyy.M.d-seq with a positive daily sequence and no leading zeros."
+        "Cursor plugin version must use yyyy.M.d-seq with a positive daily sequence and no leading zeros."
     }
   );
 });
 
-const codex = ".codex-plugin/plugin.json";
-const claude = ".claude-plugin/plugin.json";
+const portable = "plugin.json";
 const cursor = ".cursor-plugin/plugin.json";
 const claudeCatalog = ".claude-plugin/marketplace.json";
 const cursorCatalog = ".cursor-plugin/marketplace.json";
-const openaiCatalog = ".agents/plugins/marketplace.json";
-const openaiGit = { repo: "ririnto/workgraph", source: "github" };
-const openaiLocal = { path: "./", source: "local" };
-const required = { authentication: "ON_INSTALL", installation: "REQUIRED" };
 const plugin = { name: "workgraph", source: "./" };
 const shape = "must use a ./-prefixed package path without traversal.";
 const fixtureOwner = "FixtureAuthor7";
@@ -376,28 +363,28 @@ const withManifest = (
   cases.map(([patch, detail]) => [file, patch, `${host} ${detail}`]);
 
 const packageCases: [string, Record<string, unknown>, string, string?][] = [
-  [codex, {}, ""],
+  [portable, {}, ""],
   [
-    "plugin.json",
+    portable,
     { name: "different-plugin" },
-    "Portable plugin identity and version must match the native manifests."
+    "Portable and Cursor name metadata must match."
   ],
   [
-    "plugin.json",
+    portable,
     { version: "2027.1.1-99" },
-    "Portable plugin identity and version must match the native manifests."
+    "Portable and Cursor plugin versions must match."
   ],
   [
-    "plugin.json",
+    portable,
     { $schema: "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json" },
     "Portable manifest must use Agent Plugins 1.0.0 metadata without host components."
   ],
   [
-    "plugin.json",
+    portable,
     { extensions: { "com.openai": { hooks: "./hooks.json" } } },
     "Portable manifest must use Agent Plugins 1.0.0 metadata without host components."
   ],
-  ...withManifest(codex, "Codex", [
+  ...withManifest(cursor, "Cursor", [
     [
       { $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json" },
       "native manifest must omit the schema field."
@@ -412,37 +399,32 @@ const packageCases: [string, Record<string, unknown>, string, string?][] = [
       "author must contain valid author metadata."
     ],
     [{ skills: "./package.json" }, "skills must resolve to a directory."],
-    [{ skills: "./release" }, "skills must select the shared skills directory."]
+    [
+      { skills: "./release" },
+      "skills must select the shared skills directory."
+    ],
+    [{ skills: "../skills" }, `skills ${shape}`],
+    [
+      { hooks: "./hooks.json" },
+      "manifest must contain only supported native fields."
+    ]
   ]),
   [
-    codex,
+    portable,
     { author: fixtureOwner },
-    "Codex author must contain valid author metadata.",
+    "Portable author must contain valid author metadata.",
     fixtureOwner
   ],
   [
-    claude,
+    cursor,
     { name: "different-plugin" },
-    "Codex and Claude name metadata must match."
+    "Portable and Cursor name metadata must match."
   ],
-  [claude, { skills: "../skills" }, `Claude skills ${shape}`],
   [
     cursor,
     { version: "2026.10.31-1" },
-    "Native plugin versions must match across all hosts."
+    "Portable and Cursor plugin versions must match."
   ],
-  ...(
-    [
-      [codex, "Codex"],
-      [claude, "Claude"],
-      [cursor, "Cursor"],
-      [".plugin/plugin.json", "Copilot"]
-    ] as const
-  ).map(([file, host]): [string, Record<string, unknown>, string] => [
-    file,
-    { hooks: "./hooks.json" },
-    `${host} manifest must contain only supported native fields.`
-  ]),
   [
     claudeCatalog,
     { plugins: [{ ...plugin, hooks: { SessionStart: [] } }] },
@@ -451,7 +433,7 @@ const packageCases: [string, Record<string, unknown>, string, string?][] = [
   ...(
     [
       [claudeCatalog, "Claude", { version: "1.0.0" }],
-      [openaiCatalog, "OpenAI", { metadata: { version: "1.0.0" } }]
+      [cursorCatalog, "Cursor", { metadata: { version: "1.0.0" } }]
     ] as const
   ).map(([file, host, patch]): [string, Record<string, unknown>, string] => [
     file,
@@ -466,18 +448,16 @@ const packageCases: [string, Record<string, unknown>, string, string?][] = [
   ).map(([file, host, entry]): [string, Record<string, unknown>, string] => [
     file,
     { plugins: [entry] },
-    `${host} marketplace plugin version must match the native manifest version.`
+    `${host} marketplace plugin version must match the portable manifest version.`
   ]),
-  ...withManifest(openaiCatalog, "OpenAI marketplace", [
-    [
-      { plugins: [{ name: plugin.name, source: openaiGit }] },
-      "must use a local plugin source."
-    ],
+  ...withManifest(claudeCatalog, "Claude marketplace", [
     [
       {
-        plugins: [{ name: plugin.name, policy: required, source: openaiLocal }]
+        plugins: [
+          { ...plugin, source: { repo: "ririnto/workgraph", source: "github" } }
+        ]
       },
-      "must preserve user-controlled installation policy."
+      `source ${shape}`
     ]
   ]),
   ...withManifest(cursorCatalog, "Cursor marketplace", [
@@ -491,7 +471,7 @@ const packageCases: [string, Record<string, unknown>, string, string?][] = [
     ]
   ]),
   ...withManifest("package.json", "Private package", [
-    [{ name: "different-plugin" }, "name must match the native plugin."],
+    [{ name: "different-plugin" }, "name must match the portable plugin."],
     [{ version: "1.0.0" }, "manifest must omit the version field."]
   ])
 ];
