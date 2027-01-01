@@ -27,7 +27,7 @@ It checks the failed command status and unchanged bytes for a malformed file at 
 These checks cover [path definitions](../../../release/plugin-release.ts) and the [release synchronizer](../../../release/sync-plugin-version.ts).
 They do not prove atomic filesystem writes after preflight, concurrent processes, platform-specific I/O failures, or every JSON validity rule.
 
-Comparison commit: `7a87f9552631a1e428f8e1a5ab5e485a222f12b6`.
+Comparison commit: `72f75e481e5276befa318ce927f4d6753064cf77`.
 Recheck the mapping when either covered source file changes.
 In a disposable copy, move a file write into preflight or overwrite an unrelated payload.
 Require the actual CLI replay to fail before restoring the candidate.
